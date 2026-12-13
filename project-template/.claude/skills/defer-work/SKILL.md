@@ -8,7 +8,7 @@ description: Use whenever something you were asked to do is not finished, is ski
 Nothing is dropped silently. Each time a piece of the task is not done, or
 is moved to a later phase:
 
-1. **Add a row** to `docs/backlog/deferred.tsv` (tab-separated, keep the
+1. Add a row to `docs/backlog/deferred.tsv` (tab-separated, keep the
    `#` header lines), in the same change:
    - `id`: the next free `B-nnn`, from `python3 scripts/ids.py next B
      --fetch`, which also sees the open pull requests (never reuse one);
@@ -21,12 +21,12 @@ is moved to a later phase:
    - `to_phase`: the phase it moves to, or `end-of-phase`;
    - `owner`: the handle of the member who takes it, or `-`;
    - `status`: `open`; `closed_by`: `-`.
-2. **Mark the code only with the row.** A `TODO` left in the code cites
+2. Mark the code only with the row. A `TODO` left in the code cites
    it, `TODO(B-nnn)`; a bare `TODO` fails the check.
-3. **Run** `python3 scripts/check-backlog.py` and fix what it reports.
-4. **Update the inventory row** if its status or phase changed. An item
+3. Run `python3 scripts/check-backlog.py` and fix what it reports.
+4. Update the inventory row if its status or phase changed. An item
    that moves whole goes back to the queue: its `owner` becomes `-`.
-5. **Tell the owner** in the report, explicitly, in a line of its own:
+5. Tell the owner in the report, explicitly, in a line of its own:
    "Left undone: <item> (B-nnn), moved to phase <phase>, because <reason>."
    Do this for every row, even small ones. Never bury it in a summary.
 

@@ -59,8 +59,8 @@ CREDITS_PT = {
         '<code>security-audit</code> e <code>security-review</code>: o método de toda revisão e auditoria de segurança.',
     'https://github.com/mattpocock/skills':
         'As skills que viraram <code>interview-owner</code>, <code>build-prototype</code>, <code>diagnose-bug</code> e <code>write-setup-wizard</code>.',
-    'https://github.com/blader/humanizer':
-        '<code>humanizer</code>: a última revisão de todo texto que o agente escreve, sem os sinais de texto de IA.',
+    'https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing':
+        'Os sinais de texto de IA que o <code>check-prose.py</code> reprova e a <code>fix-prose</code> reescreve, tirados do Project Kit original 2.0.10, com <em>The Elements of Style</em>, de William Strunk (1918, domínio público), e os princípios do ASD-STE100 para a linguagem simples. Da 0.1.0 à 1.0.0, o kit usou para isso o <a href="https://github.com/blader/humanizer">humanizer</a>, de Siqi Chen (MIT).',
     'https://developers.googleblog.com/agent-distraction/':
         'As regras contra TODOs esquecidos e trabalho fora da tarefa.',
     'https://github.com/anthropics/claude-code-action':

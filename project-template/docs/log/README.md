@@ -4,11 +4,11 @@ Each set of tasks writes its entry of the [project log](../project-log.md)
 here, in a file of its own, so that two pull requests open at the same
 time never change the same file.
 
-- **Name**: `YYYY-MM-DD-BRANCH.md`, as in [changes/](../../changes/README.md).
-- **Content**: the entry as it reads in the timeline, from its heading
+- Name: `YYYY-MM-DD-BRANCH.md`, as in [changes/](../../changes/README.md).
+- Content: the entry as it reads in the timeline, from its heading
   `### YYYY-MM-DD: title`: what was done with its pull requests, each
   decision with its reason and consequences, and what was left undone.
-- **Fold**: when a phase closes, `python3 scripts/fragments.py log` puts
+- Fold: when a phase closes, `python3 scripts/fragments.py log` puts
   the entries at the top of the timeline, newest first, and deletes the
   files (`close-phase`).
 

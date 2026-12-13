@@ -23,7 +23,7 @@ These rules name what must not be forgotten. Inside them, how to reach the
 goal is yours to organise: the owner counts on you to plan, to notice what
 was not specified, and to keep the records.
 
-1. **Start from the state and from what is known.** `python3
+1. Start from the state and from what is known. `python3
    scripts/status.py` says where the project stands: the
    phase in progress, what comes next, the open backlog, the decisions
    waiting for the owner, the skill the state calls for. A hook runs it
@@ -31,7 +31,7 @@ was not specified, and to keep the records.
    before asking the owner anything, `python3 scripts/brain.py find WORDS`
    finds what the project already knows about it: the notes of the
    [Second Brain](docs/brain/README.md), then the records.
-2. **The skills apply by themselves.** The owner never names one and you
+2. The skills apply by themselves. The owner never names one and you
    never ask before one except a prototype. When a moment comes, open
    `.claude/skills/NAME/SKILL.md` and follow it, with the skills it names:
 
@@ -56,12 +56,12 @@ was not specified, and to keep the records.
    | A phase ends, the kit is adopted, or an audit is asked | `ponytail-audit`, `security-audit` |
    | A pull request, a thread of work or a phase ends | `close-task-set`, `close-phase` |
    | Any report to the owner | `report-to-owner` |
-   | Before prose you wrote is committed or sent | `humanizer` |
+   | `check-prose.py` fails on prose you wrote | `fix-prose` |
    | The owner corrects you, or a mistake repeats | `capture-lesson` |
    | You learn something the next session will need | `update-brain` |
    | The template has a newer version | `update-from-template` |
 
-3. **Who decides.**
+3. Who decides.
    - *The owner:* the goal and the scope; anything that conflicts with a
      current decision or an earlier instruction; a change that crosses a
      boundary of the architecture; what cannot be undone or costs money
@@ -88,7 +88,7 @@ is the code never written: solve the whole problem with least new code.
 - **Before you write**, read the task and the code it touches. List every
   place the change must reach (callers, tests, fixtures, config, exports)
   and what it could break for users. That is scope; extra features are not.
-- **Take the first option that fully works:** not needed (skip it, name
+- Take the first option that fully works: not needed (skip it, name
   it in one line; a vague request gets the smallest version that does the
   core job), already in this codebase, the standard library or platform,
   an installed dependency (never a new one for a few lines), one clear
@@ -102,7 +102,7 @@ is the code never written: solve the whole problem with least new code.
 - New non-trivial logic (a branch, a loop, a parser, money, security)
   leaves one small test; a trivial change needs none.
 - A known limit gets `shortcut: <limit>, <when to upgrade>`.
-- **Never cut:** validation at trust boundaries, error handling that
+- Never cut: validation at trust boundaries, error handling that
   prevents data loss, security, accessibility, anything the owner asked for.
 
 Level **lite** builds what was asked and names the smaller option;
@@ -112,17 +112,17 @@ owner's choice of level for the project is a decision.
 
 ## Before you start
 
-4. **Read the goal.** The target and its rules are in
+4. Read the goal. The target and its rules are in
    [docs/goals.md](docs/goals.md). Out-of-scope items are not implemented
    and are not deleted: they keep their row and their reason.
-5. **Find the work in the plan.** Every piece of work belongs to a row of
+5. Find the work in the plan. Every piece of work belongs to a row of
    the [inventory](docs/inventory/README.md) and to a phase of the
    [roadmap](docs/roadmap.md). Do not start work of a later phase unless the
    task says so. If the work has no row, add one in the same change.
-6. **Prioritize before you execute.** List what the task needs, order it
+6. Prioritize before you execute. List what the task needs, order it
    (what unblocks other work, what the owner asked for first, what carries
    the most risk), say the order in your first report, then follow it.
-7. **Check the decisions.** [docs/decisions.md](docs/decisions.md) holds
+7. Check the decisions. [docs/decisions.md](docs/decisions.md) holds
    every decision of the project. When a task conflicts with one, or with
    an earlier instruction, **stop and ask the owner**; never pick a side
    in code or work around it.
@@ -133,31 +133,31 @@ owner's choice of level for the project is a decision.
 
 ## While you work
 
-9. **Architecture.** Keep the boundaries described in
+9. Architecture. Keep the boundaries described in
    [docs/architecture.md](docs/architecture.md).
-10. **Standards first.** Use the platform's standard components, formats and
+10. Standards first. Use the platform's standard components, formats and
     conventions when they exist. One you build or extend is recorded where
     the docs say (a component table, a catalogue), in the same change.
-11. **Engineering standards.** Design and write by
+11. Engineering standards. Design and write by
     [docs/engineering.md](docs/engineering.md): logic apart from input and
     output, failures handled, no secret in the repository, a reason for
     every dependency.
 12. **Comments** follow [CONTRIBUTING.md](CONTRIBUTING.md#comments): a
     short header, a contract per public item, inside a body only the why.
     None repeats the code.
-13. **Tests.** Run the tests of what you changed while you work, and
+13. Tests. Run the tests of what you changed while you work, and
     `scripts/check-all.sh` once before you finish. A bug is fixed with a
     test that fails first.
     Never skip, disable or loosen a test to make it pass. Report a
     failure as it is, with its output.
-14. **Validate against the reference.** Behaviour that a reference defines
+14. Validate against the reference. Behaviour that a reference defines
     (a specification, a product, an older version) is checked against it,
     as [docs/verification.md](docs/verification.md) says, and the result is
     recorded.
-15. **Third-party material.** Do not copy code, assets, skills or
+15. Third-party material. Do not copy code, assets, skills or
     definitions whose licence does not allow it. Every file has an SPDX
     header or is covered by `REUSE.toml`.
-16. **Work lean, on the task.** Tokens and the owner's attention are part
+16. Work lean, on the task. Tokens and the owner's attention are part
     of the cost. Open a page of `docs` only when the task touches it,
     search the TSV files with `grep` instead of reading them whole, send a
     long output to a file and read its end, and run independent steps in
@@ -168,12 +168,12 @@ owner's choice of level for the project is a decision.
 
 ## When something is left undone
 
-17. **Nothing is dropped silently.** If you do not finish something you were
+17. Nothing is dropped silently. If you do not finish something you were
     asked to do, or you move it to a later phase, add a row to
     [docs/backlog/deferred.tsv](docs/backlog/README.md) with the reason and
     the phase it moves to, and **say so plainly in your report**: which
     item, and to which phase it moved.
-18. **A phase closes with its backlog at zero.** Before a phase is marked
+18. A phase closes with its backlog at zero. Before a phase is marked
     done, every open backlog row that moved to it, or to `end-of-phase`, is
     done, or moves to a named later phase with the owner told.
 
@@ -185,21 +185,21 @@ its pull request, review and fix your whole change with
 these four records current: `scripts/check-all.sh` fails while one of
 them lags.
 
-19. **Inventory and phases.** Update the status of the rows you touched in
+19. Inventory and phases. Update the status of the rows you touched in
     `docs/inventory/` and of the phase in `docs/dashboard/phases.tsv`.
-20. **Dashboard.** The CI records it after the merge. If the project
+20. Dashboard. The CI records it after the merge. If the project
     publishes it elsewhere, republish it at the same address, as
     [docs/dashboard/README.md](docs/dashboard/README.md) says.
-21. **Project log.** Write the entry of the set of tasks in a file of
+21. Project log. Write the entry of the set of tasks in a file of
     [docs/log/](docs/log/README.md): what was done and changed, each
     decision with its reason and consequences, and what was left undone.
-22. **History.** Add one short line per change in a file of
+22. History. Add one short line per change in a file of
     [changes/](changes/README.md), prefixed `Added:`, `Changed:`,
     `Fixed:` or `Removed:`, with its pull request.
 
 ## When something goes wrong
 
-23. **A lesson becomes a guard.** When the owner corrects you, when a check
+23. A lesson becomes a guard. When the owner corrects you, when a check
     or a review catches what a rule should have prevented, or when a
     mistake repeats, record it in [docs/lessons.md](docs/lessons.md) and
     add the guard in the same change: a check before a rule, a sharper

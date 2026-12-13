@@ -8,30 +8,30 @@ description: Use when the owner corrects you or has to repeat an instruction, wh
 The rules of this project came from failures the owner caught. Keep that
 going yourself: the owner should not have to write the rule.
 
-1. **Fix what went wrong** first, or record it with `defer-work`.
-2. **Find the cause.** When the state report names a check that failed
+1. Fix what went wrong first, or record it with `defer-work`.
+2. Find the cause. When the state report names a check that failed
    in three pull requests of one agent or model, read why it failed in
    each (`forge.py failures`, the logs of the CI): the cause is in what
    that agent misses, never in the person who asked. Was there no rule? Was the rule unclear? Was it
    clear and not applied? Was something never specified? A rule that was
    not applied is not fixed by another rule: it needs a check, or a line
    in the skill that runs at that moment.
-3. **Choose the cheapest guard that would have caught it**, in the order
+3. Choose the cheapest guard that would have caught it, in the order
    of `docs/lessons.md`: a check that `scripts/check-all.sh` runs; a line
    in a skill; a sharper wording of an existing rule of `AGENTS.md`; a
    new rule only as the last resort. A default of design or code goes in
    `docs/engineering.md`.
-4. **Make the guard in the same change**, and show that it works: the
+4. Make the guard in the same change, and show that it works: the
    new check fails on the old mistake.
-5. **Add the row** to `docs/lessons.md` with the next free `L-nnn`
+5. Add the row to `docs/lessons.md` with the next free `L-nnn`
    (`python3 scripts/ids.py next L --fetch`): what
    went wrong, the cause, the guard and where it is, status `guarded`.
    If you cannot make the guard now, the status is `open` and the row
    comes back when the phase closes.
-6. **Would it help any project?** If the lesson is not about this
+6. Would it help any project? If the lesson is not about this
    project's subject, set the status to `proposed`: it is worth taking
    to the template (`update-from-template`).
-7. **Tell the owner** in the report, in one line: what went wrong, and
+7. Tell the owner in the report, in one line: what went wrong, and
    what now prevents it.
 
 Keep `AGENTS.md` short. If a rule grows past a few lines, move its detail

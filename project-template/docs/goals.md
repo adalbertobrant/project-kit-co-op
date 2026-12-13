@@ -13,11 +13,11 @@ paragraph into rows.
 
 ## The rules of the target
 
-1. **In scope:** what counts, and which reference sets the behaviour (D-001).
-2. **Out of scope but kept on record:** what is not built, with the reason.
+1. In scope: what counts, and which reference sets the behaviour (D-001).
+2. Out of scope but kept on record: what is not built, with the reason.
    Such rows stay in the inventory with their mark and reason, and the
    architecture must not rule them out (D-002).
-3. **Not applicable:** what has no meaning on this platform, unless the
+3. Not applicable: what has no meaning on this platform, unless the
    platform has an equivalent (D-003).
 4. **A new version of the reference** is a review of the inventory, not a
    change of target in the middle of a phase.

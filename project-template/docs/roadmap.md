@@ -6,18 +6,18 @@ gives every item its phase.
 
 ## How a phase runs
 
-1. **Start:** list the inventory rows of the phase and, for each, how it
+1. Start: list the inventory rows of the phase and, for each, how it
    will be checked ([verification.md](verification.md)) and, when no
    reference defines it, its [specification](specs/README.md). Order them: what
    unblocks other work first, then what the owner asked for first, then
    what carries most risk. Set the phase to `in-progress` in
    [`dashboard/phases.tsv`](dashboard/phases.tsv).
-2. **Work:** each item comes with tests, comments by the standard of
+2. Work: each item comes with tests, comments by the standard of
    [CONTRIBUTING.md](../CONTRIBUTING.md), and its inventory row updated.
 3. **Anything left undone** gets a row in
    [`backlog/deferred.tsv`](backlog/README.md) in the same pull request,
    and the owner is told which item moved to which phase.
-4. **End:** the backlog of the phase is worked, then
+4. End: the backlog of the phase is worked, then
    `scripts/check-backlog.py --phase NAME` and `scripts/check-all.sh` pass.
    A row that still cannot be done moves to a named later phase, with the
    owner told. The phase is set to `done`, and its estimate is corrected

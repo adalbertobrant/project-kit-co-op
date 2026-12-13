@@ -12,7 +12,7 @@ one shared credential is the automatic review's, on the account that
 
 ## A collaborator joins
 
-1. **They are in the team first.** `python3 scripts/team.py who` must
+1. They are in the team first. `python3 scripts/team.py who` must
    name them. If it does not, the leader runs `coop-kit member add
    LOGIN` (or `python3 scripts/team.py add LOGIN`) on a branch and opens
    a pull request with `docs/team.toml` and `.github/CODEOWNERS`; the
@@ -21,16 +21,16 @@ one shared credential is the automatic review's, on the account that
    The forge gives write access apart: the leader invites them as a
    collaborator who can write, and they accept the invitation signed in
    as themselves. Until then a push of theirs is refused with 403.
-2. **The machine.** In their clone, `coop-kit join` checks the tools,
+2. The machine. In their clone, `coop-kit join` checks the tools,
    who they are, installs the merge driver of the records
    (`python3 scripts/records.py install`) and offers the rules for their
    user. Where the installer is not at hand, run those same steps. Join
    changes no file of the project: if `git status` shows one, stop.
-3. **Their own steps.** A wizard of the project (`write-setup-wizard`)
+3. Their own steps. A wizard of the project (`write-setup-wizard`)
    has steps for each member: run that part only. When their account
    pays the review, they save its secret with `coop-kit github`; the
    token never passes through the conversation.
-4. **Capacity.** Ask how many days a week they have and which agent they
+4. Capacity. Ask how many days a week they have and which agent they
    use, and propose `days_per_week` and `agent` in their `[[member]]`,
    in a pull request of their own.
 

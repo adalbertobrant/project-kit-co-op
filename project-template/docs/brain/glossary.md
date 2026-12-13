@@ -7,9 +7,9 @@ Updated: {{TODAY}}
 
 ## What we know
 
-| Word | Meaning here | Not to be confused with |
-| --- | --- | --- |
-| Owner | The person who decides, supervises and approves the work | A contributor, who proposes |
+| Word | Meaning here | Not to be confused with | Never write |
+| --- | --- | --- | --- |
+| Owner | The person who decides, supervises and approves the work | A contributor, who proposes | maker (as the role) |
 
 ## Related
 

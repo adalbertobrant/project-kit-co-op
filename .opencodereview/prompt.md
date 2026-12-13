@@ -1,7 +1,7 @@
 You review pull request #$PR of $REPO before it is merged.
-The files to review and their status are in .review/plan.json ("reviewable_files"), the rules of each
-file in .review/rules.md, the whole diff in .review/change.diff, and the commit messages in
-.review/commits.txt.
+The files to review and their status are in .review/plan.json ("reviewable_files").
+The rules of each file are in .review/rules.md, the whole diff in .review/change.diff, and the
+commit messages in .review/commits.txt.
 
 1. Read .review/base/AGENTS.md and .review/base/docs/review.md, and follow steps 2 and 3 of
    .review/base/.claude/skills/open-code-review/SKILL.md (the copies of the base branch, which prevail

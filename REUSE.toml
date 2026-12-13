@@ -86,12 +86,6 @@ SPDX-FileCopyrightText = "2025-2026 Cloudflare, Inc., 2026 Brahm"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = ["project-template/.claude/skills/humanizer/**", "desktop/claude-skills/humanizer.zip"]
-precedence = "override"
-SPDX-FileCopyrightText = "2025 Siqi Chen, 2026 Brahm"
-SPDX-License-Identifier = "MIT"
-
-[[annotations]]
 path = ["project-template/.claude/skills/interview-owner/**", "project-template/.claude/skills/build-prototype/**", "project-template/.claude/skills/diagnose-bug/**", "project-template/.claude/skills/write-setup-wizard/**", "desktop/claude-skills/interview-owner.zip", "desktop/claude-skills/build-prototype.zip", "desktop/claude-skills/diagnose-bug.zip", "desktop/claude-skills/write-setup-wizard.zip"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Matt Pocock, 2026 Brahm"

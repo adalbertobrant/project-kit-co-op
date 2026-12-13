@@ -21,23 +21,23 @@ wins: it is the more specific one.
 
 ## What to look for
 
-1. **Bug:** wrong result, crash, missed edge case (empty, zero, last item,
+1. Bug: wrong result, crash, missed edge case (empty, zero, last item,
    rounding, time zones), a caller broken by the change, callers that disagree with
    what a function returns, the same rule applied differently in two places,
    a decision of `decisions.md` broken.
-2. **Risk:** data loss (errors swallowed, writes in the wrong order, no
+2. Risk: data loss (errors swallowed, writes in the wrong order, no
    transaction). Security is reviewed by `security-review` and
    `security-audit` ([security](security/README.md)), which prevail here: a
    security finding needs a crossed trust boundary and a concrete result,
    and a suspicion that the source cannot settle "needs validation".
-3. **Scale:** fine for one user, wrong for many: check-then-write races, the
+3. Scale: fine for one user, wrong for many: check-then-write races, the
    same work done by every process, memory or lists that only grow, a query
    per item, O(n^2) on big input, per-process state that must be shared.
-4. **Missing test:** risky logic (a branch, a parser, money, security, data
+4. Missing test: risky logic (a branch, a parser, money, security, data
    writes) with no test that fails when it breaks. One good test, not coverage.
-5. **Speed:** big slowdowns are problems. Small wins (work repeated in a hot
+5. Speed: big slowdowns are problems. Small wins (work repeated in a hot
    loop) are suggestions; some software counts every millisecond.
-6. **Lean:** code that should not exist or should be smaller.
+6. Lean: code that should not exist or should be smaller.
    - delete: dead code, unused options, flags and config, speculative features
    - reuse: two helpers doing the same thing (keep one, name the path)
    - stdlib / native: the standard library or platform already does it;
@@ -48,9 +48,9 @@ wins: it is the more specific one.
    - split: one function or class doing several unrelated jobs, so it is
      hard to read or test. Split by job, never by line count, and never into
      helpers that exist only to make a function shorter.
-7. **Prose:** text the change adds (a page, a comment, the pull request)
+7. Prose: text the change adds (a page, a comment, the pull request)
    that breaks [writing-style.md](writing-style.md) or keeps a sign of AI
-   writing that `humanizer` removes, quoted with the sign it shows; a
+   writing that `scripts/check-prose.py` names, quoted with the sign it shows; a
    file or public item the change adds without the header or contract of
    [CONTRIBUTING.md](../CONTRIBUTING.md#comments), a comment that repeats
    the code, or one the change made false. A low `documentation` finding,
@@ -81,12 +81,12 @@ sentences, the load you assumed, and the coverage: how many files, how
 many reviewed, which were skipped and why. Then the findings by severity,
 most important first, skipping empty groups:
 
-- **Critical** and **high:** bug, security, data loss, breaks at the
+- **Critical** and high: bug, security, data loss, breaks at the
   expected load, a decision broken. They block the merge.
-- **Medium:** risky code without a test, real slowness, error handling
+- Medium: risky code without a test, real slowness, error handling
   gaps, duplication, a function that mixes jobs, code that should not
   exist.
-- **Low:** small speed-ups, shorter forms; only when clearly worth it.
+- Low: small speed-ups, shorter forms; only when clearly worth it.
 
 Each finding has a category: `bug`, `security`, `performance`,
 `maintainability` (lean findings go here), `test`, `style`,
@@ -95,11 +95,11 @@ the owner can say "fix 2 and 5". Each has four parts of one or two short
 sentences:
 
 2. **Orders land on the wrong day** (high, bug, `billing/close_day.py:L40-52`)
-   - **What this is:** At midnight this job bills all orders of that day.
-   - **Problem:** It takes "today" from the server clock, in UTC. An order
+   - What this is: At midnight this job bills all orders of that day.
+   - Problem: It takes "today" from the server clock, in UTC. An order
      placed at 00:30 in São Paulo is billed on the day before.
-   - **Fix:** Compute the day once in the shop's time zone. One line.
-   - **If we skip it:** Late orders show the wrong date, and accounting
+   - Fix: Compute the day once in the shop's time zone. One line.
+   - If we skip it: Late orders show the wrong date, and accounting
      fixes them by hand.
 
 Then the **behaviour changes**: a workflow of a user or a caller that

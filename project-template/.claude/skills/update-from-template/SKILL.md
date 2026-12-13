@@ -14,7 +14,7 @@ The kit was this project's starting point, and the project grows from
 there. Taking a newer version is the team's choice: the project needs
 none to keep working.
 
-1. **Get the template**: `git clone --filter=blob:none` of the address
+1. Get the template: `git clone --filter=blob:none` of the address
    in `docs/kit.md` into a temporary folder, or the local copy the owner
    points to (`~/.coop-kit`). The update needs its history, not a
    shallow clone. If it cannot be reached, say so in one line and stop.
@@ -24,7 +24,7 @@ none to keep working.
    `python3 scripts/update-kit.py TEMPLATE_FOLDER --values` reads each
    value from the project's files; write by hand any it names as not
    found.
-3. **Merge it in**: `python3 scripts/update-kit.py TEMPLATE_FOLDER`. It
+3. Merge it in: `python3 scripts/update-kit.py TEMPLATE_FOLDER`. It
    fills the template of this project's kit version and the new one with
    the values of `docs/kit.toml`, and merges the kit's change into each
    file of the kit, keeping what the project fitted
@@ -37,7 +37,7 @@ none to keep working.
 4. **Convert the records** with `python3 scripts/records.py migrate`
    when the new scripts read a new format; it does only what is still
    to do, and says what. Push the branch `kit-data` if it made one.
-5. **Check and record**: run `scripts/check-all.sh` (the kit version in
+5. Check and record: run `scripts/check-all.sh` (the kit version in
    `docs/kit.md` came with the merge), and add a HISTORY line
    (`Changed: Updated the agent kit to version X`). Report what came in,
    and what you left out and why.
@@ -58,10 +58,10 @@ request with the migration alone, as in step 6.
 ## Taking lessons to the template
 
 1. **List the rows** of `docs/lessons.md` with the status `proposed`.
-2. **Write each one as it would read in the template**: the change to
+2. Write each one as it would read in the template: the change to
    the rule, the skill or the check, in general words, without this
    project's names or subject.
-3. **Send it.** With write access to the template's repository, open one
+3. Send it. With write access to the template's repository, open one
    pull request there with the changes, a line in its `HISTORY.md`, and
    its tests run. Without it, give the owner the text to apply. A pull
    request to another repository is opened only when the owner asked for

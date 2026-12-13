@@ -1,23 +1,25 @@
 # Progress dashboard
 
-One page that tells the maker of {{PROJECT_NAME}} where the project
-stands and what to do about it, in three views, four in a team: **Today** (how the
-project is, what the agent is doing now, what waits for the maker, the
-work done and to come), **Distribution** in a team (who does what, and the suggestion of who takes the rest), **Scope and decisions** (what was agreed, every
-item under its phase, each change of the scope with its price, the
-backlog) and **Cost and trust** (tokens and where they went, what is left
-to spend, tests, code review, security, risks). `scripts/dashboard.py`
-generates it from files of this repository, so nothing on it is typed by
-hand. The page is in {{OWNER_LANGUAGE}} (`language` in
-[config.toml](config.toml)) and is written for someone who does not read
-code: it says what each number means and what to do next.
+One page that tells the owner of {{PROJECT_NAME}} where the project
+stands and what to do about it. It has three views, four in a team.
+Today shows how the project is, what the agent is doing now, what waits
+for the owner, and the work done and to come. Distribution, in a team,
+shows who does what and suggests who takes the rest. Scope and decisions
+shows what was agreed, every item under its phase, each change of the
+scope with its price, and the backlog. Cost and trust shows the tokens
+and where they went, what is left to spend, tests, code review, security
+and risks. `scripts/dashboard.py` generates it from files of this
+repository, so nothing on it is typed by hand. The page is in
+{{OWNER_LANGUAGE}} (`language` in [config.toml](config.toml)). It is
+written for someone who does not read code: it says what each number
+means and what to do next.
 
 ## Where it is published
 
 | Where | How it is updated |
 | --- | --- |
 | A file in the repository's site (optional) | `.github/workflows/dashboard.yml` regenerates it from `main` and publishes it with GitHub Pages |
-| A hosted page of the maker (optional, for example a claude.ai Artifact) | By the agent that ends a set of tasks, with step 3 below, always at the same address: {{DASHBOARD_URL}} |
+| A hosted page of the owner (optional, for example a claude.ai Artifact) | By the agent that ends a set of tasks, with step 3 below, always at the same address: {{DASHBOARD_URL}} |
 
 ## Update it when a set of tasks ends
 
@@ -32,7 +34,7 @@ last commit:
    and the first `snapshot.tsv` on the branch `kit-data`, which only it
    writes. A project without that CI runs `--record` by hand, and
    the three files stay in `docs/dashboard/`.
-3. If the maker has a hosted page, publish `_site/dashboard.html` to it **at
+3. If the owner has a hosted page, publish `_site/dashboard.html` to it **at
    the same address**. With a claude.ai Artifact: read the address first,
    then publish the file with `url` set to it. Never publish without the
    address, which would create a second page.
@@ -54,7 +56,7 @@ three are kept up to date together.
 | [`forecast.tsv`](forecast.tsv) | The estimate of the plan: its day and the least, likely and most days | When the roadmap corrects its estimate |
 | [`scope.tsv`](scope.tsv) | The ledger of the scope: the items it started with, then one row per change with its decision, the items it adds (`+`) or cuts (`-`) and their ids, the days and tokens it costs or saves, who proposed it, its branch and why | Only by `scripts/dashboard.py --scope`, when a row enters or leaves the scope |
 | [`../backlog/deferred.tsv`](../backlog/README.md) | What was left undone, and the phase it moved to | By the rules of the backlog |
-| [`../decisions.md`](../decisions.md) | The decisions an agent assumed and the maker has not confirmed, each shown under "Your turn" with the sentence that confirms it; the decisions a change of scope cites | When a decision is assumed, confirmed or replaced |
+| [`../decisions.md`](../decisions.md) | The decisions an agent assumed and the owner has not confirmed, each shown under "Your turn" with the sentence that confirms it; the decisions a change of scope cites | When a decision is assumed, confirmed or replaced |
 | [`reviews.tsv`](reviews.tsv) | The code reviews: one row per review, local or of the pull request, with the files reviewed and skipped, the findings by severity and category, what became of them and the behaviour changes | Only by `scripts/review.py record` (`--ci PR` for the automatic review); commit it with the set of tasks |
 | [`sessions/`](sessions/README.md) | How the agent worked: one file per member of the team, one row per Claude Code or Codex session, with agent time, turns, tokens, code reuse, the last test run and, for Claude Code, the tokens spent building, checking and fixing | Only by the hook that runs `scripts/sessions.py record`; commit it with the set of tasks |
 | [`../security/*.tsv`](../security/README.md) | The block "Security" and the third layer of "Trust": open findings by severity, those to validate, fixes and the time they took, the coverage of the last audit, the audits with the link to the report of each standard one, and the findings of the pull requests of the last 30 days. Only ids, classes, folders and severities, never how to exploit | By `scripts/security.py` and the security skills |
@@ -64,65 +66,68 @@ three are kept up to date together.
 ## Pull requests open at the same time
 
 Two pull requests open at the same time write the same sources (the
-inventory, the backlog, `scope.tsv`), but never the history: the CI
-records it after each merge, one merge at a time. Each source is kept as
-rows that are only added: no file holds a total, and the scripts work
-the totals out (the scope is the first row of `scope.tsv` plus the items
-of the others). `.gitattributes` has git keep the rows of both branches
-when one is merged into the other, so the sums stay right; the registers
+inventory, the backlog, `scope.tsv`). They never write the history: the
+CI records it after each merge, one merge at a time. Each source is kept
+as rows that are only added, and no file holds a total. The scripts work
+the totals out: the scope is the first row of `scope.tsv` plus the items
+of the others. `.gitattributes` has git keep the rows of both branches
+when one is merged into the other, so the sums stay right. The registers
 with ids (inventory, backlog, decisions, lessons, security) join the
-same way, and an id that comes out twice is named by the checks. GitHub's merge button does not read `.gitattributes`: when a
-pull request shows a conflict, the agent merges the main branch into it
-with git, as `close-task-set` says.
+same way. The checks name an id that comes out twice. GitHub's merge
+button does not read `.gitattributes`. When a pull request shows a
+conflict, the agent merges the main branch into it with git, as
+`close-task-set` says.
 
 The pull requests come from GitHub (`gh api search/issues`) when `repo` is
-set and `gh` answers; otherwise the page lists the pull requests of the local git history,
-merged with a merge commit or squashed into one commit ("Title (#N)").
+set and `gh` answers. Otherwise the page lists the pull requests of the
+local git history, merged with a merge commit or squashed into one
+commit ("Title (#N)").
 
 ## Today
 
-The top says in one sentence how the project is: how many items are
-done, the day the work should end and how far that is from the plan. It
-reads "needs attention" when a review holds a merge, a critical or high
-security finding is open, or the forecast left the margin of the plan.
-Under it, one segment per item shows each phase, and four signs sum up
-the deadline, the scope, the cost and the trust, each with a link to the
-block that explains it. A band counts what happened in the last seven
-days; when the maker comes back, their browser narrows it to the days
-since their last visit.
+The top says in one sentence how the project is. It gives how many
+items are done, the day the work should end and how far that is from
+the plan. It reads "needs attention" when a review holds a merge, when a
+critical or high security finding is open, or when the forecast left the
+margin. Under it, one segment per item shows each phase. Four signs sum
+up the deadline, the scope, the cost and the trust, each with a link to
+the block that explains it. A band counts what happened in the last
+seven days. When the owner comes back, their browser narrows it to the
+days since their last visit.
 
 **Now** shows the item in progress and where it stands (started, partial,
 done), the item finished just before it and the one that follows. The
-item in progress is the one whose status changed last among the
-`Started` and `Partial` rows of the phase in progress, so it is as
-current as the last `--record`.
+item in progress is the `Started` or `Partial` row of the phase in
+progress whose status changed last. It is as current as the last
+`--record`.
 
-**Your turn** lists what only the maker can move: a merge held by the
-review, a critical or high security finding, and each decision the agent
+Your turn lists what only the owner can move: a merge held by the
+review, a critical or high security finding, each decision the agent
 assumed. Each comes with a sentence ready to paste to the agent. In a
-team it also lists each open pull request that waits for agreement, with
-whom it waits for and its age in working days, as the comment of its
-`Agreement` check left them (`scripts/agreement.py`).
+team it also lists each open pull request that waits for agreement. It
+shows whom the pull request waits for and its age in working days, as
+the comment of its `Agreement` check left them (`scripts/agreement.py`).
 
-**In a team** of two or more members (`docs/team.toml`), Today speaks of
-the team. The sentence counts the items the team closed in seven days,
-and the Team sign takes the place of Cost: members active, members away,
-stalled claims and ready items with no owner. **Now in the team** has one
-card per member, read from the branches `item/ID` and `away/HANDLE/DATE`
-(`scripts/team.py`) and from their file in `sessions/`: what they claim
-and since when, the date they return, their next ready item and their
-last session, then the ready items nobody owns, each with the sentence
-that claims it. **Who is looking** filters "Your turn" to what waits for
-one person: the leader gets the review, the security findings and the
-assumed decisions, and each proposal goes to whom it waits for. It is a
-filter of the page, not a login, and the browser remembers it. The page
-is as fresh as its last build, after a merge or the weekday run of the
-workflow, which fetches those branches first.
+In a team of two or more members (`docs/team.toml`), Today speaks of
+the team. The sentence counts the items the team closed in seven days.
+The Team sign takes the place of Cost: members active, members away,
+stalled claims and ready items with no owner. Now in the team has one
+card per member. It reads the branches `item/ID` and `away/HANDLE/DATE`
+(`scripts/team.py`) and the member's file in `sessions/`. A card shows
+what they claim and since when, the date they return, their next ready
+item and their last session. After the cards come the ready items nobody
+owns, each with the sentence that claims it. Who is looking filters
+"Your turn" to what waits for one person. The leader gets the review,
+the security findings and the assumed decisions, and each proposal goes
+to whom it waits for. It is a filter of the page, not a login, and the
+browser remembers it. The page is as fresh as its last build, after a
+merge or the weekday run of the workflow, which fetches those branches
+first.
 
-**The work** has three columns: what is done (by the day `--record` saw
-it done, with the latest pull requests), the phases in progress with
-their open items, and the queue of what comes next, in the order of the
-roadmap. A track only offers its next phase when every phase without a
+The work has three columns. The first is what is done, by the day
+`--record` saw it done, with the latest pull requests. Then come the
+phases in progress with their open items, and the queue of what comes
+next, in the order of the roadmap. A track only offers its next phase when every phase without a
 track before it is done, so a common base comes first.
 
 ## Distribution
@@ -165,7 +170,7 @@ or leaves it, the agent that made the change records it:
 `--days` is the working days the change adds to the plan, negative when
 it saves them. The tokens are an estimate the script makes: what an item
 done has cost so far, times the items added or cut. Without `--by`, a
-change is the maker's when its decision is theirs, and the agent's when
+change is the owner's when its decision is theirs, and the agent's when
 it cites no decision or one still assumed. While the inventory and the
 sum of `scope.tsv` disagree, `--check` and `--record` stop and name
 this command, the page shows the change as "not recorded yet", and
@@ -212,10 +217,10 @@ with the same margin as the plan's deadline. It is an estimate.
 Next to the tokens is what they would cost at API prices, marked as
 such: a Pro or Max plan does not bill it, and a session without a price
 (Codex) is left out. `show_cost = false` in `config.toml` hides it. The
-page does not know the limits or the price of the maker's plan, so it
+page does not know the limits or the price of the owner's plan, so it
 shows neither.
 
-"Trust" names four layers between the agent saying "done" and the maker
+"Trust" names four layers between the agent saying "done" and the owner
 counting on it: the last test run, the code reviews of the last 30 days,
 the security register, and the items `Done` whose `review` column asks
 for a second look. "Risks" are worked out from the records, each with

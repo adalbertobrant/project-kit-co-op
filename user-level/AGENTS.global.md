@@ -81,8 +81,8 @@ organise.
     words, full sentences, absolute dates, no claim of a check that was
     not run. End with what you skipped or did not check, and any risk.
     Before prose you wrote is committed or sent (a page, a commit, a pull
-    request, a report), pass it through the `humanizer` skill when you
-    have it, or remove the signs of AI writing yourself: not-X-but-Y
+    request, a report), run `scripts/check-prose.py` on it when the
+    project has it, or remove the signs of AI writing yourself: not-X-but-Y
     contrasts, one-line closers, staged openers, forced triads, dashes
     as connectors, inflated claims and decorative bold.
 15. **The skills apply by themselves.** The owner does not invoke them,

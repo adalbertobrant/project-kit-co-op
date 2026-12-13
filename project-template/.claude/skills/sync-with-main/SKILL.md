@@ -22,10 +22,10 @@ clone, install it first (`python3 scripts/records.py install`).
   sessions, `HISTORY.md`, the log) join by themselves. When two
   branches took the same id, `python3 scripts/ids.py check` names it and
   `ids.py renumber` moves yours, with its citations.
-- **What was agreed on main wins.** A decision, the scope, a contract or
+- What was agreed on main wins. A decision, the scope, a contract or
   a rule merged on `main` holds over what your branch assumed: adapt
   your code to it, or propose the change again (`propose-change`).
-- **Code:** keep both intents. When they cannot both hold, keep main's,
+- Code: keep both intents. When they cannot both hold, keep main's,
   and say in the pull request what of yours changed and why.
 
 Never solve a conflict by deleting the other side's work without

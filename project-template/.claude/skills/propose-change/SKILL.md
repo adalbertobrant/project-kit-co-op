@@ -28,9 +28,9 @@ lessons need nobody.
 A change of scope has a price in working days (`record-decision`,
 step 5). Compare it with `proposal_days` in `docs/team.toml`:
 
-- **Up to the price:** the rows, the decision page and the line of the
+- Up to the price: the rows, the decision page and the line of the
   scope ledger go in the same pull request as the work.
-- **Above it, or any change of the plan or the architecture:** they go
+- Above it, or any change of the plan or the architecture: they go
   first in a pull request of records only, opened before the code,
   with the title `Propose: what changes`. It is read in a minute, and
   the agreement comes before days of work in a direction nobody agreed

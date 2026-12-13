@@ -63,6 +63,9 @@ python3 scripts/decisions.py index --check
 python3 scripts/fragments.py check
 python3 scripts/check-docs.py
 
+step 'Prose of the pages this change touches'
+python3 scripts/check-prose.py
+
 # Fails while the change has no line in HISTORY.md or changes/, and no
 # entry in the project log or docs/log/. Run this script once the records
 # are written.

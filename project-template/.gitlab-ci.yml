@@ -81,6 +81,12 @@ Checks:
         PR_BODY="$CI_MERGE_REQUEST_DESCRIPTION" python3 scripts/check-pr.py \
             --branch "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" --base "origin/$BASE" --head "$CI_COMMIT_SHA"
         python3 scripts/review.py check --strict --base "origin/$BASE" --head "$CI_COMMIT_SHA"
+        # The pages, the title and text and the commit messages, by docs/writing-style.md.
+        python3 scripts/check-prose.py --base "origin/$BASE"
+        printf '%s\n\n%s\n' "$CI_MERGE_REQUEST_TITLE" "$CI_MERGE_REQUEST_DESCRIPTION" \
+            | python3 scripts/check-prose.py --stdin 'the merge request'
+        git log --no-merges --format='%B' "origin/$BASE..HEAD" | grep -v -E '^(Co-Authored-By|Claude-Session|Signed-off-by): ' \
+            | python3 scripts/check-prose.py --stdin 'the commit messages'
       fi
     - pip install --quiet reuse==6.3.0 && reuse lint
 
