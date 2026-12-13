@@ -11,12 +11,14 @@
 #       [--owner-lang "Brazilian Portuguese"] [--dashboard-lang pt-BR] \
 #       [--timezone America/Sao_Paulo] [--license MIT] \
 #       [--dashboard-url URL] [--tools all|claude,codex,pi,opencode,antigravity,copilot,cursor] \
-#       [--year YYYY] [--copy] [--keep] [--render]
+#       [--year YYYY] [--profile guided|frontier] [--copy] [--keep] [--render]
 #
 # Values not given are asked for at a terminal, and otherwise take their
 # default: the name of the folder, the git user, the `origin` remote.
 # --leader is the owner's login on the repository service, the one member
 # of docs/team.toml: by default the owner of --repo, or the git user.
+# --profile guided (the default) adds the steps of docs/guided.md to every
+# task; frontier runs on the rules alone (docs/kit.md, "Profiles").
 # --copy copies the skills for each agent instead of linking them (use it
 # on Windows). --render only fills the template and the agents' files, for
 # scripts/update-kit.py, which fills each version of the kit with the values
@@ -25,7 +27,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-NAME= SUMMARY= OWNER= LEADER= REPO= REPO_LANG= OWNER_LANG= DASH_LANG= TZ_= LICENSE= DASH_URL= TOOLS=all COPY=0 KEEP=0 YEAR= RENDER=0
+NAME= SUMMARY= OWNER= LEADER= REPO= REPO_LANG= OWNER_LANG= DASH_LANG= TZ_= LICENSE= DASH_URL= TOOLS=all COPY=0 KEEP=0 YEAR= RENDER=0 PROFILE=guided
 while [ $# -gt 0 ]; do
     case "$1" in
         --name) NAME=$2; shift 2 ;;
@@ -41,10 +43,11 @@ while [ $# -gt 0 ]; do
         --dashboard-url) DASH_URL=$2; shift 2 ;;
         --tools) TOOLS=$2; shift 2 ;;
         --year) YEAR=$2; shift 2 ;;
+        --profile) PROFILE=$2; shift 2 ;;
         --copy) COPY=1; shift ;;
         --keep) KEEP=1; shift ;;
         --render) RENDER=1; shift ;;
-        -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
@@ -88,9 +91,9 @@ YEAR=${YEAR:-$(date +%Y)}
 
 # Check the values before any file changes: a bad one found later would
 # leave the project half filled, with no placeholders left to run again on.
-python3 - "$DASH_LANG" "$TZ_" "$REPO" "$LICENSE" "$LEADER" "$YEAR" <<'PY'
+python3 - "$DASH_LANG" "$TZ_" "$REPO" "$LICENSE" "$LEADER" "$YEAR" "$PROFILE" <<'PY'
 import re, runpy, sys, zoneinfo
-lang, tz, repo, licence, leader, year = sys.argv[1:]
+lang, tz, repo, licence, leader, year, profile = sys.argv[1:]
 labels = runpy.run_path('scripts/dashboard.py')['LABELS']
 problems = []
 if lang not in labels:
@@ -107,6 +110,8 @@ if not re.fullmatch(r'[A-Za-z0-9.+-]+(?: (?:AND|OR|WITH) [A-Za-z0-9.+-]+)*', lic
     problems.append(f'--license "{licence}" is not an SPDX identifier such as MIT or Apache-2.0')
 if not re.fullmatch(r'\d{4}', year):
     problems.append(f'--year "{year}" is not a year such as 2026')
+if profile not in ('guided', 'frontier'):
+    problems.append(f'--profile must be guided or frontier, not "{profile}"')
 if problems:
     sys.exit('init-project.sh changed nothing:\n  ' + '\n  '.join(problems))
 PY
@@ -222,7 +227,7 @@ fi
 
 # The values the template was filled with, for scripts/update-kit.py, which
 # fills each new version of the kit with them (docs/kit.md).
-export TOOLS COPY
+export TOOLS COPY PROFILE
 python3 - <<'PY'
 import json, os, pathlib
 keys = [('name', 'NAME'), ('summary', 'SUMMARY'), ('owner', 'OWNER'), ('leader', 'LEADER'), ('repo', 'REPO'),
@@ -232,7 +237,9 @@ pathlib.Path('docs/kit.toml').write_text(
     '# The values init-project.sh filled the template with. scripts/update-kit.py fills\n'
     '# each new version of the kit with them; change one here, and the next update uses it.\n'
     '[project]\n' + ''.join(f'{k} = {json.dumps(os.environ[v], ensure_ascii=False)}\n' for k, v in keys)
-    + f'\n[agents]\ntools = {json.dumps(os.environ["TOOLS"])}\ncopy_skills = {"true" if os.environ["COPY"] == "1" else "false"}\n',
+    + f'\n[agents]\ntools = {json.dumps(os.environ["TOOLS"])}\ncopy_skills = {"true" if os.environ["COPY"] == "1" else "false"}\n'
+    + f'\n[kit]\n# guided or frontier (docs/kit.md, "Profiles"): change it here when the model changes.\n'
+    + f'profile = {json.dumps(os.environ["PROFILE"])}\n',
     encoding='utf-8')
 PY
 [ "$RENDER" = 0 ] || exit 0

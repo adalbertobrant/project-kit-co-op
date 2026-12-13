@@ -17,7 +17,7 @@ this repository runs on the kit installed at its root, so the review reads
 its decisions, its review page and its scripts, as in any project.
 
 The rules (project-template/AGENTS.md, from "How the work is run" to
-"Language") and the skills (their names and descriptions) have copies
+"Language", with project-template/docs/guided.md) and the skills (their names and descriptions) have copies
 written by hand for other places: user-level/AGENTS.global.md, desktop/
 project-instructions.md, README.md and LEIA-ME.md. tools/in-step.tsv
 keeps, for each copy, a short hash of what it restates, as it was when it
@@ -102,7 +102,8 @@ def sources():
     skills = ''.join(re.match(r'---\n(.*?)\n---\n', (s / 'SKILL.md').read_text(encoding='utf-8'), re.S).group(1)
                      for s in sorted(SKILLS.iterdir()) if (s / 'SKILL.md').is_file())
     digest = lambda t: hashlib.sha256(' '.join(t.split()).encode()).hexdigest()[:12]
-    return {'rules': digest(text[start:end]), 'skills': digest(skills)}
+    guided = (TEMPLATE / 'docs' / 'guided.md').read_text(encoding='utf-8')
+    return {'rules': digest(text[start:end] + guided), 'skills': digest(skills)}
 
 
 def read_in_step():

@@ -140,11 +140,13 @@ project. If it says they are not a member yet, tell them the leader runs
 ```sh
 "$KIT/install.sh" auto . --no-user [--summary "..."] [--name ...] [--public] \
     [--github-owner ORG] [--no-git] [--no-rules] [--cross-review on|off] \
-    [--leader LOGIN] [--member LOGIN ...] \
+    [--leader LOGIN] [--member LOGIN ...] [--model YOUR-MODEL] \
     [--owner ... --owner-lang ... --dashboard-lang en|pt-BR --repo-lang ... --timezone ... --license ...]
 ```
 
-Give the folder `detect` chose, when it is not `.`. Send the output to a
+Give the folder `detect` chose, when it is not `.`. Give `--model` the
+name of the model you run on: it picks the profile of the rules from
+`docs/profiles.tsv`. Send the output to a
 file and read its end. It does what `detect` said: pushes the first
 commit (new project), or puts the kit on a branch `coop-kit` (project
 under way), or copies the files (no git); it saves nothing as a secret,

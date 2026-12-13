@@ -36,7 +36,7 @@ python3 "$KIT/tools/build-kit.py" --check
 # A rule that changes makes its copies stale until each is brought in step.
 mkdir -p "$WORK/kit-copy" && (cd "$KIT" && git ls-files -z | xargs -0 tar -cf - 2>/dev/null) | tar -xf - -C "$WORK/kit-copy"
 cp "$KIT/tools/build-kit.py" "$KIT/tools/in-step.tsv" "$WORK/kit-copy/tools/"
-sed -i 's/^1\. Start from the state and from what is known\./1. Start from the state and from what is known first./' \
+sed -i 's/^1\. Start from what is known\./1. Start from what is known first./' \
     "$WORK/kit-copy/project-template/AGENTS.md"
 must_fail 'a changed rule with its copies as they were' 'LEIA-ME.md restates rules' \
     python3 "$WORK/kit-copy/tools/build-kit.py" --check
@@ -64,7 +64,7 @@ desk = (kit / 'desktop/project-instructions.md').read_text(encoding='utf-8')
 if 'never as decided' not in desk or 'approval myself on the service' not in desk:
     problems.append('desktop/project-instructions.md lost the role of a member of a team')
 # Every skill is named where an agent or the owner learns that it exists.
-for page in ('project-template/AGENTS.md', 'README.md', 'LEIA-ME.md', 'desktop/project-instructions.md'):
+for page in ('project-template/docs/guided.md', 'README.md', 'LEIA-ME.md', 'desktop/project-instructions.md'):
     text = (kit / page).read_text(encoding='utf-8')
     problems += [f'{page} does not name the skill {name}' for name in skills if name not in text]
 count = (kit / 'project-template/TEMPLATE.md').read_text(encoding='utf-8')
@@ -108,8 +108,15 @@ for path in product:
         if old_names.search(line) and not re.search(r'original|co-?op', line, re.I):
             problems.append(f'{path.relative_to(kit)}:{n} names the original kit\'s command, variables or markers; use the Co-op one')
 size = len((kit / 'project-template/AGENTS.md').read_bytes())
-if size > 12000:
-    problems.append(f'project-template/AGENTS.md is {size} bytes; it is read every session, keep it under 12000')
+if size > 8000:
+    problems.append(f'project-template/AGENTS.md is {size} bytes; it is read every session, keep it under 8000')
+# S-088 (AC-2): the shorter rules keep every rule of a team.
+rules = (kit / 'project-template/AGENTS.md').read_text(encoding='utf-8')
+for words in ('claim-work', 'sync-with-main', 'handoff-work', 'propose-change', 'change-contract',
+              'review-peer-change', 'split-work', 'distribute-work', 'join-project', 'Silence is never agreement',
+              'names approve the pull request', 'in their language (`docs/team.toml`)'):
+    if words not in rules:
+        problems.append(f'project-template/AGENTS.md lost a rule of a team: "{words}"')
 # The closing message of init-project.sh is an unquoted heredoc: a backquote
 # in it runs a command (it once ran `claude setup-token`).
 init = (kit / 'project-template/init-project.sh').read_text(encoding='utf-8')
@@ -181,7 +188,8 @@ has "$(python3 scripts/status.py)" 'init-project.sh is still at the root'
 python3 scripts/check-docs.py
 
 step 'init-project.sh refuses a bad value before it changes anything'
-for bad in '--dashboard-lang pt' '--timezone Mars/Olympus' '--repo not-a-repo' '--license MIT;rm' '--leader ana.lima'; do
+for bad in '--dashboard-lang pt' '--timezone Mars/Olympus' '--repo not-a-repo' '--license MIT;rm' '--leader ana.lima' \
+    '--profile fast'; do
     # shellcheck disable=SC2086  # each $bad is an option and its value
     must_fail "init-project.sh $bad" 'changed nothing' ./init-project.sh --name Acme $bad </dev/null
 done
@@ -415,6 +423,18 @@ echo "$state"
 has "$state" 'Phase in progress: P0 Planning'
 has "$state" 'Nothing is left in P0: close it now with the close-phase skill'
 has "$state" 'Rules: AGENTS.md'
+# S-088 (AC-1): guided by default, with its steps in the state; frontier without them.
+has "$(cat docs/kit.toml)" 'profile = "guided"'
+has "$(python3 scripts/status.py)" 'Profile guided: at every task, the steps of docs/guided.md: 1 find what is known; 2 plan;'
+sed -i 's/^profile = "guided"/profile = "frontier"/' docs/kit.toml
+! grep -q 'Profile guided' <<<"$(python3 scripts/status.py)" || fail 'the frontier profile got the guided steps'
+mkdir -p docs/dashboard/sessions && printf 'session\tagent\tstarted\ttask\tmodel\n1\tclaude\t2026-01-01T00:00\t-\tclaude-sonnet-5-5\n' \
+    >docs/dashboard/sessions/test.tsv
+has "$(python3 scripts/status.py)" 'the last sessions ran on claude-sonnet-5-5, for which docs/profiles.tsv gives guided; this project is frontier'
+rm docs/dashboard/sessions/test.tsv
+sed -i 's/^profile = "frontier"/profile = "fast"/' docs/kit.toml
+has "$(python3 scripts/status.py)" 'Profile "fast" in docs/kit.toml is neither guided nor frontier'
+sed -i 's/^profile = "fast"/profile = "guided"/' docs/kit.toml
 [ "$(wc -l <<<"$state")" -le 30 ] || fail 'the state report is longer than 30 lines'
 # S-061: a check that fails in three pull requests of one agent asks for a lesson; two do not.
 has "$(git show origin/kit-data:failures.tsv)" 'date	pr	agent	check'
@@ -860,7 +880,7 @@ sed 's/^# D-[0-9]*: .*/# D-004: the standard library/; s/^\*\*Decision\.\*\* .*/
 sed -i 's/^| L-001 | \(.*\) | guarded |$/| L-001 | \1 | open |/' docs/lessons.md
 state=$(python3 scripts/status.py)
 has "$state" 'Decisions assumed and not yet confirmed by the owner: D-003'
-has "$state" 'Decisions in force; a task against one stops and asks the owner (rule 7): '
+has "$state" 'Decisions in force; a task against one stops and asks the owner (rule 3): '
 ! grep -q '^Decisions in force.*D-003 ' <<<"$state" || fail 'an assumed decision is listed as in force'
 grep -q '^Decisions in force.*D-004 acme uses nothing but the standard library' <<<"$state" || fail 'a current decision is missing from the state'
 rm docs/decisions/D-004.md && python3 scripts/decisions.py index >/dev/null
@@ -1465,12 +1485,14 @@ git config --global url."$FAKE_GH/remote/".insteadOf https://github.com/
 git config --global init.defaultBranch main
 cd "$WORK"
 CLAUDE_CODE_OAUTH_TOKEN=sk-ant-oat01-test-token "$KIT/install.sh" new demo --no-user --summary 'a demo' \
-    </dev/null >"$WORK/new.log" 2>&1 || { cat "$WORK/new.log"; fail 'install.sh new'; }
+    --model claude-opus-5-5 </dev/null >"$WORK/new.log" 2>&1 || { cat "$WORK/new.log"; fail 'install.sh new'; }
 [ "$(git -C "$FAKE_GH/remote/ana/demo.git" log --format=%s main)" = "Start from Project Kit Co-op $(sed -nE 's/^\| Kit version \| ([^ ]+) \|$/\1/p' "$KIT/project-template/docs/kit.md")" ] \
     || fail 'the first commit did not reach the new repository'
 [ ! -e demo/init-project.sh ] && has "$(cat demo/docs/dashboard/config.toml)" 'repo = "ana/demo"' || fail 'the project was not filled'
 has "$(cat demo/.github/CODEOWNERS)" '/.github/ @ana'
 has "$(cat demo/AGENTS.md)" "Ana, the"   # the owner, from the defaults of the user
+has "$(cat "$WORK/new.log")" 'Profile: frontier, for claude-opus-5-5 (docs/profiles.tsv)'
+has "$(cat demo/docs/kit.toml)" 'profile = "frontier"'
 has "$(cat demo/docs/team.toml)" 'leader = "ana"'   # the login gh is signed in as
 # S-004: the team from the installer; without GitHub, a loud warning that nothing holds the merge.
 out=$("$KIT/install.sh" new crew --no-github --no-user --leader lia --member bia --member caio </dev/null 2>&1) \

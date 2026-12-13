@@ -193,8 +193,8 @@ def digest():
 
     in_force = [d for d in dk.load_decisions() if d['status'].lower() == 'current'
                 and not d['decision'].startswith('Example:') and not d['decision'].endswith('...')]
-    if in_force:                    # a request against one of them is the owner's to settle (rule 7)
-        out.append('Decisions in force; a task against one stops and asks the owner (rule 7): '
+    if in_force:                    # a request against one of them is the owner's to settle (rule 3)
+        out.append('Decisions in force; a task against one stops and asks the owner (rule 3): '
                    + '; '.join(f'{d["id"]} {short(d["decision"])}' for d in in_force[:MAX_ITEMS])
                    + (f'; and {len(in_force) - MAX_ITEMS} more' if len(in_force) > MAX_ITEMS else '')
                    + ' (docs/decisions.md).')
@@ -259,6 +259,66 @@ def digest():
                    + '. Check them by the update-brain skill (`python3 scripts/brain.py stale`).')
     out.append('Rules: AGENTS.md. Its skills apply by moment (rule 2), unasked: plan-task-set before '
                'the first change of a task.')
+    out += profile_lines()
+    return out
+
+
+def profile_for(model):
+    """The profile docs/profiles.tsv gives a model: the first row whose pattern matches its name."""
+    try:
+        lines = (ROOT / 'docs' / 'profiles.tsv').read_text(encoding='utf-8').splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        cells = line.split('\t')
+        if line.startswith('#') or len(cells) < 2 or cells[0] == 'match':
+            continue
+        try:
+            if re.search(cells[0], model.lower()):
+                return cells[1]
+        except re.error:     # a pattern edited by hand: skip the row rather than lose the state
+            continue
+    return None
+
+
+def recent_model():
+    """The model of most of the last ten sessions of the team (docs/dashboard/sessions/), or ''."""
+    try:
+        import sessions
+        rows = sorted(sessions.read_all(), key=lambda r: r.get('started', ''))
+    except Exception:       # never lose the rest of the state for it
+        return ''
+    models = [r.get('model', '') for r in rows[-10:] if r.get('model', '') not in ('', '-')]
+    return collections.Counter(models).most_common(1)[0][0] if models else ''
+
+
+def profile_lines():
+    """The steps of docs/guided.md when docs/kit.toml sets the profile guided, and a warning when
+    the profile is unknown or does not fit the model of the last sessions; nothing for a project
+    of kit 1.0, which has no docs/kit.toml."""
+    path = ROOT / 'docs' / 'kit.toml'
+    if not path.exists():
+        return []
+    try:
+        profile = tomllib.loads(path.read_text(encoding='utf-8')).get('kit', {}).get('profile', 'guided')
+    except tomllib.TOMLDecodeError as error:
+        return [f'docs/kit.toml cannot be read ({error}): the profile is unknown.']
+    if profile not in ('guided', 'frontier'):
+        return [f'Profile "{profile}" in docs/kit.toml is neither guided nor frontier: set one.']
+    out = []
+    if profile == 'guided':
+        try:
+            steps = re.findall(r'^\d+\. ([^.]+)\.', (ROOT / 'docs' / 'guided.md').read_text(encoding='utf-8'), re.M)
+            out.append('Profile guided: at every task, the steps of docs/guided.md: '
+                       + '; '.join(f'{n} {s.lower()}' for n, s in enumerate(steps, 1)) + '.')
+        except OSError:
+            out.append('Profile guided, but docs/guided.md is missing: take it from the kit (update-from-template).')
+    model = recent_model()
+    fit = profile_for(model) if model else None
+    if fit and fit != profile:
+        out.append(f'Profile: the last sessions ran on {model}, for which docs/profiles.tsv gives {fit}; this '
+                   f'project is {profile}. Change the line of docs/kit.toml if {model} stays (docs/kit.md, '
+                   '"Profiles").')
     return out
 
 

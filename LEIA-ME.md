@@ -173,7 +173,7 @@ confere que não seja: com uma verificação automática onde ela resolve,
 com uma skill curta no momento certo, e com uma regra só quando nada mais
 serve.
 
-- **Você nunca invoca uma skill.** O `AGENTS.md` lista o momento de cada
+- **Você nunca invoca uma skill.** O `docs/guided.md` lista o momento de cada
   uma, e o agente abre a skill quando o momento chega. Um repositório
   recém-criado a partir do modelo diz "não iniciado", e o agente planeja
   o projeto a partir da sua primeira mensagem.
@@ -296,6 +296,10 @@ valendo a cada pull request.
 
 - **Começar pelo estado** (`scripts/status.py`) **e pelo que já se sabe**
   (`scripts/brain.py find`); **as skills se aplicam sozinhas**.
+- **Dois perfis**: `guided`, o padrão, soma os passos do
+  `docs/guided.md` a cada tarefa, entre eles os do time; `frontier` roda
+  só com as regras, para um modelo que planeja bem. Uma linha do
+  `docs/kit.toml` define o perfil, e o instalador o escolhe pelo `--model`.
 - **Anotar o que foi aprendido** na nota do assunto no Second Brain,
   citando os registros em vez de copiá-los.
 - **Quem decide**: o maker, o objetivo e o escopo; o agente, com registro,
@@ -356,7 +360,7 @@ valendo a cada pull request.
 O agente aplica cada uma no seu momento, sem perguntar antes; você não
 precisa chamá-las. A única exceção é a `build-prototype`, que pergunta.
 Cada uma chega ao agente por três caminhos: a tabela
-da regra 2 do `AGENTS.md`, que todo agente lê; a descrição de cada skill,
+do `docs/guided.md`, para onde aponta a regra 2 do `AGENTS.md`; a descrição de cada skill,
 pela qual Claude Code, Codex, Antigravity, Copilot, Cursor e Pi a
 escolhem; e o relatório de estado no início da sessão, que diz a skill
 que o estado pede (iniciar o projeto, fechar uma fase, dar guarda a uma

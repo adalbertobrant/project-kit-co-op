@@ -65,6 +65,14 @@ skill).
 * Changed: The template's pages pass the prose check: no bold as a
   label, and shorter sentences where a page had too many long ones;
   the glossary forbids `maker` as the role (S-090) (#81).
+* Added: Two profiles: `guided`, the default, adds the steps of
+  `docs/guided.md` to every task, the team's steps among them;
+  `frontier` runs on the rules alone. `init-project.sh --profile`, the
+  installer's `--model` and `docs/profiles.tsv` choose it, and the
+  state report repeats the steps (S-088, D-062) (#82).
+* Changed: `AGENTS.md` of the template is shorter (7 KB, from 12 KB):
+  it keeps every rule of a team, and the skills by moment, the ladder of
+  the code and working lean moved to `docs/guided.md` (S-088) (#82).
 
 ## Changes in 1.0.0 (2026-12-08)
 

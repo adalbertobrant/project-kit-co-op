@@ -59,8 +59,11 @@
 #                         the login gh is signed in as, or the git user)
 #   --member LOGIN        another member of the team, once per person; from
 #                         two members on, main needs another person's approval
+#   --model NAME          the model that does most of the work (opus,
+#                         sonnet, a model of another provider, a local one):
+#                         picks the profile and the agent (docs/profiles.tsv)
 #   --name, --summary, --owner, --repo-lang, --owner-lang, --dashboard-lang,
-#   --timezone, --license, --dashboard-url, --tools, --copy
+#   --timezone, --license, --dashboard-url, --tools, --profile, --copy
 #                         passed to init-project.sh; a value not given comes
 #                         from your defaults (install-user.sh), or is asked
 #
@@ -205,7 +208,7 @@ case "$COMMAND" in
 esac
 
 ORIG_ARGS=("$@")
-TARGET= PUBLIC=0 GITHUB=1 RULES=1 USER_STEP=ask GH_OWNER= NO_GIT=0 CROSS=ask MIGRATE=0
+TARGET= PUBLIC=0 GITHUB=1 RULES=1 USER_STEP=ask GH_OWNER= NO_GIT=0 CROSS=ask MIGRATE=0 MODEL=
 INIT_ARGS=() MEMBERS=()
 GIVEN=' '    # the options of init-project.sh given here (no associative array: macOS has bash 3.2)
 while [ $# -gt 0 ]; do
@@ -222,7 +225,8 @@ while [ $# -gt 0 ]; do
             shift 2 ;;
         --copy) INIT_ARGS+=(--copy); shift ;;
         --member) [ $# -ge 2 ] || die "$1 needs a value"; MEMBERS+=("$2"); shift 2 ;;
-        --name|--summary|--owner|--leader|--repo-lang|--owner-lang|--dashboard-lang|--timezone|--license|--dashboard-url|--tools)
+        --model) [ $# -ge 2 ] || die "$1 needs a value"; MODEL=$2; shift 2 ;;
+        --name|--summary|--owner|--leader|--repo-lang|--owner-lang|--dashboard-lang|--timezone|--license|--dashboard-url|--tools|--profile)
             [ $# -ge 2 ] || die "$1 needs a value"
             INIT_ARGS+=("$1" "$2"); GIVEN="$GIVEN$1 "; shift 2 ;;
         -h|--help) usage; exit 0 ;;
@@ -307,7 +311,41 @@ PY
 }
 
 given() { [[ "$GIVEN" == *" $1 "* ]]; }
+# The profile by the model that does most of the work, from the table of
+# the template in DIR; guided when no model is named. Says the agent the
+# table gives for it.
+choose_profile() {  # choose_profile DIR
+    given --profile && return 0
+    local model=$MODEL fit profile agent guide
+    if [ -z "$model" ] && tty; then
+        read -r -p 'Which model will do most of the work (opus, sonnet, a model of another provider, a local one)? Empty if you are not sure: ' model
+    fi
+    fit=$(python3 - "$1/docs/profiles.tsv" "$model" <<'PY'
+import re, sys
+path, model = sys.argv[1], sys.argv[2].strip().lower()
+try:
+    lines = open(path, encoding='utf-8').read().splitlines()
+except OSError:          # a template before 1.1.0 has no table
+    lines = []
+for line in lines:
+    cells = line.split('\t')
+    if not model or line.startswith('#') or len(cells) < 4 or cells[0] == 'match':
+        continue
+    if re.search(cells[0], model):
+        print('\t'.join(cells[1:4]))
+        break
+PY
+)
+    if [ -z "$fit" ]; then
+        profile=guided; say 'Profile: guided, the default when no model is named (docs/kit.md, "Profiles").'
+    else
+        IFS=$'\t' read -r profile agent guide <<<"$fit"
+        say "Profile: $profile, for $model (docs/profiles.tsv). The agent for this case: $agent$([ "$guide" = - ] || printf ' (%s)' "$guide")."
+    fi
+    INIT_ARGS+=(--profile "$profile"); GIVEN="$GIVEN--profile "
+}
 init() {  # init DIR: runs its init-project.sh with the values gathered (an empty array is unbound in bash 3.2)
+    choose_profile "$1"
     [ "$NO_GIT" = 0 ] || INIT_ARGS+=(--copy)   # no links in a folder that may be a network mount
     # The leader is a person: the login gh is signed in as, not the owner of
     # the repository, which may be an organisation.

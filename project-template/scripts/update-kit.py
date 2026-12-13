@@ -73,7 +73,7 @@ KIT = ['AGENTS.md', 'CLAUDE.md', '.gitattributes', '.claude/', 'scripts/', '.git
        '.pi/extensions/', '.opencode/plugins/', '.codex/', '.gemini/', '.cursor/',
        '.agents/skills/', '.agents/hooks.json', '.pi/skills/',
        '.opencodereview/prompt.md', '.opencodereview/schema.json', 'changes/README.md',
-       'docs/README.md', 'docs/writing-style.md', 'docs/review.md', 'docs/kit.md',
+       'docs/README.md', 'docs/writing-style.md', 'docs/review.md', 'docs/kit.md', 'docs/guided.md', 'docs/profiles.tsv',
        'docs/backlog/README.md', 'docs/brain/README.md', 'docs/contracts/README.md',
        'docs/dashboard/README.md', 'docs/dashboard/sessions/README.md', 'docs/inventory/README.md',
        'docs/log/README.md', 'docs/security/README.md', 'docs/specs/README.md']
@@ -211,7 +211,10 @@ def write_values(project, agents):
     text = ('# The values init-project.sh filled the template with. scripts/update-kit.py fills\n'
             '# each new version of the kit with them; change one here, and the next update uses it.\n'
             '[project]\n' + ''.join(f'{k} = {quote(project[k])}\n' for k, _, _ in OPTIONS if k in project)
-            + '\n[agents]\n' + ''.join(f'{k} = {quote(v)}\n' for k, v in agents.items()))
+            + '\n[agents]\n' + ''.join(f'{k} = {quote(v)}\n' for k, v in agents.items())
+            # A project made before the profiles gets the default, guided (docs/kit.md).
+            + '\n[kit]\n# guided or frontier (docs/kit.md, "Profiles"): change it here when the model changes.\n'
+            + 'profile = "guided"\n')
     (ROOT / 'docs').mkdir(exist_ok=True)
     (ROOT / 'docs' / 'kit.toml').write_text(text, encoding='utf-8')
 
