@@ -69,6 +69,7 @@ Checks:
     - python3 scripts/check-backlog.py
     - python3 scripts/dashboard.py --check
     - python3 scripts/decisions.py index --check && python3 scripts/fragments.py check && python3 scripts/check-docs.py
+    - python3 scripts/check-evidence.py
     - python3 scripts/team.py check && python3 scripts/security.py check && python3 scripts/brain.py check
     - python3 scripts/check-contracts.py --base "origin/$BASE"
     - |

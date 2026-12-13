@@ -73,7 +73,8 @@ words as the brief. It plans the project and deletes this section.
    test that fails first. Never skip, disable or loosen a test; report a
    failure as it is, with its output. Behaviour a reference defines is
    checked against it as [docs/verification.md](docs/verification.md)
-   says, and the result is recorded.
+   says. An item is done when a test or that check cites its id:
+   `python3 scripts/check-evidence.py`.
 ## How the code is written
 
 8. The least code that solves the whole problem. Reuse what exists (this

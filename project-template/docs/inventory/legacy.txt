@@ -1,0 +1,4 @@
+# Items done before scripts/check-evidence.py existed, written by its first run.
+# They are not asked for evidence. An id leaves when its item gets its evidence;
+# none is added by hand.
+F-001

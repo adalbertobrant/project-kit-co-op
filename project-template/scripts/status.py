@@ -48,7 +48,8 @@ MAX_TEXT = 90          # characters of an item's sentence that are shown
 # Their time together stays far below the 30 seconds the hooks of the agents give this script.
 FAST_SECONDS = 12
 FAST = [('Backlog register', ['check-backlog.py']), ('Security register', ['security.py', 'check']),
-        ('Second Brain', ['brain.py', 'check']), ('Pages', ['check-docs.py'])]
+        ('Second Brain', ['brain.py', 'check']), ('Pages', ['check-docs.py']),
+        ('Evidence of the items done', ['check-evidence.py'])]
 
 
 def not_started():
@@ -213,6 +214,23 @@ def digest():
     if marks:
         out.append(f'{len(marks)} deliberate shortcuts in the code (`python3 scripts/ponytail.py debt`); '
                    'read them before raising a limit they name.')
+
+    ev, warn = None, False
+    try:
+        import runpy
+        evidence = runpy.run_path(str(ROOT / 'scripts' / 'check-evidence.py'))
+        warn = not evidence['runs_tests']()
+        ev = evidence['coverage']()
+    except Exception:       # never lose the rest of the state for it
+        pass
+    if warn:
+        out.append('No tests: the project runs no check of its language; add its tests to '
+                   'scripts/project-checks.sh.')
+    if ev and ev['done']:
+        out.append(f'Evidence: {ev["evidence"]} of {ev["done"]} items done point to a test, a parity document '
+                   f'or a capture' + (f'; {ev["legacy"]} done before the check' if ev['legacy'] else '')
+                   + (f'; {ev["missing"]} show nothing (`python3 scripts/check-evidence.py`)' if ev['missing'] else '')
+                   + '.')
 
     try:
         import security

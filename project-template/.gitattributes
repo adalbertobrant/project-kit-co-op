@@ -16,6 +16,7 @@ HISTORY.md merge=union
 docs/project-log.md merge=union
 docs/decisions.md merge=union
 docs/lessons.md merge=union
+docs/inventory/legacy.txt merge=union
 docs/backlog/deferred.tsv merge=records
 docs/inventory/*.tsv merge=records
 docs/security/*.tsv merge=records

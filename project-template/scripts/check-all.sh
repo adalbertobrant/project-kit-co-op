@@ -63,6 +63,9 @@ python3 scripts/decisions.py index --check
 python3 scripts/fragments.py check
 python3 scripts/check-docs.py
 
+step 'Evidence of the items done'
+python3 scripts/check-evidence.py
+
 step 'Prose of the pages this change touches'
 python3 scripts/check-prose.py
 

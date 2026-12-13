@@ -145,3 +145,23 @@
   dropped them.
 - Tested: two clones run `kit.py decide` at once on two branches, get
   two ids, and both branches merge with the checks passing (AC-1).
+
+### 2026-12-13: the test of each item done (#84)
+
+- Asked by Brahm: "faca o merge" on #83, after which part 4 of S8 came
+  next, in the order of D-059.
+- `scripts/check-evidence.py` comes from the original 2.0.10. An item
+  marked done needs a test, a parity document or a capture that cites
+  its id. The message names the owner of the item (AC-1 of S-091), so a
+  team knows who owes the test.
+- It runs in `check-all.sh`, in the CI of GitHub, Gitea and GitLab, and
+  in the state, which shows it in red when it fails.
+- The template ships `docs/inventory/legacy.txt` with F-001, its one
+  item done at the start. The original writes that list at the first
+  run. Here a file written by a check counts as a change of the work
+  tree, and `check-records.py` then asked a project with no change for
+  its HISTORY line. A project updated from 1.0 still gets the list
+  written once, and commits it with the update.
+- `kit.py done` now prints the evidence of each item, as the original's.
+- `check-records.py` named the rules "History" and "Project log" of
+  AGENTS.md, which became rule 11 in #82. It names rule 11 now.

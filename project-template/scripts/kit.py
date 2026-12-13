@@ -26,14 +26,16 @@ report needs (the id, the phase, the reason), never a sentence for it:
           page when they show.
   lesson  a row of docs/lessons.md: what went wrong, the cause, the guard
           and where it is.
-  done    marks inventory items Done with nothing to review.
+  done    marks inventory items Done with nothing to review, and says
+          whether each points to its evidence (scripts/check-evidence.py).
 
 Two members who run the same command on two branches get two ids when the
 first one pushed its branch; `scripts/ids.py check` finds the rest, and
 `renumber` fixes them before the merge.
 
 The scripts, by short name: status, brain, dashboard, backlog
-(check-backlog.py), docs (check-docs.py), prose (check-prose.py), records
+(check-backlog.py), docs (check-docs.py), prose (check-prose.py), evidence
+(check-evidence.py), records
 (check-records.py), check (check-all.sh), review, security, sessions,
 ponytail, team, ids, decisions, graph (code-graph.sh), update (update-kit.py).
 """
@@ -51,7 +53,8 @@ LESSONS = ROOT / 'docs' / 'lessons.md'
 INVENTORY = ROOT / 'docs' / 'inventory'
 PHASES = ROOT / 'docs' / 'dashboard' / 'phases.tsv'
 SCRIPTS = {'status': 'status.py', 'brain': 'brain.py', 'dashboard': 'dashboard.py', 'backlog': 'check-backlog.py',
-           'docs': 'check-docs.py', 'prose': 'check-prose.py', 'records': 'check-records.py',
+           'docs': 'check-docs.py', 'prose': 'check-prose.py', 'evidence': 'check-evidence.py',
+           'records': 'check-records.py',
            'check': 'check-all.sh', 'review': 'review.py', 'security': 'security.py', 'sessions': 'sessions.py',
            'ponytail': 'ponytail.py', 'team': 'team.py', 'ids': 'ids.py', 'decisions': 'decisions.py',
            'graph': 'code-graph.sh', 'update': 'update-kit.py'}
@@ -230,6 +233,11 @@ def done(args):
             row = dict(zip(head, cells))
             print(f'{row["id"]}\tDone\tphase {row.get("phase", "-")}\t{row.get("item", "")}')
         track.write_text('\n'.join(lines), encoding='utf-8')
+    import runpy
+    _, shown, _, _ = runpy.run_path(str(HERE / 'check-evidence.py'))['survey']()
+    for item in args.items:
+        where = shown.get(item)
+        print(f'{item}\tevidence: {where.relative_to(ROOT).as_posix() if where else "none: cite " + item + " in its test"}')
     print('Next: the phase in docs/dashboard/phases.tsv when its last item is done (close-phase).')
 
 
