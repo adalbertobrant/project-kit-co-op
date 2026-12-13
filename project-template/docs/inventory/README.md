@@ -4,7 +4,7 @@ Every item of the target, one row each, with its scope, status and phase.
 It is the list the work is planned from, the list the tests cite, and the
 source of the dashboard.
 
-Each file of this directory is one **track** (an app, a module, a
+Each file of this directory is one track (an app, a module, a
 component): `main.tsv` to start with. Add a track by adding a file and
 naming it in `docs/dashboard/config.toml`.
 
@@ -21,9 +21,9 @@ naming it in `docs/dashboard/config.toml`.
 | `depends` | The ids of the items it needs done first, separated by commas, or `-` |
 | `note` | How the item works today, how it was checked, what is missing, or its page in [specs](../specs/README.md) |
 
-An item **counts as done** only when `scope` is `In`, `status` is `Done`
+An item counts as done only when `scope` is `In`, `status` is `Done`
 and `review` is `-`. When you finish an item, set `status` to `Done` and
-`review` to `-`, and **leave its phase** in `phase`, so that the phase
+`review` to `-`, and leave its phase in `phase`, so that the phase
 shows its own progress.
 
 Out-of-scope rows are never deleted: taking one back is a decision. A

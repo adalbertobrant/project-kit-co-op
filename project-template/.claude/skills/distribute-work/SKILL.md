@@ -6,17 +6,17 @@ description: Use in a team when the items of a phase have no owner (after split-
 # Distribute the work
 
 The column `owner` of the inventory says who does each item (D-025). It
-changes a few times a phase, in a pull request of the `plan` class:
-the leader proposes, and another member approves, often the one who
+changes a few times a phase, in a pull request of the `plan` class.
+The leader proposes, and another member approves, often the one who
 receives the work. What is being done right now lives in the branches
 and the pull requests, not in the files (D-011).
 
 ## 1. The proposal
 
-`python3 scripts/team.py suggest` lists, for the open items of the phase
-in progress that have no owner, who would take each one: a whole area
-to one person, the areas that others depend on first, and each person's
-work counted against their `days_per_week`. It only proposes.
+`python3 scripts/team.py suggest` takes the open items of the phase in
+progress that have no owner, and lists who would take each one. It
+gives a whole area to one person and the areas that others depend on
+first, and counts each person's work against their `days_per_week`. It only proposes.
 
 Look at it with what the script cannot know: who already knows an area,
 who is away, an item that needs a person of another agent. Change what

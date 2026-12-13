@@ -28,11 +28,11 @@ because something was not specified.
 
 Take the first of these that would have caught the problem:
 
-1. **A check** in `scripts/` that `scripts/check-all.sh` and the CI run.
+1. A check in `scripts/` that `scripts/check-all.sh` and the CI run.
    It costs nothing when it passes, and it cannot be forgotten.
-2. **A line in the skill** that runs at that moment.
-3. **A sharper wording** of a rule that already exists in AGENTS.md.
-4. **A new rule** in AGENTS.md, only when none of the others can do it.
+2. A line in the skill that runs at that moment.
+3. A sharper wording of a rule that already exists in AGENTS.md.
+4. A new rule in AGENTS.md, only when none of the others can do it.
 
 A default of design or of code goes in [engineering.md](engineering.md).
 AGENTS.md is read at the start of every session, so it stays short: when

@@ -32,12 +32,6 @@ path = [".claude/skills/security-audit/**", ".claude/skills/security-review/**"]
 SPDX-FileCopyrightText = "2025-2026 Cloudflare, Inc., {{YEAR}} {{PROJECT_NAME}} contributors"
 SPDX-License-Identifier = "MIT"
 
-# The writing pass adapts humanizer by Siqi Chen.
-[[annotations]]
-path = ".claude/skills/humanizer/**"
-SPDX-FileCopyrightText = "2025 Siqi Chen, {{YEAR}} {{PROJECT_NAME}} contributors"
-SPDX-License-Identifier = "MIT"
-
 # The interview, prototype, diagnosis and setup wizard skills adapt mattpocock/skills by Matt Pocock.
 [[annotations]]
 path = [".claude/skills/interview-owner/**", ".claude/skills/build-prototype/**", ".claude/skills/diagnose-bug/**", ".claude/skills/write-setup-wizard/**"]

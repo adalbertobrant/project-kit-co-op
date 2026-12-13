@@ -21,10 +21,10 @@ class and waits for the agreement of the team.
 
 Add the new form beside the old one: a new field, endpoint, message or
 version of the schema, the old one still served. Update the schema,
-the test and the code that provides it, and raise the **minor** version.
+the test and the code that provides it, and raise the minor version.
 Nothing a consumer does changes yet.
 
-A fix that changes no meaning is a **patch**, and a pure addition ends
+A fix that changes no meaning is a patch, and a pure addition ends
 here.
 
 ## 3. Migrate
@@ -37,7 +37,7 @@ the version that will remove it.
 ## 4. Contract
 
 Once no consumer uses the old form (search the code, and ask the owners
-named in `consumers`), remove it and raise the **major** version. Never
+named in `consumers`), remove it and raise the major version. Never
 before: a consumer that still uses it breaks on merge.
 
 ## 5. In every pull request

@@ -10,7 +10,7 @@ building the wrong thing, in the wrong order, or against a decision. Size
 it to the task: a one-line fix needs steps 2, 4 and 8 in your head, not a
 written plan.
 
-1. **Start from the state**: the output of `python3 scripts/status.py`.
+1. Start from the state: the output of `python3 scripts/status.py`.
    Read `docs/goals.md` only if the task touches the target. Run
    `python3 scripts/brain.py find` with the words of the task: what the
    project learned about it before is in the notes it lists. When the
@@ -30,7 +30,7 @@ written plan.
    done: tell the owner and stop that part. A `TODO` or a note met in
    the code is not a piece of the task unless the task names it; its row
    in `docs/backlog/deferred.tsv` says whether it is still open.
-3. **Check the phase.** If a piece belongs to a later phase than the one in
+3. Check the phase. If a piece belongs to a later phase than the one in
    progress (`docs/dashboard/phases.tsv`), do not do it unless the task
    says so; say that you left it.
 4. **Check the decisions** (`docs/decisions.md`) and earlier instructions
@@ -39,7 +39,7 @@ written plan.
    Continue only with the parts that do not conflict.
 5. **Check the backlog** (`docs/backlog/deferred.tsv`) for open rows that
    moved to this phase: they are part of the work.
-6. **Find what was not said.** For each piece whose behaviour no
+6. Find what was not said. For each piece whose behaviour no
    reference defines, use `specify-work`. What the owner left open and
    the work needs, you settle and record (rule 3 of AGENTS.md); only what
    belongs to the owner becomes a question. Name the skills the pieces
@@ -49,12 +49,12 @@ written plan.
    obvious (`diagnose-bug`),
    a step only the owner can take (`write-setup-wizard`), and in a team
    a change that others must agree to (`propose-change`).
-7. **Prioritize.** Order the pieces:
+7. Prioritize. Order the pieces:
    1. what the owner said comes first;
    2. what unblocks other pieces;
    3. what carries the most risk or uncertainty (find out early);
    4. the rest, grouped so each pull request stays reviewable.
-8. **Decide how each piece will be checked**: its tests, and its
+8. Decide how each piece will be checked: its tests, and its
    reference per `docs/verification.md`.
 9. **State the plan** to the owner in one short message or checklist: the
    order, what you will not do and why, what you assumed, and any

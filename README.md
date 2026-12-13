@@ -383,7 +383,7 @@ estimate of time and tokens.
 | `specify-work` | `write-setup-wizard` | `ponytail-audit` | `capture-lesson` | `update-from-template` |
 | `interview-owner` | `ponytail-debt` | `security-audit` | `update-brain` | `release` |
 | `build-prototype` (asks) | | `review-peer-change` | `report-to-owner` | |
-| `propose-change` | `join-project` | | `humanizer` | |
+| `propose-change` | `join-project` | | `fix-prose` | |
 | `split-work` | `claim-work` | | | |
 | `distribute-work` | `handoff-work` | | | |
 | | `sync-with-main` | | | |
@@ -421,7 +421,7 @@ estimate of time and tokens.
 | `capture-lesson` | The maker corrects the agent, or a mistake repeats: the lesson and its guard |
 | `update-brain` | The agent learned something the next session will need, or the state names a note that may be stale: the note of its subject in the Second Brain |
 | `report-to-owner` | Any report or pull request description, to whoever asked, in their language |
-| `humanizer` | Before any prose the agent wrote is committed or sent (a page, the README, a HISTORY line, a commit message, a pull request, a report): the last pass, which removes the signs of AI writing without changing what the text says |
+| `fix-prose` | Before any prose the agent wrote is committed or sent (a page, the README, a HISTORY line, a commit message, a pull request, a report), and whenever `scripts/check-prose.py` fails: how to rewrite each sign of AI writing or each long, passive or flat passage the check names, without changing what the text says |
 | `close-task-set` | End of a pull request, phase or thread: review, records, checks and report |
 | `close-phase` | End of a phase: backlog to zero, checks, forecast, assumed decisions, lessons |
 | `release` | The maker asks for a release: the history folded under the version in a pull request alone, then the merged commit tagged with who released it |
@@ -701,7 +701,7 @@ asks what the project is and fills in the instructions for you to paste.
 - **Comments and writing**: code a person and an agent understand from
   one file: a short header per file, a short contract per public item,
   inside a body only the why the code cannot show; plain words, outcome first; every piece of prose the agent writes
-  goes through `humanizer` before it is committed or sent.
+  passes `scripts/check-prose.py` before it is committed or sent, in the pages, the pull requests and the commits.
 
 The full text is `project-template/AGENTS.md`.
 
@@ -777,7 +777,7 @@ skills and methods.
 | [open-code-review](https://github.com/alibaba/open-code-review) by Alibaba | Apache-2.0 | `open-code-review`: rules by file, metrics, and its `ocr` CLI when it is installed |
 | [security-audit](https://github.com/cloudflare/security-audit-skill) by Cloudflare, Inc. | MIT | `security-audit` and `security-review`: the method of every security review and audit. Its text is kept as written, with its licence, in the skill's folder |
 | [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock | MIT | `grilling`, `prototype`, `diagnosing-bugs` and `wizard` became `interview-owner`, `build-prototype`, `diagnose-bug` and `write-setup-wizard` |
-| [humanizer](https://github.com/blader/humanizer) by Siqi Chen (blader) | MIT | `humanizer`: the last pass on every piece of prose an agent writes, built on Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). Its text is kept as written, with its licence, in the skill's folder; the kit's own pages went through it in version 1.13.0 |
+| [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), Wikipedia | Guide | The signs of AI text that `scripts/check-prose.py` fails on and `fix-prose` rewrites, taken from the original Project Kit 2.0.10, with *The Elements of Style* by William Strunk (1918, public domain) and the principles of ASD-STE100 for plain language. From 0.1.0 to 1.0.0 the kit used [humanizer](https://github.com/blader/humanizer) by Siqi Chen (MIT) for this |
 | ["Agent distraction"](https://developers.googleblog.com/agent-distraction/), Google | Article | The rules against stale `TODO`s and work outside the task |
 | [claude-code-action](https://github.com/anthropics/claude-code-action) by Anthropic | MIT | The automatic review of each pull request in the CI |
 | [Graphify](https://github.com/Graphify-Labs/graphify) by Graphify Labs | Apache-2.0 | The optional code graph: `scripts/code-graph.sh` runs a pinned version of it through `uvx`, from the code alone, with no model. Nothing of it is copied into the kit |
@@ -789,7 +789,7 @@ and [anthropics/skills](https://github.com/anthropics/skills) and
 sources of skills.
 
 The dashboard names ponytail, open-code-review, security-audit,
-mattpocock/skills, humanizer and the kit's creator in its footer.
+mattpocock/skills and the kit's creator in its footer.
 
 ## License
 

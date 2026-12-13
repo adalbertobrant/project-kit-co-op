@@ -36,7 +36,7 @@ python3 "$KIT/tools/build-kit.py" --check
 # A rule that changes makes its copies stale until each is brought in step.
 mkdir -p "$WORK/kit-copy" && (cd "$KIT" && git ls-files -z | xargs -0 tar -cf - 2>/dev/null) | tar -xf - -C "$WORK/kit-copy"
 cp "$KIT/tools/build-kit.py" "$KIT/tools/in-step.tsv" "$WORK/kit-copy/tools/"
-sed -i 's/^1\. \*\*Start from the state and from what is known\.\*\*/1. **Start from the state and from what is known first.**/' \
+sed -i 's/^1\. Start from the state and from what is known\./1. Start from the state and from what is known first./' \
     "$WORK/kit-copy/project-template/AGENTS.md"
 must_fail 'a changed rule with its copies as they were' 'LEIA-ME.md restates rules' \
     python3 "$WORK/kit-copy/tools/build-kit.py" --check
@@ -57,7 +57,7 @@ for name in skills:
     elif not m.group(2).startswith('Use ') or len(m.group(2)) > 1024:
         problems.append(f'{name}: the description must start with "Use" and stay under 1024 characters')
     # A skill taken from outside keeps its text as written (docs/kit.md, "Outside skills").
-    if len(text.splitlines()) > 70 and name not in ('security-audit', 'humanizer'):
+    if len(text.splitlines()) > 70 and name not in ('security-audit',):
         problems.append(f'{name}: longer than 70 lines; move detail to a page of docs')
 # S-053: a chat with no terminal, in a team, proposes in text and leaves the approval to the person.
 desk = (kit / 'desktop/project-instructions.md').read_text(encoding='utf-8')
@@ -515,6 +515,32 @@ must_fail 'two items that wait for each other' 'in a circle: F-002 -> F-003 -> F
 cp "$WORK/main.tsv" docs/inventory/main.tsv
 git rm -qf notes.py
 python3 scripts/check-backlog.py >/dev/null
+
+# The prose: a sign of AI text, a word the glossary forbids and an exception without a reason
+# fail; a page past the first limit of a measure only warns; an exception with a reason passes.
+must_fail 'a stock word of AI text' 'FAIL stock-word: delves' \
+    python3 scripts/check-prose.py --stdin pr <<<'This change delves into the parser.'
+# A word of the glossary with a note in brackets has other meanings too: it only warns.
+has "$(python3 scripts/check-prose.py --stdin pr <<<'The maker of the library moved on.')" 'warn forbidden-word: maker'
+has "$(python3 scripts/check-prose.py --stdin pr <<<'The maker of the library moved on.')" '0 failures'
+cp docs/brain/glossary.md "$WORK/glossary.md"
+sed -i 's/maker (as the role)/maker/' docs/brain/glossary.md
+must_fail 'a word the glossary forbids' 'FAIL forbidden-word: maker (the glossary says Owner)' \
+    python3 scripts/check-prose.py --stdin pr <<<'The maker approves it.'
+must_fail 'bold used as a label' 'FAIL bold-label' python3 scripts/check-prose.py --stdin pr <<<'- **Speed:** it is fast.'
+must_fail 'a dash as a connector' 'FAIL dash-connector' python3 scripts/check-prose.py --stdin pr <<<'It fails — the row has no phase.'
+must_fail 'an exception without a reason' 'exception-without-reason' \
+    python3 scripts/check-prose.py --stdin pr <<<$'<!-- prose: ok -->\nIt works.'
+has "$(printf '<!-- prose: ok: quotes the word -->\nThe maker, as the original kit calls it.\n' | python3 scripts/check-prose.py --stdin pr)" \
+    'Prose: 1 texts, 0 failures, 0 warnings, 1 exceptions.'
+# HTML: the text of its blocks is read, its code is not, and an exception covers the next block.
+must_fail 'a sign of AI text in HTML' 'FAIL stock-word: delves' \
+    python3 scripts/check-prose.py --stdin page.html <<<'<p>This page delves into <code>delve()</code>.</p>'
+has "$(python3 scripts/check-prose.py --stdin page.html <<<'<p>Call <code>delve()</code> here.</p>')" '0 failures'
+must_fail 'a block after the one an HTML exception covers' 'forbidden-word' python3 scripts/check-prose.py --stdin page.html \
+    <<<'<p>First.</p><!-- prose: ok: quotes it --><p>The maker.</p><p>The maker again.</p>'
+cp "$WORK/glossary.md" docs/brain/glossary.md
+python3 scripts/check-prose.py --all >/dev/null || fail 'the pages of the template fail the prose check'
 
 # An anchor that names no heading of its page fails; one that does passes.
 cp docs/lessons.md "$WORK/lessons.md"
@@ -1357,7 +1383,7 @@ cp -R "$KIT/project-template" "$WORK/gem"
 (cd "$WORK/gem" && python3 scripts/status.py --hook gemini | python3 -c "import json, sys; assert 'hookSpecificOutput' in json.load(sys.stdin)") \
     || fail 'status.py --hook gemini, for a project made before Antigravity'
 # S-007: a copy that lags, or a link that a clone without links made a file, is named with its fix.
-echo 'One more line.' >>"$WORK/solo/.agents/skills/humanizer/SKILL.md"
+echo 'One more line.' >>"$WORK/solo/.agents/skills/fix-prose/SKILL.md"
 must_fail 'a copy of the skills that lags' 'is a copy that differs from .claude/skills' python3 "$WORK/solo/scripts/check-docs.py"
 rm "$WORK/gem/.agents/skills" && printf '../.claude/skills' >"$WORK/gem/.agents/skills"
 must_fail 'a link checked out as a file' 'is not a link to .claude/skills nor a copy' python3 "$WORK/gem/scripts/check-docs.py"

@@ -7,34 +7,34 @@ records it points to, in one command.
 
 ## The method
 
-The brain follows the Zettelkasten method (one idea per note, notes linked
-to each other) kept the way an LLM wiki is kept: the agent writes and
-corrects the notes as it works, an index lists them, and a script checks
-them. Everything is plain Markdown in the repository, readable in any
+The brain follows the Zettelkasten method: one idea per note, notes linked
+to each other. It is kept the way an LLM wiki is kept. The agent writes
+and corrects the notes as it works, an index lists them, and a script
+checks them. Everything is plain Markdown in the repository, readable in any
 editor, on GitHub or in a tool such as Obsidian, and nothing needs to be
 installed.
 
 1. **One subject per note**, named for its subject in lower case with
    hyphens: `payment-provider.md`, `why-the-cache-is-per-user.md`. When a
    note grows a second subject, split it.
-2. **The current truth first.** A note opens with a one or two sentence
+2. The current truth first. A note opens with a one or two sentence
    summary, the line that starts with `>`. Someone who reads only the
    summary must not be misled.
-3. **Rewrite, do not append.** When what is known changes, the note is
+3. Rewrite, do not append. When what is known changes, the note is
    rewritten to say what is true now, and cites what changed it (`D-012`,
    PR #40). The old version stays in git, when the project has one, and
    the story stays in the records.
-4. **Point to the records, do not copy them.** A decision, a lesson, a
+4. Point to the records, do not copy them. A decision, a lesson, a
    backlog row or an inventory row is cited by its id, and
    `scripts/check-docs.py` fails if the id does not exist.
 5. **Link the notes** that explain each other, under "Related".
-6. **Keep it short.** A note that only repeats a page of `docs` is a link
+6. Keep it short. A note that only repeats a page of `docs` is a link
    in that page instead.
 
 The brain is not a map of the code. Where a function is and who calls
 it, the code graph answers (`scripts/code-graph.sh`, rebuilt from the
-code by each session); a note says what the code does not: why it is so,
-what the owner explained, what an outside service does.
+code by each session). A note says what the code does not: why it is
+so, what the owner explained, what an outside service does.
 
 ## What goes in, and what stays in its record
 

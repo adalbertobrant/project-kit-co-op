@@ -25,14 +25,14 @@ By the skill, a security finding names the lower-trust actor, what it
 sends or does, the control it should meet, the boundary it crosses and the
 concrete result. Then:
 
-- **confirmed**: the path is traced in the source and the result was
+- confirmed: the path is traced in the source and the result was
   seen, by an agent that did not find it. Only these get a severity:
   `critical`, `high`, `medium`, `low` or `info`, by the anchors of the
   skill ("Separate priority from certainty").
-- **needs validation**: a real path whose last fact is not in the
+- needs validation: a real path whose last fact is not in the
   source (a proxy setting, a policy of the host). It has no severity; it
   names the fact and how the owner can check it.
-- **rejected**: disproved; not registered.
+- rejected: disproved; not registered.
 
 A missing best practice with no reachable attack is a hardening note in
 the report, not a finding. Running the project's code to prove a finding

@@ -6,7 +6,7 @@ decision led to. It is the source for posts about the project and for the
 project page. Each decision has its own page, with its reason and its
 consequences, in [docs/decisions](decisions.md).
 
-**This is a living document.** Whoever closes a set of tasks adds an entry
+This is a living document. Whoever closes a set of tasks adds an entry
 to [the timeline](#timeline), through [docs/log/](log/README.md). See
 [Keeping this log](#keeping-this-log).
 

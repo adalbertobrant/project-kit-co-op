@@ -57,6 +57,14 @@ skill).
 * Changed: The owner's answers to the proposal of S8 are recorded: its
   order (D-059), the review sized by the change (D-060, which replaces
   D-044) and the guarantee kept in the service for a team (D-061) (#80).
+* Changed: `scripts/check-prose.py` checks the prose of the pages a
+  change touches, its pull request and its commits, in `check-all.sh`
+  and the CI of GitHub, GitLab and Gitea; the skill `fix-prose` shows
+  how to fix what it names, and takes the place of `humanizer`
+  (S-090) (#81).
+* Changed: The template's pages pass the prose check: no bold as a
+  label, and shorter sentences where a page had too many long ones;
+  the glossary forbids `maker` as the role (S-090) (#81).
 
 ## Changes in 1.0.0 (2026-12-08)
 

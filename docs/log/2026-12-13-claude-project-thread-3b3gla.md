@@ -71,3 +71,31 @@
   alone. To keep `AGENTS.md` under its 12,000 bytes, its opening and its
   "not started" section are shorter.
 
+
+### 2026-12-13: the prose check in place of humanizer (#81)
+
+- Asked by Brahm: "pode fazer o merge" on #80, then part 2 of S8. This
+  pull request is S-090, the first half of part 2. S-088 (the profiles
+  and the shorter `AGENTS.md`) follows in its own pull request, so that
+  each one can be read alone.
+- `scripts/check-prose.py` and the skill `fix-prose` come from the
+  original 2.0.10. `check-all.sh` runs the check on the pages the change
+  touches. The CI of GitHub, Gitea and GitLab also runs it on the pull
+  request and the commit messages. `humanizer` leaves the
+  template and the desktop skills; its credit stays in the README as
+  the source the kit used from 0.1.0 to 1.0.0.
+- Fitted to the Co-op kit: the glossary forbids `maker` as the role,
+  since D-043 keeps "owner". The labels of a decision page
+  (`**Decision.**` and the three after it) are a format that
+  `decisions.py` reads, so the check lets them pass. A few pages of the
+  template said "maker" where they meant the owner; they say "owner"
+  now.
+- A new project failed its first `check-all.sh`. The template's own
+  pages had 211 failures, 185 of them bold used as a label. The labels
+  lost their bold, and the pages with too many long sentences were
+  split (the dashboard's README, `docs/kit.md`, the brain, contracts
+  and backlog READMEs, five skills and the review prompt). Nothing they
+  say changed.
+- Left undone: the kit's own pages (README, LEIA-ME, the manuals, the
+  landing page) still fail the check, about a hundred failures. They
+  moved to B-056, in S8.

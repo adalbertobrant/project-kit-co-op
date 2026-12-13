@@ -19,12 +19,12 @@ The checks may fail: say which and why.
 
 A comment on the pull request, headed `Handoff`, with:
 
-- **Done:** what works, with the commits or files;
-- **Next:** the next steps in order, the first one small;
-- **How to run it:** the commands, the data, what to look at;
-- **Open:** questions, decisions assumed and not yet confirmed, and
+- Done: what works, with the commits or files;
+- Next: the next steps in order, the first one small;
+- How to run it: the commands, the data, what to look at;
+- Open: questions, decisions assumed and not yet confirmed, and
   what you tried that did not work;
-- **Who:** from whom to whom, and why (away until a date, a quota, the
+- Who: from whom to whom, and why (away until a date, a quota, the
   leader's distribution).
 
 ## 3. Move the owner

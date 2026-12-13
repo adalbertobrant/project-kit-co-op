@@ -13,24 +13,24 @@ added under [The technology of this project](#the-technology-of-this-project).
 
 ## Design
 
-1. **The smallest complete change.** Climb the ladder of
+1. The smallest complete change. Climb the ladder of
    [AGENTS.md](../AGENTS.md#how-the-code-is-written) and stop at the first
    rung that holds: not needed, already in the code, the standard library
    or the platform, an installed dependency, one line, and only then the
    minimum that works. No option, layer or parameter for a need nobody
    has stated; wait for the third similar case before an abstraction.
-2. **Logic apart from input and output.** The rules of the domain are
+2. Logic apart from input and output. The rules of the domain are
    plain functions and types that touch no file, network, clock or
    screen. A thin outer layer reads, calls them and writes. The logic is
    then tested without setting anything up.
-3. **Dependencies point inwards.** The outer parts know the inner ones,
+3. Dependencies point inwards. The outer parts know the inner ones,
    never the reverse, by the boundaries of
    [architecture.md](architecture.md). What varies or cannot be
    controlled in a test (time, randomness, the network, the file system,
    a vendor) comes in through an interface.
-4. **Check data once, at the edge.** Turn untrusted input into a type
+4. Check data once, at the edge. Turn untrusted input into a type
    that cannot hold an invalid value, and let the inner code rely on it.
-5. **One source for each fact.** A value, a rule or a sentence of
+5. One source for each fact. A value, a rule or a sentence of
    documentation lives in one place, and the rest is derived or links to
    it.
 6. **A named pattern only when it removes a problem you already have**,
@@ -151,20 +151,20 @@ Delete this section if the project has none.
 When several people or agents change the project at once, these keep
 their work from colliding:
 
-- **Vertical slices.** Organise the code by feature, so that one item
+- Vertical slices. Organise the code by feature, so that one item
   touches one area from end to end and two items seldom share a file.
-- **Ports and adapters.** The parts meet at interfaces; a vendor, the
+- Ports and adapters. The parts meet at interfaces; a vendor, the
   storage or another front sits behind one.
-- **The contract before the code.** What two fronts share is written
+- The contract before the code. What two fronts share is written
   first in [docs/contracts](contracts/README.md), with its owner, version
   and test; each side builds against it.
-- **A change of interface in three steps.** Expand (the new form beside
+- A change of interface in three steps. Expand (the new form beside
   the old), migrate each consumer, contract (remove the old form): no
   step breaks anyone (`change-contract`).
 - **Small pull requests merged often** into main, never a branch that
   lives for weeks.
 - **An unfinished feature behind a flag**, merged switched off.
-- **No central register edited by hand.** One file per entry (a
+- No central register edited by hand. One file per entry (a
   decision, a migration, a route) instead of one list everyone edits.
 - **Migrations named by their date and time**, never by a sequence
   number two branches would both take.

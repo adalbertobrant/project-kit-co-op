@@ -1,6 +1,6 @@
 # Using this template
 
-This repository is a starting point for a project developed by a maker
+This repository is a starting point for a project developed by an owner
 who decides and approves, with coding agents that plan, write and document.
 It carries the rules (`AGENTS.md`), the documents they rely on (`docs/`),
 thirty-two skills (`.claude/skills/`), a Second Brain of notes (`docs/brain/`), a backlog register, a progress dashboard
@@ -19,7 +19,7 @@ the rules, the skills and the checks to your technology, and reports what
 it assumed. You never have to name a skill.
 
 To do the first step by hand instead, run `./init-project.sh` at the root.
-It asks for the name, the maker, the languages, the time zone and the
+It asks for the name, the owner, the languages, the time zone and the
 licence, fills the placeholders, gives each agent its pointer to
 `AGENTS.md` and its skills, and deletes itself and this file.
 

@@ -96,8 +96,8 @@ Rules:
     you skipped or did not check, and any risk.
 13. Write plainly: outcome first, full sentences, absolute dates, numbers
     with their date, no hype, no arrow chains, no dashes as connectors.
-    Pass every document and report you write through humanizer before
-    giving it to me. Never claim a check you did not run.
+    Before giving me a document or report, remove the signs of AI writing
+    that the fix-prose skill lists. Never claim a check you did not run.
 
 Skills available in this project (Claude), to use at their moment without
 my asking and without asking me first (a prototype excepted: propose it
@@ -106,4 +106,4 @@ build-prototype, record-decision, propose-change, split-work, distribute-work, j
 handoff-work, sync-with-main, change-contract, review-peer-change, defer-work, validate-against-reference,
 diagnose-bug, write-setup-wizard, ponytail-debt, open-code-review,
 ponytail-audit, security-review, security-audit, close-task-set, close-phase, release,
-report-to-owner, humanizer, capture-lesson, update-brain, update-from-template.
+report-to-owner, fix-prose, capture-lesson, update-brain, update-from-template.
