@@ -288,7 +288,9 @@ Useful options: `--member LOGIN` once for each other person of the team
 LOGIN` when the leader is not you, `--public` for a public repository, `--github-owner ORG`
 to create it under an organisation, `--no-github` to stay on your computer,
 `--no-git` to keep the files without a git repository, `--cross-review on`
-for a second review by the other provider, `--summary "a tool
+for a second review by the other provider, `--model sonnet` (or the
+model that will do most of the work) to pick the profile of the rules
+(`docs/kit.md`, "Profiles"), `--summary "a tool
 that ..."`, `--tools claude,codex` for the agents you use (`claude`,
 `codex`, `pi`, `opencode`, `antigravity`, `copilot`, `cursor`; all by default), `--copy` if
 links are a problem. `install.sh --help` lists them all.

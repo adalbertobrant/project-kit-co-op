@@ -99,3 +99,30 @@
 - Left undone: the kit's own pages (README, LEIA-ME, the manuals, the
   landing page) still fail the check, about a hundred failures. They
   moved to B-056, in S8.
+
+### 2026-12-13: two profiles and a shorter AGENTS.md (#82)
+
+- Asked by Brahm: "faca o merge" on #81, after which S-088 came next,
+  the second half of part 2 of S8.
+- `docs/guided.md` holds the steps of every task in the guided profile.
+  The Co-op kit's steps carry the team's: claim before the first change,
+  the proposal before a change others must agree to, sync with main, the
+  handoff note. The skills by moment, the ladder of the code (the
+  `ponytail` markers, which `ponytail.py` now also reads there) and
+  working lean moved there too.
+- `AGENTS.md` of the template went from 12 KB to 7.2 KB. Every rule of
+  a team keeps its line: rule 3 keeps the approval of the people
+  `docs/team.toml` names, and a new rule 4 names each team skill at its
+  moment. `tools/test-kit.sh` checks those words (AC-2) and keeps the
+  file under 8,000 bytes. The heading "How the code is written" stays,
+  since a project's own `docs/engineering.md` links to it.
+- The records stay the Co-op kit's (`docs/log/`, `changes/`), since the
+  original's `kit.py` and records from the pull request are S-089 and
+  S-093, still to come.
+- Decision D-062 (assumed): one profile per project, the same for the
+  whole team, guided by default and for a project updated from 1.0. A
+  wrong guided only costs tokens; a wrong frontier can skip a step of the
+  team.
+- The in-step check of the copies now also hashes `docs/guided.md`, so
+  a change of the skills table marks the README and the other copies
+  stale.

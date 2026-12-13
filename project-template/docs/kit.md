@@ -15,9 +15,10 @@ project, and how the project and the template stay in step.
 
 | Piece | What it does | When it runs |
 | --- | --- | --- |
-| `AGENTS.md` | The rules, the way the code is written (the section between the `ponytail` markers), and the moments at which each skill applies | Read by every agent at the start of a session |
-| `.claude/skills/` | One short procedure per moment: starting, interviewing the owner, planning, specifying, proposing a prototype, diagnosing a bug, walking the owner through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or by rule 2, without asking first (a prototype is proposed, with its estimate of time and tokens); the owner does not invoke them. `.agents/skills` (Codex, Antigravity, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
-| `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change has no code review recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, before each shell command, and when the agent stops |
+| `AGENTS.md` | The rules, short, with what proves each one | Read by every agent at the start of a session |
+| `docs/guided.md`, `docs/profiles.tsv` | The steps of the guided profile, the skills by moment, the way the code is written (the section between the `ponytail` markers) and working lean; the profile for each model ([Profiles](#profiles)) | Read at every task with `profile = "guided"` in `docs/kit.toml`, and when a moment comes |
+| `.claude/skills/` | One short procedure per moment: starting, interviewing the owner, planning, specifying, proposing a prototype, diagnosing a bug, walking the owner through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or by the table of `docs/guided.md`, without asking first (a prototype is proposed, with its estimate of time and tokens); the owner does not invoke them. `.agents/skills` (Codex, Antigravity, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
+| `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `docs/guided.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change has no code review recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, before each shell command, and when the agent stops |
 | `.codex/hooks.json` | Prints the state when a session starts, records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, at the start of a session, before each shell command and when the agent stops |
 | `.agents/hooks.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Antigravity, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
 | `.pi/extensions/project-kit.js`, `.opencode/plugins/project-kit.js` | The same state at the start of a session and the same refusal of a pull request without a code review, for Pi (once the owner trusts the project) and OpenCode ([below](#other-models)) | At the start of a session, and before each shell command |
@@ -77,6 +78,35 @@ harness something real to check. Where an agent runs no hooks, the
 harness thins to the rules and the CI, and the grounding depends on the
 agent reading what the rules point to.
 
+## Profiles
+
+The profile says how much structure the agent gets around the rules,
+by the model that does most of the work. It is one line of
+`docs/kit.toml`:
+
+```toml
+[kit]
+profile = "guided"
+```
+
+- guided, the default: on top of the rules, the agent follows the
+  steps of [guided.md](guided.md) at every task, with the skill of each
+  step and the team's steps at the moment they apply. `status.py`
+  repeats the steps when a session starts. It suits a model that skips
+  steps when left to plan alone.
+- frontier: the rules alone, with the skills there to be used. It
+  suits a model that plans well, and spends fewer tokens.
+
+The scripts, the checks, the CI and the rules of a team are the same in
+both. Changing the profile is changing that line, and each member of a
+team may run another model: the profile is the project's, so choose it
+for the weakest model the team uses. `init-project.sh --profile` sets it
+at the start. The installer picks it by the model that will do most of
+the work (`--model`), from the table [profiles.tsv](profiles.tsv), which
+also names the agent for that case. `status.py` says when the model of
+the last sessions gets the other profile in that table. A project made
+before 1.1.0 has no line, and runs as guided.
+
 ## The files that come from the kit
 
 `AGENTS.md` (but for its `project` block), `CLAUDE.md`, `.claude/`,
@@ -84,7 +114,7 @@ agent reading what the rules point to.
 `.devcontainer/`, `.opencodereview/prompt.md` and `schema.json`,
 `.gitattributes`, the folders of the other agents, `changes/README.md`,
 and in `docs`: `README.md`, `writing-style.md`, `review.md`, `kit.md`,
-and the `README.md` of each of its folders. `docs/kit-files.tsv` lists
+`guided.md`, `profiles.tsv`, and the `README.md` of each of its folders. `docs/kit-files.tsv` lists
 them as the kit last gave them, with their git ids.
 
 The project's own content is never replaced: the notes of `docs/brain`,
@@ -445,8 +475,8 @@ reference case, how to release. A skill here is written this way:
 - It says what to do at that moment and where the result is recorded. It
   does not repeat the rules of AGENTS.md, and it leaves the how to the
   agent.
-- A new skill gets a row in rule 2 of AGENTS.md, so that every agent
-  knows its moment, and the skill that runs just before it names it.
+- A new skill gets a row in the table of `docs/guided.md`, so that every
+  agent knows its moment, and the skill that runs just before it names it.
 
 ## Outside skills
 

@@ -367,7 +367,7 @@ walks through it on an example project.
 ## The 32 skills, and when they run
 
 You never invoke a skill. Each reaches the agent three ways: the table of
-rule 2 of `AGENTS.md`, which every agent reads; the description of each
+`docs/guided.md`, which rule 2 of `AGENTS.md` points to; the description of each
 skill, by which Claude Code, Codex, Antigravity, Copilot, Cursor and Pi
 pick it; and the state report at the start of a session. One skill runs
 the next: `plan-task-set` names the skills a task calls for,
@@ -652,6 +652,10 @@ asks what the project is and fills in the instructions for you to paste.
 
 - **Start from the state** (`scripts/status.py`) **and from what is
   known** (`scripts/brain.py find`); **the skills apply by themselves**.
+- **Two profiles**: `guided`, the default, adds the steps of
+  `docs/guided.md` to every task, the team's steps among them; `frontier`
+  runs on the rules alone, for a model that plans well. One line of
+  `docs/kit.toml` sets it, and the installer picks it by `--model`.
 - **Write down what was learned** in the note of its subject in the
   Second Brain, citing the records rather than copying them.
 - **Who decides**: the maker, the goal and the scope; the agent, on the

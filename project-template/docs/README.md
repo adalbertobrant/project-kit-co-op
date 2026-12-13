@@ -26,6 +26,7 @@ person.
 | [dashboard](dashboard/README.md) | Where the project stands, how the numbers are worked out and how to update them |
 | [writing-style.md](writing-style.md) | How documentation, comments, commit messages and reports are written |
 | [kit.md](kit.md) | How the rules, the skills and the scripts fit, how they are fitted to the project, and how they follow the template |
+| [guided.md](guided.md) | The steps of every task in the guided profile, the skills by moment and how the code is written; [profiles.tsv](profiles.tsv) gives the profile for each model |
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | How to build, test, comment code and send a change |
 | [`../AGENTS.md`](../AGENTS.md) | The same rules, stated for a coding agent |
 | [`../HISTORY.md`](../HISTORY.md) | One line per change, for visitors; the lines not yet released are in [`../changes/`](../changes/README.md) |

@@ -10,7 +10,7 @@ description: Use by itself when the owner reports that something is broken, thro
 # Diagnose a bug before fixing it
 
 An obvious bug (a typo, a wrong name, the line the error points to) needs
-only rule 13 of AGENTS.md: a test that fails, then the fix. Anything else
+only rule 7 of AGENTS.md: a test that fails, then the fix. Anything else
 follows these phases, in order, by [DIAGNOSIS.md](DIAGNOSIS.md). Skip a
 phase only with the reason written in the report.
 

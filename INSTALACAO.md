@@ -296,6 +296,8 @@ partir de dois membros, o `main` exige a aprovação de outra pessoa),
 para criá-lo numa organização, `--no-github` para ficar só no seu
 computador, `--no-git` para manter os arquivos sem repositório git,
 `--cross-review on` para uma segunda revisão pelo outro fornecedor,
+`--model sonnet` (ou o modelo que fará a maior parte do trabalho) para
+escolher o perfil das regras (`docs/kit.md`, "Profiles"),
 `--summary "uma ferramenta que ..."`, `--tools claude,codex`
 para os agentes que você usa (`claude`, `codex`, `pi`, `opencode`,
 `antigravity`, `copilot`, `cursor`; todos por padrão), `--copy` se os links derem problema. `install.sh --help`
