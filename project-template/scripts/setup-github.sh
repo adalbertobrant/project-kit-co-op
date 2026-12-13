@@ -15,7 +15,10 @@
 #      ruleset, and the owner's would otherwise pass red checks too.
 #      Another ruleset, "coop-kit: kit-data", keeps the branch where the CI
 #      records the dashboard's history from being deleted or rewritten; in
-#      an organization, only GitHub Actions and the admins write it.
+#      an organization, only GitHub Actions and the admins write it;
+#   3. a squash or a merge commit on main takes the title and the
+#      description of the pull request, which scripts/history.py turns
+#      into HISTORY.md and the timeline of the project log.
 #
 # Usage: scripts/setup-github.sh [--repo owner/name] [--check NAME]...
 #            [--replace-token] [--no-token] [--no-rules] [--dir DIR] [--dry-run]
@@ -145,12 +148,18 @@ print(len(team.load(pathlib.Path(sys.argv[2]))["member"]))' "$HERE" "$PWD/docs/t
     local out action
     out=$("${FORGE[@]}" --repo "$REPO" protect "$RULESET_NAME" "${args[@]}" 2>&1) && action=$out || rules_failed "$out"
     [ -n "${RULES_FAILED:-}" ] && return
-    say "Ruleset \"$RULESET_NAME\": ${action%%; kit-data not protected*}. Changes to the default branch need a pull request"
+    say "Ruleset \"$RULESET_NAME\": ${action%%;*}. Changes to the default branch need a pull request"
     say "  whose checks pass (${CHECKS//$'\n'/; }), in the ruleset \"$RULESET_NAME checks\" that nobody bypasses${team:-; a change to the files of CODEOWNERS waits for the owner}."
     case $action in
         *'kit-data not protected'*) say "  The branch kit-data, the history of the dashboard, is not protected: GitHub refused${action#*kit-data not protected}."
                                     say '  Run this script again to try once more.' ;;
         *) say '  The branch kit-data, the history of the dashboard, cannot be deleted or rewritten.' ;;
+    esac
+    case $action in
+        *'merge messages not set'*) local why=${action#*merge messages not set}
+            say "  The messages of a merge are not set: GitHub refused${why%%; kit-data not protected*}. In Settings, General,"
+            say '  Pull Requests, set both default commit messages to "Pull request title and description".' ;;
+        *) say '  A squash or a merge commit takes the title and the description of the pull request (scripts/history.py).' ;;
     esac
 }
 rules_failed() {

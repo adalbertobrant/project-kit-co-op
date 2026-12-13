@@ -12,7 +12,9 @@ fails while one of them is behind:
 
   1. the change has no line in HISTORY.md or a fragment of changes/;
   2. the change has no entry in docs/project-log.md or a fragment of
-     docs/log/ (scripts/fragments.py);
+     docs/log/ (scripts/fragments.py). Neither is asked on GitHub when
+     HISTORY.md has the markers of scripts/history.py, which writes both
+     from the commits of main;
   3. an item entered or left the scope and no row this change added to
      docs/dashboard/scope.tsv names it in `change` (+ID or -ID);
   4. an item of the inventory has an owner outside docs/team.toml, or
@@ -187,6 +189,15 @@ def inventory_problems(rows, members):
     return out
 
 
+def from_main():
+    """True when scripts/history.py writes HISTORY.md and the log from the commits of main (S-093):
+    on GitHub, with its markers in HISTORY.md. Then no change writes them."""
+    import forge
+    history = ROOT / HISTORY
+    return forge.service() == 'github' and history.exists() \
+        and '<!-- records: begin' in history.read_text(encoding='utf-8')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--base')
@@ -200,7 +211,7 @@ def main():
     else:
         changed = changed_since(base)
         fragments = {n for n in changed if n.startswith((HISTORY_FRAGMENTS, LOG_FRAGMENTS))}
-        if changed - RECORDS - fragments and not owners_only(base, changed):
+        if changed - RECORDS - fragments and not owners_only(base, changed) and not from_main():
             if HISTORY not in changed and not any(n.startswith(HISTORY_FRAGMENTS) for n in fragments):
                 problems.append(f'{HISTORY} has no line for this set of tasks, nor {HISTORY_FRAGMENTS} a fragment '
                                 '(rule 11 of AGENTS.md)')

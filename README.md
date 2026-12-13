@@ -424,7 +424,7 @@ estimate of time and tokens.
 | `fix-prose` | Before any prose the agent wrote is committed or sent (a page, the README, a HISTORY line, a commit message, a pull request, a report), and whenever `scripts/check-prose.py` fails: how to rewrite each sign of AI writing or each long, passive or flat passage the check names, without changing what the text says |
 | `close-task-set` | End of a pull request, phase or thread: review, records, checks and report |
 | `close-phase` | End of a phase: backlog to zero, checks, forecast, assumed decisions, lessons |
-| `release` | The maker asks for a release: the history folded under the version in a pull request alone, then the merged commit tagged with who released it |
+| `release` | The maker asks for a release: the history brought up to date for the version in a pull request alone, then the merged commit tagged with who released it |
 | `update-from-template` | The template changed, a migration from the original kit is to finish, or a lesson is worth taking to it |
 
 </details>
@@ -684,11 +684,13 @@ asks what the project is and fills in the instructions for you to paste.
 - **At the end of each set of tasks**, update the inventory, the
   dashboard's sources (the CI records it after the merge), the project log (what,
   why, what followed, consequences) and `HISTORY.md` (one line per
-  change, in the style of Textpattern's HISTORY file). The last two are
-  written as fragments, one file per pull request in `docs/log/` and
-  `changes/`, so that two pull requests never conflict on them;
-  `scripts/fragments.py` folds them in when a phase closes and at a
-  release.
+  change, in the style of Textpattern's HISTORY file). On GitHub the
+  last two are the title and the description of each pull request,
+  which the merge puts on main and `scripts/history.py` copies into
+  both files at a release and when a phase closes, so no pull request
+  writes them. On GitLab and Gitea they are fragments, one file per
+  pull request in `docs/log/` and `changes/`, which
+  `scripts/fragments.py` folds in.
 - **Decisions belong to the maker**, logged with an id, never erased.
 - **Tests**: those of the change while working, all once before
   finishing; one good test for risky logic, not coverage; a bug is fixed

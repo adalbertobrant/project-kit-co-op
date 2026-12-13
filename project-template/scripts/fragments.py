@@ -77,6 +77,8 @@ def fold_history(text, version, date, new):
     """
     if re.search(rf'^## Changes in {re.escape(version)} \((?!unreleased\))', text, re.M):
         raise ValueError(f'HISTORY.md has a section for {version} already')
+    end = text.find('<!-- records: end -->')     # what scripts/history.py writes stays above
+    built, text = (text[:text.index('\n', end) + 1], text[text.index('\n', end) + 1:]) if end >= 0 else ('', text)
     head, sep, rest = text.partition('\n## ')
     old = ''
     if sep and rest.split('\n', 1)[0].endswith('(unreleased)'):
@@ -88,7 +90,8 @@ def fold_history(text, version, date, new):
     if not lines.strip():
         raise ValueError('there is nothing to release: changes/ has no fragment')
     section = f'## Changes in {version} ({date})\n\n{lines}'
-    return head.rstrip('\n') + '\n\n' + section + ('\n## ' + rest if sep else '')
+    return built + (head.rstrip('\n') + '\n\n' if head.strip() or not built else '\n') + section \
+        + ('\n## ' + rest if sep else '')
 
 
 def fold_log(text, entries):
@@ -98,7 +101,12 @@ def fold_log(text, entries):
         raise ValueError('docs/project-log.md has no "## Timeline" heading')
     # A fragment links from docs/log/, the log from docs/: one level less.
     entries = entries.replace('](../', '](')
-    return text[:match.end()] + entries + '\n' + text[match.end():]
+    at = match.end()
+    end = text.find('<!-- records: end -->', at)     # below what scripts/history.py writes
+    if end >= 0 and '\n## ' not in text[at:end]:
+        at = text.index('\n', end) + 1
+        return text[:at] + '\n' + entries + text[at:]
+    return text[:at] + entries + '\n' + text[at:]
 
 
 def main():

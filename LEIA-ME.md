@@ -331,11 +331,13 @@ valendo a cada pull request.
 - **Ao fim de cada conjunto de atividades**, atualizar o inventário,
   as fontes do painel (o CI o registra depois do merge), o log do projeto (o quê, por
   quê, desdobramentos, consequências) e o `HISTORY.md` (uma linha por
-  mudança, no estilo do HISTORY do Textpattern). Os dois últimos são
-  escritos em fragmentos, um arquivo por pull request em `docs/log/` e
-  `changes/`, para que dois pull requests nunca entrem em conflito neles;
-  o `scripts/fragments.py` os junta quando uma fase fecha e numa
-  versão.
+  mudança, no estilo do HISTORY do Textpattern). No GitHub, os dois
+  últimos são o título e a descrição de cada pull request, que o merge
+  leva para a main e o `scripts/history.py` copia para os dois arquivos
+  numa versão e quando uma fase fecha, então nenhum pull request os
+  escreve. No GitLab e no Gitea, são fragmentos, um arquivo por pull
+  request em `docs/log/` e `changes/`, que o `scripts/fragments.py`
+  junta.
 - **As decisões são do maker**, registradas com id, nunca apagadas.
 - **Testes**: os da mudança durante o trabalho, todos uma vez no fim; um
   bom teste para a lógica arriscada, não cobertura; um bug se corrige
@@ -407,7 +409,7 @@ perguntar" ou "nenhum".
 | `security-audit` | Ao fechar uma fase (rápida, no que mudou), numa fase `Security audit` que o plano coloca antes de cada marco crítico, ao adotar o kit (padrão, o repositório inteiro), ou quando pedem uma auditoria de segurança; achados registrados em `docs/security/` |
 | `close-task-set` | Fim de um PR, fase ou conversa: revisão, registros, verificações e relatório |
 | `close-phase` | Fim de fase: pendências zeradas, verificações, previsão, decisões assumidas, lições |
-| `release` | O criador pede uma versão: o histórico reunido sob a versão num pull request só dela, depois o commit do merge marcado com uma tag que diz quem lançou |
+| `release` | O criador pede uma versão: o histórico atualizado para a versão num pull request só dela, depois o commit do merge marcado com uma tag que diz quem lançou |
 | `report-to-owner` | Qualquer relatório ou descrição de PR, para quem pediu, no idioma dessa pessoa |
 | `fix-prose` | Antes de um texto que o agente escreveu entrar num commit ou ser enviado (uma página, o README, uma linha do HISTORY, uma mensagem de commit, um PR, um relatório), e sempre que o `scripts/check-prose.py` falha: como reescrever cada sinal de texto de IA ou trecho longo, passivo ou monótono que a checagem aponta, sem mudar o que o texto diz |
 | `capture-lesson` | O maker corrigiu o agente, ou um erro se repetiu: a lição e a proteção |

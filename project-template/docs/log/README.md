@@ -1,8 +1,10 @@
 # Entries of the project log not yet folded
 
-Each set of tasks writes its entry of the [project log](../project-log.md)
-here, in a file of its own, so that two pull requests open at the same
-time never change the same file.
+On GitHub the description of each pull request is its entry of the
+[project log](../project-log.md), and `python3 scripts/history.py`
+copies it from main: nothing is written here. On GitLab and Gitea, each
+set of tasks writes its entry here, in a file of its own. Then two pull
+requests open at the same time never change the same file.
 
 - Name: `YYYY-MM-DD-BRANCH.md`, as in [changes/](../../changes/README.md).
 - Content: the entry as it reads in the timeline, from its heading

@@ -165,3 +165,25 @@
 - `kit.py done` now prints the evidence of each item, as the original's.
 - `check-records.py` named the rules "History" and "Project log" of
   AGENTS.md, which became rule 11 in #82. It names rule 11 now.
+
+### 2026-12-13: the records from the pull request (#85)
+
+- Asked by Brahm: "faca o merge" on #84, after which part 5 of S8 came
+  next, in the order of D-059.
+- On GitHub the title of a pull request is its HISTORY line and its
+  description the entry of the project log. `scripts/history.py`, the
+  original's `records.py` under another name, copies them from the
+  commits of main. The name changed because `scripts/records.py` is
+  the merge driver of the Co-op kit.
+- The release and the close of a phase run it, so no pull request
+  writes HISTORY.md or the log. Two pull requests merged in either order
+  give both lines (AC-1).
+- `setup-github.sh` sets the messages of both the squash and the merge
+  commit to the title and the description. The squash is not forced: a
+  team keeps its way of merging, and both give one commit per pull
+  request on main.
+- `history.py lost` finds a merge that kept the title only, and the
+  state report names it (AC-2).
+- On GitLab and Gitea the fragments stay, as the proposal said (D-057).
+  `check-records.py` asks for them there, and for a project updated from
+  1.0 whose HISTORY.md has no markers.
