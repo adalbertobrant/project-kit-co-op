@@ -273,8 +273,11 @@ def profile_for(model):
         cells = line.split('\t')
         if line.startswith('#') or len(cells) < 2 or cells[0] == 'match':
             continue
-        if re.search(cells[0], model.lower()):
-            return cells[1]
+        try:
+            if re.search(cells[0], model.lower()):
+                return cells[1]
+        except re.error:     # a pattern edited by hand: skip the row rather than lose the state
+            continue
     return None
 
 
