@@ -17,8 +17,9 @@ whole life of the project.
    prevails on security. A shortcut you took has its `shortcut:` comment
    with a trigger (`ponytail-debt`).
 2. Inventory: set the status of every row you touched
-   (`docs/inventory/*.tsv`). Done means `status` Done and `review` `-`,
-   and only after `validate-against-reference`. Leave the phase in
+   (`docs/inventory/*.tsv`). Done means `status` Done and `review` `-`
+   (`python3 scripts/kit.py done ID ...`), and only after
+   `validate-against-reference`. Leave the phase in
    `phase`.
 3. Phases: update `docs/dashboard/phases.tsv` if a phase started
    (`in-progress`, `started` = today) or ended (use `close-phase`).

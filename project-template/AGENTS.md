@@ -42,8 +42,8 @@ words as the brief. It plans the project and deletes this section.
      side in code, and never work around a decision.
    - You decide on the record what the owner left unspecified and the
      work needs: choose what serves the goals best, record it as
-     `Current (assumed, not contested)` by `record-decision`, and list it
-     in your report. The owner confirms it or replaces it.
+     `Current (assumed, not contested)` by `record-decision`
+     (`scripts/kit.py decide --assumed`), and list it in your report. The owner confirms it or replaces it.
    - You decide everything else, the how. The code, its comments and the
      pull request are the record.
    In a team, the owner's part holds once the people `docs/team.toml`
@@ -94,7 +94,8 @@ words as the brief. It plans the project and deletes this section.
 
 10. Nothing is dropped silently. What you do not finish, or move to a
     later phase, gets a row of
-    [docs/backlog/deferred.tsv](docs/backlog/README.md) by `defer-work`,
+    [docs/backlog/deferred.tsv](docs/backlog/README.md) by `defer-work`
+    (`scripts/kit.py defer`),
     and your report names the item and its phase. A phase closes with its
     backlog at zero: `python3 scripts/check-backlog.py --phase NAME`.
 11. A set of tasks ends with its records. A set is a pull request, a
@@ -106,11 +107,13 @@ words as the brief. It plans the project and deletes this section.
     reason and consequences, what was left undone), and add one line per
     change in [changes/](changes/README.md), prefixed `Added:`,
     `Changed:`, `Fixed:` or `Removed:`, with its pull request.
-    `scripts/check-all.sh` fails while one of them lags. The CI records
+    `scripts/kit.py done` marks the items. `scripts/check-all.sh` fails
+    while one of them lags. The CI records
     the [dashboard](docs/dashboard/README.md) after the merge.
 12. A lesson becomes a guard. When the owner corrects you, when a check
     or a review catches what a rule should have prevented, or when a
-    mistake repeats, record it in [docs/lessons.md](docs/lessons.md) and
+    mistake repeats, record it in [docs/lessons.md](docs/lessons.md)
+    (`scripts/kit.py lesson`) and
     add the guard in the same change: a check before a rule, a sharper
     rule before a new one.
 

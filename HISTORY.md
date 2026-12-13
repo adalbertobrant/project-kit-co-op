@@ -73,6 +73,11 @@ skill).
 * Changed: `AGENTS.md` of the template is shorter (7 KB, from 12 KB):
   it keeps every rule of a team, and the skills by moment, the ladder of
   the code and working lean moved to `docs/guided.md` (S-088) (#82).
+* Added: `scripts/kit.py` runs the kit's scripts by a short name, and
+  writes the records: `defer` a backlog row, `decide` a decision page
+  and its index, `lesson` a row of the lessons, `done` the items done.
+  Each takes the next id of the team, so two members on two branches
+  never take the same one (S-089) (#83).
 
 ## Changes in 1.0.0 (2026-12-08)
 

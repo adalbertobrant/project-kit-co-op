@@ -126,3 +126,22 @@
 - The in-step check of the copies now also hashes `docs/guided.md`, so
   a change of the skills table marks the README and the other copies
   stale.
+
+### 2026-12-13: the kit.py commands of the records (#83)
+
+- Asked by Brahm: "faca o merge" on #82, after which part 3 of S8 came
+  next, in the order of D-059.
+- `scripts/kit.py` comes from the original 2.0.10, fitted to the Co-op
+  kit. `decide` writes a page `docs/decisions/D-nnn.md` (S-009) with who
+  proposed it, then the index; `--replaces` marks the old page
+  "Replaced by". `defer` fills the backlog's `owner`. Each command takes
+  its id from `scripts/ids.py` after a fetch, so it sees the open pull
+  requests (S-010).
+- `done` does not print the evidence of each item, as the original does:
+  `check-evidence.py` comes with S-091.
+- The skills `defer-work`, `record-decision` and `capture-lesson` stay,
+  since they hold the team's steps (the owner of a row, the agreement of
+  a decision). They now call the commands for the rows. The original
+  dropped them.
+- Tested: two clones run `kit.py decide` at once on two branches, get
+  two ids, and both branches merge with the checks passing (AC-1).
