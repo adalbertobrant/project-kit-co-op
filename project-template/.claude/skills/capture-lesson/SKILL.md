@@ -23,11 +23,11 @@ going yourself: the owner should not have to write the rule.
    `docs/engineering.md`.
 4. Make the guard in the same change, and show that it works: the
    new check fails on the old mistake.
-5. Add the row to `docs/lessons.md` with the next free `L-nnn`
-   (`python3 scripts/ids.py next L --fetch`): what
-   went wrong, the cause, the guard and where it is, status `guarded`.
+5. Add the row to `docs/lessons.md`: `python3 scripts/kit.py lesson
+   "WHAT WENT WRONG" --cause "WHY" --guard "THE GUARD, AND WHERE"`. It
+   takes the next free `L-nnn` of the team, status `guarded`.
    If you cannot make the guard now, the status is `open` and the row
-   comes back when the phase closes.
+   comes back when the phase closes (`--status open`).
 6. Would it help any project? If the lesson is not about this
    project's subject, set the status to `proposed`: it is worth taking
    to the template (`update-from-template`).

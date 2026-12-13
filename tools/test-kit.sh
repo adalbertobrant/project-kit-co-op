@@ -561,6 +561,28 @@ must_fail 'a block after the one an HTML exception covers' 'forbidden-word' pyth
     <<<'<p>First.</p><!-- prose: ok: quotes it --><p>The maker.</p><p>The maker again.</p>'
 cp "$WORK/glossary.md" docs/brain/glossary.md
 python3 scripts/check-prose.py --all >/dev/null || fail 'the pages of the template fail the prose check'
+# S-089: the commands of the records take the next id, check what they get, and write it where it belongs.
+for f in docs/backlog/deferred.tsv docs/lessons.md docs/decisions.md docs/inventory/main.tsv; do cp "$f" "$WORK/${f//\//_}"; done
+out=$(python3 scripts/kit.py defer 'The export to CSV' --reason 'Waits for the format' --to P1 --rows F-002)
+has "$out" 'B-002	phase P1	rows F-002	reason: Waits for the format'
+grep -q '^B-002	.*	The export to CSV	F-002	.*	Waits for the format	P0	P1	-	open	-$' docs/backlog/deferred.tsv \
+    || fail 'kit.py defer wrote another row'
+must_fail 'kit.py defer to no phase' 'is not a phase' python3 scripts/kit.py defer 'x' --reason 'y' --to P9
+must_fail 'kit.py defer with an owner outside the team' 'not kept' python3 scripts/kit.py defer 'x' --reason 'y' --to P1 --owner zed
+has "$(python3 scripts/kit.py lesson 'A row was written by hand' --cause 'No command' --guard 'scripts/kit.py')" 'L-002	guarded'
+has "$(cat docs/lessons.md)" '| L-002 | '
+out=$(python3 scripts/kit.py decide 'The export waits for P1' --why 'The format is not known' --by ana --replaces D-002)
+has "$out" 'D-004	Current	docs/decisions/D-004.md	replaces D-002'
+has "$(cat docs/decisions/D-002.md)" '| Replaced by D-004 |' && has "$(cat docs/decisions.md)" '| D-004 | '
+must_fail 'kit.py decide over a replaced decision' 'not a current decision' \
+    python3 scripts/kit.py decide 'Again' --why 'x' --replaces D-002
+has "$(python3 scripts/kit.py done F-001)" 'F-001	Done'
+grep -q '^F-001	.*	In	Done	-	' docs/inventory/main.tsv || fail 'kit.py done'
+must_fail 'kit.py done on no row' 'no inventory row F-999' python3 scripts/kit.py done F-999
+python3 scripts/check-docs.py >/dev/null && python3 scripts/check-backlog.py >/dev/null || fail 'the records kit.py wrote'
+[ "$(python3 scripts/kit.py ids next L)" = L-003 ] || fail 'kit.py runs a script by its short name'
+for f in docs/backlog/deferred.tsv docs/lessons.md docs/decisions.md docs/inventory/main.tsv; do cp "$WORK/${f//\//_}" "$f"; done
+git checkout -q -- docs/decisions && rm -f docs/decisions/D-004.md
 
 # An anchor that names no heading of its page fails; one that does passes.
 cp docs/lessons.md "$WORK/lessons.md"
@@ -2029,6 +2051,23 @@ git add -A && git commit -qm 'Decide D-005'
 (cd "$WORK/ana" && git checkout -qb ana/more origin/ana/decide && decide D-006 'Ana decides more' \
     && git commit -qam 'Decide D-006' && python3 scripts/ids.py check >/dev/null) \
     || fail 'a branch stacked on another clashes with its ids'
+# S-089 (AC-1): kit.py decide on two clones at once takes two ids, and both branches merge.
+out_a=$(cd "$WORK/ana" && COOP_KIT_MEMBER=ana python3 scripts/kit.py decide 'Ana keeps the queue in memory' \
+    --why 'A test of the team' --title 'the queue' && git add -A && git commit -qm 'Decide by kit.py' \
+    && git push -q origin ana/more) || fail 'kit.py decide in a clone'
+id_a=$(cut -f1 <<<"${out_a%%$'\n'*}")
+out_b=$(COOP_KIT_MEMBER=bia python3 scripts/kit.py decide 'Bia keeps the cache on disk' --why 'A test' --assumed) \
+    || fail 'kit.py decide in a second clone'
+id_b=$(cut -f1 <<<"${out_b%%$'\n'*}")
+[[ "$id_a" =~ ^D-[0-9]{3}$ && "$id_b" =~ ^D-[0-9]{3}$ && "$id_a" != "$id_b" ]] || fail "kit.py gave $id_a and $id_b"
+has "$(cat "docs/decisions/$id_b.md")" '| Current (assumed, not contested) | bia | - |'
+has "$(cat docs/decisions.md)" "| $id_b |"
+git add -A && git commit -qm 'Decide by kit.py too' && git checkout -qb kit-merge \
+    && git merge -q --no-edit origin/ana/more >/dev/null 2>&1 && python3 scripts/decisions.py index >/dev/null \
+    && python3 scripts/check-docs.py >/dev/null && python3 scripts/ids.py check >/dev/null \
+    || fail 'two decisions of kit.py did not merge'
+has "$(cat docs/decisions.md)" "| $id_a |"
+git reset -q --hard && git checkout -q - && git branch -qD kit-merge
 # S-016: the claim of an item is its branch item/ID, pushed; git refuses whoever comes second.
 crew() { (cd "$WORK/$1" && shift && CREW_GH="$WORK/crew-gh" PATH="$WORK/crew-gh/bin:$PATH" "$@"); }
 claim() { crew "$1" env COOP_KIT_MEMBER="$1" python3 scripts/team.py claim "$2"; }
