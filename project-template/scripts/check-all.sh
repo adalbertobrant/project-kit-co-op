@@ -11,8 +11,31 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 step() {
+    current=$1
     printf '\n==> %s\n' "$1"
 }
+
+# The result is left for the state report and the review gate, with the
+# fingerprint of the change (scripts/review.py checked). A step of the
+# project's language left out on purpose says so with `skip REASON`: the
+# run is then partial, which lets a pull request through only when the
+# change has no code.
+current='-'
+skipped=''
+skip() {
+    skipped="${skipped:+$skipped; }$1"
+    printf '\n(skipped: %s)\n' "$1"
+}
+record() {
+    local code=$? result=pass step=$current
+    if [ "$code" != 0 ]; then
+        result=fail
+    elif [ -n "$skipped" ]; then
+        result=partial step=$skipped
+    fi
+    python3 scripts/review.py checked "$result" --step "$step" >/dev/null 2>&1 || true
+}
+trap record EXIT
 
 # --- The checks of the project's language go here, for example:
 # step 'Formatting';    cargo fmt --all --check
@@ -51,6 +74,12 @@ python3 scripts/check-records.py
 
 if command -v reuse >/dev/null; then
     step 'REUSE compliance'
+    want=$(grep -ohE 'reuse==[0-9.]+' .github/workflows/checks.yml .gitea/workflows/checks.yml .gitlab-ci.yml 2>/dev/null | head -n 1 | cut -d= -f3 || true)
+    have=$(reuse --version 2>/dev/null | head -n 1 | grep -oE '[0-9][0-9.]*$' || true)
+    if [ -n "$want" ] && [ "$want" != "$have" ]; then
+        printf '(reuse %s here and %s in the CI, which may judge otherwise: pipx install reuse==%s)\n' \
+            "${have:-?}" "$want" "$want"
+    fi
     reuse lint
 else
     printf '\n(reuse is not installed: skipping the licence check; the CI runs it)\n'

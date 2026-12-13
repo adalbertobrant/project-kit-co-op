@@ -39,8 +39,7 @@ for v in "${TOKENS[@]}"; do unset_tokens+=(-u "$v"); done
 # npm runs away from the checkout, whose .npmrc could name another registry, and without a secret.
 npm_install() { (cd "$T" && env "${unset_tokens[@]}" -u ANTHROPIC_API_KEY -u CLAUDE_CODE_OAUTH_TOKEN \
     npm install --global --no-fund --no-audit "$@" >/dev/null 2>&1); }
-npm_install "@alibaba-group/open-code-review@${OCR_VERSION:-1.14.6}" \
-    || echo 'The ocr CLI could not be installed: the files are chosen with git.'
+# No ocr CLI: git chooses the files, and nothing the review does not need is installed beside the key.
 command -v claude >/dev/null || npm_install "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION:?}" \
     || { echo 'The Claude Code CLI could not be installed.' >&2; exit 1; }
 env "${unset_tokens[@]}" -u ANTHROPIC_API_KEY -u CLAUDE_CODE_OAUTH_TOKEN REVIEW_ROOT="$PWD" \

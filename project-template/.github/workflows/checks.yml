@@ -23,8 +23,9 @@ jobs:
   rules:
     name: Backlog, dashboard, pages, records and licences
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
         with:
           fetch-depth: 0    # the records check compares with the base branch
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
@@ -80,8 +81,8 @@ jobs:
           BASE: ${{ github.base_ref }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: python3 scripts/review.py check --strict --base "origin/$BASE" --head "$HEAD"
-      - name: REUSE compliance
-        uses: fsfe/reuse-action@bb774aa972c2a89ff34781233d275075cbddf542   # v5
+      - name: REUSE compliance       # a fixed version, as on GitLab and Gitea: another one may judge the same files otherwise
+        run: pip install --quiet reuse==6.3.0 && reuse lint
 
   # After each merge into main, the dashboard is recorded on the branch
   # kit-data, which only this job writes: history.tsv, snapshot.tsv,
@@ -90,12 +91,13 @@ jobs:
     name: Record the dashboard on the data branch
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: read
       checks: read
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
         with:
           fetch-depth: 100
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6

@@ -1,6 +1,6 @@
 ---
 name: update-brain
-description: Use when you learn something the next session will need (how a part works, a fact of the domain or of an outside service, the cause of a problem, context the owner gave), when the hook says the work changed files and no note, and when a set of tasks closes. Writes it in the note of its subject in docs/brain, citing the records instead of copying them.
+description: Use when you learn something the next session will need (how a part works, a fact of the domain or of an outside service, the cause of a problem, context the owner gave), when the hook says the work changed files and no note, when the state report names a note that may be stale, and when a set of tasks closes. Writes it in the note of its subject in docs/brain, citing the records instead of copying them.
 ---
 
 # Keep the Second Brain true
@@ -30,6 +30,8 @@ written when it is learned is asked again later.
 4. **Rewrite what became false.** When the new fact replaces an old
    one, rewrite the summary and the text to the truth of today and cite
    what changed it. Do not leave both versions; git keeps the old one.
+   For a note `scripts/brain.py stale` names, read the file it cites:
+   rewrite what changed, or only set `Updated` when it still holds.
 5. **Link it**: from the related notes, and from the page of `docs` or
    the comment in the code where a reader would look for it.
 6. **Index and check**: `python3 scripts/brain.py index`, then

@@ -7,6 +7,44 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
+## Changes in 1.1.0 (unreleased)
+
+* Changed: The Co-op kit takes the improvements of the original Project
+  Kit up to 2.0.10 that fit how a team works; its structural changes
+  wait in phase S8 for the owner's yes to each part (D-058) (#79).
+* Changed: Every action of the workflows is pinned by its commit SHA,
+  and `security.py check` fails on one named by a tag or a branch, in
+  GitHub and Gitea workflows and composite actions (#79).
+* Changed: Every job of the workflows has `timeout-minutes`, the CI
+  runs `reuse` 6.3.0, and `check-all.sh` warns when the local one is
+  another; `actions/checkout` goes to 6.1.0 on GitHub (#79).
+* Changed: The automatic review installs nothing from npm (the `ocr`
+  CLI left the CI on GitHub, GitLab and Gitea), and on GitHub it fails
+  when the pull request does not target the default branch (#79).
+* Fixed: `setup-github.sh` puts the required checks in a ruleset of
+  their own, `coop-kit: main checks`, which nobody can bypass (#79).
+* Changed: The review gate also refuses a pull request opened or marked
+  ready through `gh api`, and asks for `check-all.sh` passed on the
+  change; `review.py gate --pr` serves hooks that see only a command
+  (#79).
+* Added: `check-docs.py` fails on a link to a missing anchor, a path of
+  `REUSE.toml` that matches no file, and a git conflict left in a file
+  (#79).
+* Added: `brain.py stale` names a note that cites a file changed since,
+  and the state report says so (#79).
+* Added: The state report runs the fast checks, lists the decisions in
+  force and knows a `paused` phase; `dashboard.py --check` asks for an
+  estimate in days (#79).
+* Changed: Antigravity takes the place of Gemini CLI, whose hooks no
+  longer run; `--tools gemini` gives Antigravity's files (#79).
+* Fixed: The OpenCode plugin runs in OpenCode 2 (#79).
+* Added: `tools/build-kit.py --check` fails when a copy of the rules or
+  the skills lags behind the template's (#79).
+* Changed: `install.sh new`, `existing` and `auto` pull the newest kit
+  first; taking a newer kit in a project stays the team's choice (#79).
+* Changed: OTHER-MODELS.md and OUTROS-MODELOS.md cover local models and
+  Claude Code on other providers (#79).
+
 ## Changes in 1.0.0 (2026-12-08)
 
 * Added: The skill `release` folds the history under a version in a pull

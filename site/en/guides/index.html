@@ -64,7 +64,7 @@
     <ul class="scenarios">
       <li class="reveal" style="--i:0"><a class="card" href="#claude-code"><span class="tag">Recommended</span><h3>On your computer, with Claude Code</h3><p>A Pro or Max plan: all of the kit, every hook.</p></a></li>
       <li class="reveal" style="--i:1"><a class="card" href="#apps"><h3>Desktop apps and the cloud</h3><p>Claude's Code tab, Claude Projects, Cowork, chats with no terminal.</p></a></li>
-      <li class="reveal" style="--i:2"><a class="card" href="#agents"><h3>Codex, Copilot, Gemini CLI or Cursor</h3><p>The kit in the agent you already use.</p></a></li>
+      <li class="reveal" style="--i:2"><a class="card" href="#agents"><h3>Codex, Copilot, Antigravity or Cursor</h3><p>The kit in the agent you already use.</p></a></li>
       <li class="reveal" style="--i:3"><a class="card" href="#github"><h3>GitHub</h3><p>The automatic review of each PR, the rules of main and the published dashboard.</p></a></li>
       <li class="reveal" style="--i:0"><a class="card" href="#cross"><h3>Cross review</h3><p>Claude and Codex, each on its plan, reviewing the same PR.</p></a></li>
       <li class="reveal" style="--i:1"><a class="card" href="#other-models"><h3>Other models</h3><p>OpenRouter, DeepSeek, GLM, Kimi or MiniMax in Claude Code.</p></a></li>
@@ -262,13 +262,13 @@ claude</pre><button class="copy" type="button" aria-live="polite" data-copy="c-d
 <!-- 3. Other agents -->
 <section class="guide" id="agents">
   <div class="wrap">
-    <div class="guide__head reveal"><span class="dot dot--green">3</span><h2>Codex, Copilot, Gemini CLI or Cursor</h2></div>
+    <div class="guide__head reveal"><span class="dot dot--green">3</span><h2>Codex, Copilot, Antigravity or Cursor</h2></div>
     <p class="guide__intro reveal">The installer sets up every agent at once. Install yours, sign in with its plan, open the folder and paste the same install prompt.</p>
     <div class="tabs reveal" data-tabs>
       <div class="tabs__list" role="tablist" aria-label="Agent">
         <button role="tab" id="tab-ag-codex" aria-controls="ag-codex" aria-selected="true">Codex</button>
         <button role="tab" id="tab-ag-copilot" aria-controls="ag-copilot" aria-selected="false" tabindex="-1">Copilot CLI</button>
-        <button role="tab" id="tab-ag-gemini" aria-controls="ag-gemini" aria-selected="false" tabindex="-1">Gemini CLI</button>
+        <button role="tab" id="tab-ag-gemini" aria-controls="ag-gemini" aria-selected="false" tabindex="-1">Antigravity</button>
         <button role="tab" id="tab-ag-cursor" aria-controls="ag-cursor" aria-selected="false" tabindex="-1">Cursor</button>
       </div>
       <div class="tabs__panel" role="tabpanel" id="ag-codex" aria-labelledby="tab-ag-codex">
@@ -289,9 +289,9 @@ copilot</pre><button class="copy" type="button" aria-live="polite" data-copy="c-
         <p>Sign in with <code>/login</code>, with the GitHub account that has Copilot. The kit writes its hooks in <code>.github/hooks/</code>.</p>
       </div>
       <div class="tabs__panel" role="tabpanel" id="ag-gemini" aria-labelledby="tab-ag-gemini" hidden>
-        <div class="codebox"><pre id="c-gemini">npm install -g @google/gemini-cli
-gemini</pre><button class="copy" type="button" aria-live="polite" data-copy="c-gemini">Copy</button></div>
-        <p>The kit writes <code>.gemini/settings.json</code> so it reads <code>AGENTS.md</code>, with the hooks. Gemini asks before it loads a skill.</p>
+        <div class="codebox"><pre id="c-gemini">curl -fsSL https://antigravity.google/install.sh | bash
+agy</pre><button class="copy" type="button" aria-live="polite" data-copy="c-gemini">Copy</button></div>
+        <p>Sign in with the Google account of your plan (Google OAuth). Antigravity reads <code>AGENTS.md</code> and the skills of <code>.agents/skills/</code>, and the kit writes the hooks in <code>.agents/hooks.json</code>. On Windows, install it with <code>winget install Google.AntigravityCLI</code>.</p>
       </div>
       <div class="tabs__panel" role="tabpanel" id="ag-cursor" aria-labelledby="tab-ag-cursor" hidden>
         <p>Open the project's folder in Cursor and paste the install prompt in the agent's chat. The kit writes a rule that points to <code>AGENTS.md</code>, and the hooks in <code>.cursor/hooks.json</code>.</p>

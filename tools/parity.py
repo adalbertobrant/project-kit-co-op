@@ -38,9 +38,11 @@ def load(project):
 
 def github(forge, repo):
     rules = json.loads(forge._run(['api', f'repos/{repo}/rulesets?includes_parents=false']))
-    main = next((r for r in rules if r['name'] == 'coop-kit: main'), None)
-    full = json.loads(forge._run(['api', f'repos/{repo}/rulesets/{main["id"]}'])) if main else {'rules': []}
-    kinds = {r['type']: r.get('parameters', {}) for r in full['rules']}
+    kinds = {}
+    for name in ('coop-kit: main', 'coop-kit: main checks'):    # the required checks have a ruleset of their own
+        found = next((r for r in rules if r['name'] == name), None)
+        full = json.loads(forge._run(['api', f'repos/{repo}/rulesets/{found["id"]}'])) if found else {'rules': []}
+        kinds.update({r['type']: r.get('parameters', {}) for r in full['rules']})
     checks = [c['context'] for c in kinds.get('required_status_checks', {}).get('required_status_checks', [])]
     pages = subprocess.run(['gh', 'api', f'repos/{repo}/pages', '--jq', '.html_url'], capture_output=True, text=True)
     return {
