@@ -448,6 +448,7 @@ scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'c
 step 'Each guard catches the mistake it exists for'
 # A status changed: the change does not record the dashboard, the CI does after the merge.
 sed -i 's/^F-003\tCore\t\(.*\)\tIn\tMissing/F-003\tCore\t\1\tIn\tDone/' docs/inventory/main.tsv
+mkdir -p tests && echo '# F-003: another item' >tests/test_core.py  # S-091: an item done has its test
 ! python3 scripts/check-records.py 2>&1 | grep -q 'not recorded' || fail 'a change asked to record the dashboard'
 must_fail 'a change without its HISTORY line' 'HISTORY.md has no line' python3 scripts/check-records.py
 must_fail 'a change without its project log entry' 'docs/project-log.md has no entry' python3 scripts/check-records.py
@@ -583,6 +584,17 @@ python3 scripts/check-docs.py >/dev/null && python3 scripts/check-backlog.py >/d
 [ "$(python3 scripts/kit.py ids next L)" = L-003 ] || fail 'kit.py runs a script by its short name'
 for f in docs/backlog/deferred.tsv docs/lessons.md docs/decisions.md docs/inventory/main.tsv; do cp "$WORK/${f//\//_}" "$f"; done
 git checkout -q -- docs/decisions && rm -f docs/decisions/D-004.md
+# S-091 (AC-1): an item done with nothing that shows it works fails, and the message names its owner.
+cp docs/inventory/main.tsv "$WORK/inv.tsv"
+python3 scripts/check-evidence.py >/dev/null || fail 'check-evidence.py on the items done that a test cites'
+python3 scripts/kit.py done F-002 >/dev/null && sed -i 's/^\(F-002\t.*\tP1\t\)-\t/\1ana\t/' docs/inventory/main.tsv
+must_fail 'an item done with nothing that shows it works' 'F-002 (owner ana) is Done and nothing shows it works' \
+    python3 scripts/check-evidence.py
+must_fail 'the same in check-all.sh' 'F-002 (owner ana)' scripts/check-all.sh
+echo '# F-002: the export to CSV' >tests/test_export.py
+has "$(python3 scripts/kit.py done F-002)" 'F-002	evidence: tests/test_export.py'
+python3 scripts/check-evidence.py >/dev/null || fail 'an item done that a test cites'
+rm tests/test_export.py && cp "$WORK/inv.tsv" docs/inventory/main.tsv
 
 # An anchor that names no heading of its page fails; one that does passes.
 cp docs/lessons.md "$WORK/lessons.md"
@@ -1396,7 +1408,8 @@ printf 'B-999\tnot a row\n' >>docs/backlog/deferred.tsv
 out=$(python3 scripts/status.py)
 [[ "$(head -n 1 <<<"$out")" == 'RED: Backlog register fails now'* ]] || fail "the report does not open with the red check: $out"
 git checkout -q docs/backlog/deferred.tsv
-! grep -q '^RED:' <<<"$(python3 scripts/status.py)" || fail 'a red check is left'
+out=$(python3 scripts/status.py)
+! grep -q '^RED:' <<<"$out" || fail "a red check is left: $(grep '^RED:' <<<"$out")"
 # An estimate in words leaves its phase out of the forecast, which would fall to today.
 sed -i 's/^| \*\*P2\*\* \(.*\) | [0-9]* |$/| **P2** \1 | to be seen |/' docs/roadmap.md
 must_fail 'a phase to do with no number of days' 'P2 ("to be seen") is not a number of days' python3 scripts/dashboard.py --check

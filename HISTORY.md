@@ -78,6 +78,11 @@ skill).
   and its index, `lesson` a row of the lessons, `done` the items done.
   Each takes the next id of the team, so two members on two branches
   never take the same one (S-089) (#83).
+* Added: `scripts/check-evidence.py` fails when an item marked done has no
+  test, parity document or capture that cites its id, and names the
+  item's owner. It runs in `check-all.sh`, in the CI and in the state;
+  the items done before it are listed once in
+  `docs/inventory/legacy.txt` (S-091) (#84).
 
 ## Changes in 1.0.0 (2026-12-08)
 

@@ -40,6 +40,7 @@ jobs:
           python3 scripts/decisions.py index --check
           python3 scripts/fragments.py check
           python3 scripts/check-docs.py
+          python3 scripts/check-evidence.py
       # The pages the pull request changes, its title and text, and its
       # commit messages, by docs/writing-style.md.
       - name: Check the prose

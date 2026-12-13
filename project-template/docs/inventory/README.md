@@ -21,8 +21,13 @@ naming it in `docs/dashboard/config.toml`.
 | `depends` | The ids of the items it needs done first, separated by commas, or `-` |
 | `note` | How the item works today, how it was checked, what is missing, or its page in [specs](../specs/README.md) |
 
-An item counts as done only when `scope` is `In`, `status` is `Done`
-and `review` is `-`. When you finish an item, set `status` to `Done` and
+An item counts as done only when `scope` is `In`, `status` is `Done`,
+`review` is `-` and something shows that it works: a test that cites its
+id (`F-012`, and `F-012 AC-2` for each criterion of its specification),
+or a parity document or capture named after it
+([verification.md](../verification.md)). `scripts/check-evidence.py`
+fails without it, and names the item's owner, except for the items of
+`legacy.txt`, done before the check existed. When you finish an item, set `status` to `Done` and
 `review` to `-`, and leave its phase in `phase`, so that the phase
 shows its own progress.
 

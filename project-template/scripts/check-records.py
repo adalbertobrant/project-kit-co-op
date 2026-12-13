@@ -203,11 +203,11 @@ def main():
         if changed - RECORDS - fragments and not owners_only(base, changed):
             if HISTORY not in changed and not any(n.startswith(HISTORY_FRAGMENTS) for n in fragments):
                 problems.append(f'{HISTORY} has no line for this set of tasks, nor {HISTORY_FRAGMENTS} a fragment '
-                                '(rule "History" of AGENTS.md)')
+                                '(rule 11 of AGENTS.md)')
             if LOG not in changed and not any(n.startswith(LOG_FRAGMENTS) for n in fragments) \
                     and (ROOT / LOG).exists():
                 problems.append(f'{LOG} has no entry for this set of tasks, nor {LOG_FRAGMENTS} a fragment '
-                                '(rule "Project log" of AGENTS.md)')
+                                '(rule 11 of AGENTS.md)')
         problems += kit_update_problems(base, changed)
         entered, left, named = dk.scope_change(base, items, tracks)
         missing = [f'+{i}' for i in sorted(entered)] + [f'-{i}' for i in sorted(left)]
