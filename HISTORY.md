@@ -44,6 +44,19 @@ skill).
   first; taking a newer kit in a project stays the team's choice (#79).
 * Changed: OTHER-MODELS.md and OUTROS-MODELOS.md cover local models and
   Claude Code on other providers (#79).
+* Added: `docs/kit.toml` keeps the values a project was made with, and
+  `scripts/update-kit.py` merges a newer kit into the project's files in
+  three ways: a file the project fitted keeps its change, a conflict is
+  marked and listed, a page the project deleted stays deleted; `--values`
+  writes `docs/kit.toml` for a project made before 1.1.0 (S-087) (#80).
+* Added: The checks of a project's language go in
+  `scripts/project-checks.sh` and the workflows `project.yml` (the job
+  `Project checks` on GitLab), and a rule of the project alone in the
+  `project` block of `AGENTS.md`: an update of the kit keeps them, and
+  `setup-github.sh` and `setup-gitea.sh` require their jobs (S-087) (#80).
+* Changed: The owner's answers to the proposal of S8 are recorded: its
+  order (D-059), the review sized by the change (D-060, which replaces
+  D-044) and the guarantee kept in the service for a team (D-061) (#80).
 
 ## Changes in 1.0.0 (2026-12-08)
 

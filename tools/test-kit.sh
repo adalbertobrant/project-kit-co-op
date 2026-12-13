@@ -261,6 +261,21 @@ cp "$WORK/REUSE.toml" REUSE.toml
 has "$(python3 scripts/status.py)" 'the project has no goals, inventory or roadmap yet'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a new project'; }
 tail -n 1 "$WORK/check.log"
+# S-087: the values the template was filled with, and the files of the kit as it gave them.
+has "$(cat docs/kit.toml)" 'name = "acme"'
+has "$(cat docs/kit.toml)" 'owner_language = "Brazilian Portuguese"'
+has "$(cat docs/kit.toml)" 'tools = "all"'
+grep -q '^scripts/status.py	[0-9a-f]\{40\}$' docs/kit-files.tsv && ! grep -q '^scripts/project-checks.sh' docs/kit-files.tsv \
+    || fail 'docs/kit-files.tsv'
+[ -x scripts/project-checks.sh ] && [ -f .github/workflows/project.yml ] && [ -f .gitea/workflows/project.yml ] \
+    && has "$(cat .gitlab-ci.yml)" 'scripts/project-checks.sh' || fail 'the checks of the project'
+# A step of the project's language left out on purpose makes the run partial.
+cp scripts/project-checks.sh "$WORK/project-checks.sh"
+echo "skip 'the tests (NO_TESTS=1)'" >>scripts/project-checks.sh
+scripts/check-all.sh >/dev/null 2>&1 || fail 'check-all.sh with a step skipped'
+has "$(cat .review/checks.json)" '"result": "partial"'
+has "$(cat .review/checks.json)" 'the tests (NO_TESTS=1)'
+cp "$WORK/project-checks.sh" scripts/project-checks.sh
 
 step 'The team: who is in it, who the session is, and who agrees'
 has "$(python3 scripts/team.py check)" 'The team: 1 member, led by ana'
@@ -1467,7 +1482,8 @@ assert c['name'] == 'coop-kit: main checks' and c['bypass_actors'] == [], 'nobod
 assert c['conditions']['ref_name']['include'] == ['~DEFAULT_BRANCH']
 required = {x['type']: x.get('parameters') for x in c['rules']}['required_status_checks']
 checks = [x['context'] for x in required['required_status_checks']]
-assert checks == ['Review', 'Backlog, dashboard, pages, records and licences', 'Agreement'], checks
+assert checks == ['Review', 'Backlog, dashboard, pages, records and licences', 'Agreement',
+                  'Format, lint, tests and documentation'], checks     # the job of project.yml
 assert all(x['integration_id'] == 15368 for x in required['required_status_checks']), 'a status from anyone would do'
 assert rules['pull_request']['dismiss_stale_reviews_on_push'] is False, 'alone, nobody approves'
 assert rules['pull_request']['require_code_owner_review'] is True
@@ -2194,6 +2210,51 @@ has "$(cat docs/kit.md)" 'brahm/project-kit-co-op' && ! grep -q 'rules of the or
 python3 scripts/check-records.py --base main 2>&1 | grep -q 'goes back' && fail 'a migration taken for a version that goes back'
 python3 scripts/team.py check >/dev/null && python3 scripts/status.py >/dev/null || fail 'the migrated project'
 must_fail 'a second migration' 'no project of the original Project Kit' "$KIT/install.sh" migrate . --no-user
+cd "$WORK"
+echo 'ok'
+
+step 'An update of the kit merges in three ways and keeps what the project fitted'
+# S-087: a copy of the kit with its history, at the version of the project and at a newer one.
+mkdir "$WORK/kit-copy" && cp -R "$KIT/project-template" "$WORK/kit-copy/project-template"
+cd "$WORK/kit-copy" && git init -q && git add -A && git commit -qm 'The kit as the project has it'
+cp -R project-template "$WORK/updated" && cd "$WORK/updated" && git init -q -b main
+./init-project.sh --name Acme --summary 'a tool' --owner Ana --leader ana --repo ana/acme --repo-lang English \
+    --owner-lang English --dashboard-lang en --timezone UTC --license MIT </dev/null >/dev/null 2>&1 || fail 'the project to update'
+git add -A && git commit -qm 'The project'
+sed -i 's/^MAX_ITEMS = 8 /MAX_ITEMS = 6 /' scripts/status.py                   # fitted by the project
+echo "step 'Tests'; true" >>scripts/project-checks.sh                         # the project's own
+sed -i 's#^<!-- project end -->#Run the tests with make test.\n&#' AGENTS.md     # a rule of the project
+git rm -q docs/specs/README.md                                                  # a page of the kit it did not want
+git commit -qam 'Fitted'
+cd "$WORK/kit-copy/project-template"
+sed -i 's/^FAST_SECONDS = 12$/FAST_SECONDS = 15/' scripts/status.py && echo '# new in the kit' >>scripts/brain.py
+echo '# new in the kit' >>scripts/project-checks.sh && echo '# new in the kit' >>docs/specs/README.md
+echo '# a new script' >scripts/new-script.sh && sed -i 's/^| Kit version | [^|]* |/| Kit version | 9.9.0 |/' docs/kit.md
+git add -A && git commit -qm 'A newer kit'
+cd "$WORK/updated"
+out=$(python3 scripts/update-kit.py "$WORK/kit-copy/project-template" --dry-run) || { echo "$out"; fail 'update-kit.py --dry-run'; }
+has "$out" 'would change' && [ -z "$(git status --porcelain)" ] || fail 'a dry run changed files'
+out=$(python3 scripts/update-kit.py "$WORK/kit-copy/project-template") || { echo "$out"; fail 'update-kit.py'; }
+grep -q '^MAX_ITEMS = 6 ' scripts/status.py && grep -q '^FAST_SECONDS = 15$' scripts/status.py || fail 'the merge of a fitted file'
+has "$(tail -n 1 scripts/brain.py)" '# new in the kit'
+[ -f scripts/new-script.sh ] && has "$(cat docs/kit.md)" '| Kit version | 9.9.0 |' || fail 'the new files of the kit'
+! grep -q 'new in the kit' scripts/project-checks.sh && has "$(cat scripts/project-checks.sh)" "step 'Tests'" \
+    || fail 'the checks of the project were replaced'
+has "$(cat AGENTS.md)" 'Run the tests with make test.'
+[ ! -e docs/specs/README.md ] && has "$out" 'docs/specs/README.md' || fail 'a page the project deleted came back'
+grep -q '^scripts/brain.py	' docs/kit-files.tsv || fail 'docs/kit-files.tsv after the update'
+has "$(cat .github/CODEOWNERS)" '/docs/team.toml @ana'
+# The same lines changed on both sides: the conflict is marked, and check-docs.py fails until it is solved.
+git checkout -q . && git clean -qfd
+sed -i 's/^FAST_SECONDS = 12$/FAST_SECONDS = 10/' scripts/status.py && git commit -qam 'Fitted again'
+must_fail 'a conflict of an update' 'scripts/status.py' python3 scripts/update-kit.py "$WORK/kit-copy/project-template"
+must_fail 'a conflict left in a file' 'a conflict of a merge is not resolved' python3 scripts/check-docs.py
+git checkout -q . && git clean -qfd
+# A project made before 1.1.0 has no docs/kit.toml: --values reads the values back from its files.
+cp docs/kit.toml "$WORK/kit.toml" && git rm -q docs/kit.toml
+python3 scripts/update-kit.py "$WORK/kit-copy/project-template" --values >/dev/null || fail 'update-kit.py --values'
+diff "$WORK/kit.toml" docs/kit.toml >/dev/null || fail 'the values read back differ from the ones given'
+must_fail 'values written twice' 'exists already' python3 scripts/update-kit.py "$WORK/kit-copy/project-template" --values
 cd "$WORK"
 echo 'ok'
 

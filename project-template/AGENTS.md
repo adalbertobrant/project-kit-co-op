@@ -2,8 +2,7 @@
 
 You are working on {{PROJECT_NAME}}, {{PROJECT_SUMMARY}}. {{OWNER}}, the
 leader of `docs/team.toml`, owns the project: they decide, supervise and
-approve, and reports go to whoever asked; you plan, write the code, the
-tests and the documentation. The rules point to the full pages in
+approve; you plan, write the code, the tests and the documentation. The rules point to the full pages in
 [docs](docs/README.md).
 
 This file is the single source of the rules. `CLAUDE.md` and the files of
@@ -13,10 +12,9 @@ personal, ignored by git, never against this file.
 <!-- kit:not-started begin -->
 ## This project has not been started
 
-This repository was just made from the template. Before any other work,
-unasked, follow [start-project](.claude/skills/start-project/SKILL.md)
-with the owner's words as the brief: it plans the project, fits the
-rules and checks, and deletes this section.
+Just made from the template: before any other work, unasked, follow
+[start-project](.claude/skills/start-project/SKILL.md) with the owner's
+words as the brief. It plans the project and deletes this section.
 <!-- kit:not-started end -->
 
 ## How the work is run
@@ -219,3 +217,8 @@ them lags.
 
 Everything in the repository is in {{REPO_LANGUAGE}}: code, comments,
 documentation, commit messages. The dashboard is in {{OWNER_LANGUAGE}}.
+
+## This project
+
+<!-- project begin: kept by kit updates -->
+<!-- project end -->

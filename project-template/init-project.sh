@@ -11,19 +11,21 @@
 #       [--owner-lang "Brazilian Portuguese"] [--dashboard-lang pt-BR] \
 #       [--timezone America/Sao_Paulo] [--license MIT] \
 #       [--dashboard-url URL] [--tools all|claude,codex,pi,opencode,antigravity,copilot,cursor] \
-#       [--copy] [--keep]
+#       [--year YYYY] [--copy] [--keep] [--render]
 #
 # Values not given are asked for at a terminal, and otherwise take their
 # default: the name of the folder, the git user, the `origin` remote.
 # --leader is the owner's login on the repository service, the one member
 # of docs/team.toml: by default the owner of --repo, or the git user.
 # --copy copies the skills for each agent instead of linking them (use it
-# on Windows). Needs bash, sed and python3.
+# on Windows). --render only fills the template and the agents' files, for
+# scripts/update-kit.py, which fills each version of the kit with the values
+# docs/kit.toml keeps. Needs bash, sed and python3.
 
 set -euo pipefail
 cd "$(dirname "$0")"
 
-NAME= SUMMARY= OWNER= LEADER= REPO= REPO_LANG= OWNER_LANG= DASH_LANG= TZ_= LICENSE= DASH_URL= TOOLS=all COPY=0 KEEP=0
+NAME= SUMMARY= OWNER= LEADER= REPO= REPO_LANG= OWNER_LANG= DASH_LANG= TZ_= LICENSE= DASH_URL= TOOLS=all COPY=0 KEEP=0 YEAR= RENDER=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --name) NAME=$2; shift 2 ;;
@@ -38,9 +40,11 @@ while [ $# -gt 0 ]; do
         --license) LICENSE=$2; shift 2 ;;
         --dashboard-url) DASH_URL=$2; shift 2 ;;
         --tools) TOOLS=$2; shift 2 ;;
+        --year) YEAR=$2; shift 2 ;;
         --copy) COPY=1; shift ;;
         --keep) KEEP=1; shift ;;
-        -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
+        --render) RENDER=1; shift ;;
+        -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
@@ -79,14 +83,14 @@ ask LICENSE 'Licence of the code (an SPDX id, such as MIT)' 'MIT'
 ask DASH_URL 'Web address where the dashboard is published (empty for none)' ''
 
 TODAY=$(date +%F)
-YEAR=$(date +%Y)
+YEAR=${YEAR:-$(date +%Y)}
 [ -n "$DASH_URL" ] || DASH_URL='none yet (set it here when the owner creates one)'
 
 # Check the values before any file changes: a bad one found later would
 # leave the project half filled, with no placeholders left to run again on.
-python3 - "$DASH_LANG" "$TZ_" "$REPO" "$LICENSE" "$LEADER" <<'PY'
+python3 - "$DASH_LANG" "$TZ_" "$REPO" "$LICENSE" "$LEADER" "$YEAR" <<'PY'
 import re, runpy, sys, zoneinfo
-lang, tz, repo, licence, leader = sys.argv[1:]
+lang, tz, repo, licence, leader, year = sys.argv[1:]
 labels = runpy.run_path('scripts/dashboard.py')['LABELS']
 problems = []
 if lang not in labels:
@@ -101,6 +105,8 @@ if not re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?', leader):
     problems.append(f'--leader "{leader}" is not a login such as ana or ana-lima')
 if not re.fullmatch(r'[A-Za-z0-9.+-]+(?: (?:AND|OR|WITH) [A-Za-z0-9.+-]+)*', licence):
     problems.append(f'--license "{licence}" is not an SPDX identifier such as MIT or Apache-2.0')
+if not re.fullmatch(r'\d{4}', year):
+    problems.append(f'--year "{year}" is not a year such as 2026')
 if problems:
     sys.exit('init-project.sh changed nothing:\n  ' + '\n  '.join(problems))
 PY
@@ -214,6 +220,23 @@ if want cursor; then
         '    ]' '  }' '}' > .cursor/hooks.json
 fi
 
+# The values the template was filled with, for scripts/update-kit.py, which
+# fills each new version of the kit with them (docs/kit.md).
+export TOOLS COPY
+python3 - <<'PY'
+import json, os, pathlib
+keys = [('name', 'NAME'), ('summary', 'SUMMARY'), ('owner', 'OWNER'), ('leader', 'LEADER'), ('repo', 'REPO'),
+        ('repo_language', 'REPO_LANG'), ('owner_language', 'OWNER_LANG'), ('dashboard_language', 'DASH_LANG'),
+        ('timezone', 'TZ_'), ('license', 'LICENSE'), ('dashboard_url', 'DASH_URL'), ('year', 'YEAR')]
+pathlib.Path('docs/kit.toml').write_text(
+    '# The values init-project.sh filled the template with. scripts/update-kit.py fills\n'
+    '# each new version of the kit with them; change one here, and the next update uses it.\n'
+    '[project]\n' + ''.join(f'{k} = {json.dumps(os.environ[v], ensure_ascii=False)}\n' for k, v in keys)
+    + f'\n[agents]\ntools = {json.dumps(os.environ["TOOLS"])}\ncopy_skills = {"true" if os.environ["COPY"] == "1" else "false"}\n',
+    encoding='utf-8')
+PY
+[ "$RENDER" = 0 ] || exit 0
+
 # The automatic review decides whether a change may be merged, and a pull
 # request runs its own copy of the workflow: changes to it, and to the
 # team, wait for the leader's review (docs/kit.md, "The automatic review").
@@ -232,6 +255,8 @@ if hooks=$(git rev-parse --git-path hooks 2>/dev/null) && [ ! -e "$hooks/pre-pus
     chmod +x "$hooks/pre-push"
 fi
 
+# The files of the kit as they are now: an update of the kit merges from them (docs/kit.md).
+python3 scripts/update-kit.py --manifest
 python3 scripts/check-backlog.py
 python3 scripts/dashboard.py --check
 if command -v reuse >/dev/null; then

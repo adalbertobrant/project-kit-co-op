@@ -456,11 +456,14 @@ same.
 3. In a project, compares its kit version (`docs/kit.md`) with the
    newest, and says what to do.
 
-The project itself is updated by its agent: say "update the kit". It reads
-the kit's `HISTORY.md` from the project's version on, takes each change
-without losing what was fitted to the project (the `update-from-template`
-skill), runs the checks and opens a pull request, with the update alone
-in it.
+The project itself is updated by its agent, when the team chooses: say
+"update the kit". It reads the kit's `HISTORY.md` from the project's
+version on and merges the new kit into the project's files with
+`scripts/update-kit.py`, keeping what was fitted to the project, the
+checks of its language and the rules of its own (the
+`update-from-template` skill). Where the kit and the project changed the
+same lines, it shows both for you to choose. Then it runs the checks and
+opens a pull request, with the update alone in it.
 
 ## From the original Project Kit
 

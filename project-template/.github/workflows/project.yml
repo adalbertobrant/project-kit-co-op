@@ -1,0 +1,29 @@
+# The checks of this project's language: scripts/project-checks.sh, with
+# the setup its tools need (a toolchain, a cache) added before it. This
+# file is the project's: an update of the kit never replaces it, and
+# scripts/setup-github.sh requires each of its jobs on main.
+name: Project checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  project:
+    name: Format, lint, tests and documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30    # raise it if the tests take longer
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803   # v6.1.0
+      # The setup of the language goes here, for example:
+      # - uses: dtolnay/rust-toolchain@<commit SHA>   # pin every action by its SHA, with its version after
+      - name: Run the project's checks
+        run: scripts/project-checks.sh

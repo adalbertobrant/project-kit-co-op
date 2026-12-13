@@ -29,7 +29,8 @@ project, and how the project and the template stay in step.
 | `scripts/status.py` | The state of the project in a few lines, so that an agent does not read five pages to learn it, with the skill the state calls for (`start-project`, `close-phase`, `capture-lesson`) | At the start of a session, by a hook, an extension or a plugin of each agent that has one |
 | `docs/brain/` and `scripts/brain.py` | The Second Brain: what the project knows, one note per subject; `find` searches the notes and the records at once, `index` lists the notes, `check` keeps them well formed ([brain/README.md](brain/README.md)) | `find` before a task; the notes are written by `update-brain` as the agent learns |
 | `scripts/code-graph.sh` | Optional: a graph of the code, built by [Graphify](https://github.com/Graphify-Labs/graphify) from the code alone, with no model, so that the agent asks it which functions a task touches and who calls them instead of reading files one by one ([below](#the-code-graph)) | When a task touches code the agent has not read; built in seconds by each session, never committed |
-| `scripts/check-all.sh` | Every check: the language's, the backlog, the dashboard sources, the docs, the records, the licences | Once before a set of tasks ends, and in CI |
+| `scripts/check-all.sh` | Every check: the language's (`scripts/project-checks.sh`, the project's own, which the workflows `project.yml` run in the CI), the backlog, the dashboard sources, the docs, the records, the licences | Once before a set of tasks ends, and in CI |
+| `docs/kit.toml`, `docs/kit-files.tsv` and `scripts/update-kit.py` | The values the template was filled with, the files of the kit as it last gave them, and the update that merges a newer kit into them ([below](#keeping-in-step-with-the-template)) | `init-project.sh` writes the first two; the update by `update-from-template`, when the team chooses |
 | `scripts/check-docs.py` | Links between pages resolve, ids cited exist, the decision log is well formed, no placeholder is left | In `check-all.sh` |
 | `scripts/check-records.py` | A change comes with its HISTORY line and its project log entry, or their fragments; the `owner` of an inventory item is in the team and its `depends` name items that exist, in no circle; an update of the kit (its version below) comes alone in its pull request; no personal file is committed | In `check-all.sh` and on pull requests |
 | `scripts/check-contracts.py` | Each contract of `docs/contracts/` has a version, an owner in the team and a test; a contract whose files changed raised its version; with `--run`, every contract test passes | In `check-all.sh` and the CI |
@@ -78,17 +79,25 @@ agent reading what the rules point to.
 
 ## The files that come from the kit
 
-`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.claude/`, `scripts/`,
-`.github/`, `.gitlab-ci.yml`, `.gitea/`, `.opencodereview/prompt.md` and `schema.json`, `.gitattributes`, `.pi/extensions/`, `.opencode/plugins/`, and in `docs`: `README.md`, `engineering.md`,
-`writing-style.md`, `kit.md`, and the `README.md` of `backlog`, `brain`,
-`dashboard`, `inventory`, `security` and `specs` (after taking the one of `brain`, run
-`python3 scripts/brain.py index` to list the project's notes in it). The
-notes of `docs/brain`, the other pages of `docs` and
-`HISTORY.md` hold the project's own content and are never replaced by the
-template's. `.opencodereview/rule.json`, `docs/review.toml`, `docs/team.toml` (with the
-leader's login in place of its placeholder),
-`docs/dashboard/reviews.tsv`, `docs/dashboard/scope.tsv`, `mise.toml` and `.devcontainer/` come once, when the project has none, and then
-are the project's.
+`AGENTS.md` (but for its `project` block), `CLAUDE.md`, `.claude/`,
+`scripts/`, `.github/`, `.gitlab-ci.yml`, `.gitea/`, `mise.toml`,
+`.devcontainer/`, `.opencodereview/prompt.md` and `schema.json`,
+`.gitattributes`, the folders of the other agents, `changes/README.md`,
+and in `docs`: `README.md`, `writing-style.md`, `review.md`, `kit.md`,
+and the `README.md` of each of its folders. `docs/kit-files.tsv` lists
+them as the kit last gave them, with their git ids.
+
+The project's own content is never replaced: the notes of `docs/brain`,
+the other pages of `docs`, the team (`docs/team.toml`), `HISTORY.md`,
+the code, the skills the project added, and the `project` block of
+`AGENTS.md`, where a rule only this project needs goes. These come once,
+when the project has none, and then are the project's:
+`scripts/project-checks.sh` and the workflows `project.yml` (the checks
+of the project's language), `CONTRIBUTING.md`, `docs/engineering.md`,
+`.opencodereview/rule.json`, `docs/dashboard/reviews.tsv` and
+`scope.tsv`. `REUSE.toml` and `docs/review.toml` are the project's, and
+an update merges the kit's new paths and keys into them.
+`.github/CODEOWNERS` is written by `scripts/team.py` from the team.
 
 ## The automatic review
 
@@ -481,9 +490,20 @@ in its folder. `LICENSES/` holds the texts of those licences and
 
 ## Keeping in step with the template
 
-The template improves as its projects learn. The `update-from-template`
-skill brings its newer rules, skills and scripts into this project
-without losing what was fitted here, and takes the lessons of this
-project marked `proposed` in [lessons.md](lessons.md) the other way. It
-runs when the owner says the template changed and when a phase closes.
-After an update, the kit version above is set to the template's.
+The kit was this project's starting point, and the project grows from
+there: taking a newer kit is the team's choice. The
+`update-from-template` skill brings its newer rules, skills and scripts
+in with `scripts/update-kit.py`, and takes the lessons of this project
+marked `proposed` in [lessons.md](lessons.md) the other way.
+
+`docs/kit.toml` keeps the values `init-project.sh` filled the template
+with. `update-kit.py` fills the template of this project's kit version
+and the new one with them, and merges in three ways, file by file: a
+file of the kit the project never changed takes the new text, one the
+project changed keeps its change with the kit's joined to it, and where
+both changed the same lines the conflict is marked and listed, and
+`check-docs.py` fails until it is resolved. A file of the kit the
+project deleted stays deleted. A project made before 1.1.0 has no
+`docs/kit.toml`: `update-kit.py TEMPLATE --values` writes it from the
+values the template left in the project's files. In a team the update
+is one pull request alone, of the rules class.

@@ -1,7 +1,7 @@
 # The checks of the project rules: backlog register, dashboard sources,
 # pages, team, security register, Second Brain, records, the code review
-# of the change and licences. Add the build, lint and test jobs of your
-# language beside them.
+# of the change and licences. The checks of the project's language are in
+# project.yml.
 name: Checks
 
 on:
