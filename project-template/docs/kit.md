@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit-co-op>, folder `project-template` |
-| Kit version | 1.0.0 |
+| Kit version | 1.1.0 |
 | Original | Project Kit 1.23.1 (<https://github.com/brahm/project-kit>), which the Co-op kit is made from |
 
 ## How the pieces fit
@@ -16,10 +16,10 @@ project, and how the project and the template stay in step.
 | Piece | What it does | When it runs |
 | --- | --- | --- |
 | `AGENTS.md` | The rules, the way the code is written (the section between the `ponytail` markers), and the moments at which each skill applies | Read by every agent at the start of a session |
-| `.claude/skills/` | One short procedure per moment: starting, interviewing the owner, planning, specifying, proposing a prototype, diagnosing a bug, walking the owner through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or by rule 2, without asking first (a prototype is proposed, with its estimate of time and tokens); the owner does not invoke them. `.agents/skills` (Codex, Gemini CLI, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
+| `.claude/skills/` | One short procedure per moment: starting, interviewing the owner, planning, specifying, proposing a prototype, diagnosing a bug, walking the owner through a setup, deferring, deciding, validating, marking a shortcut, reviewing a change and its security, auditing the repository and its security, closing, reporting, a last pass on the prose the agent writes, learning, keeping the Second Brain | Opened by the agent when the moment comes, found by its description or by rule 2, without asking first (a prototype is proposed, with its estimate of time and tokens); the owner does not invoke them. `.agents/skills` (Codex, Antigravity, Cursor) and `.pi/skills` link to them; OpenCode reads them where they are |
 | `.claude/settings.json` | Runs `scripts/status.py` when a Claude Code session starts, gives every subagent the ponytail section of `AGENTS.md` (`scripts/ponytail.py context`), reminds the agent of the Second Brain when a piece of work changed files and no note (`scripts/brain.py nudge`), records the session for the dashboard (`scripts/sessions.py record`), refuses a pull request whose change has no code review recorded (`scripts/review.py gate`), and lets the project's own check scripts run without asking | By Claude Code, at the start of a session, when a subagent starts, before each shell command, and when the agent stops |
 | `.codex/hooks.json` | Prints the state when a session starts, records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, at the start of a session, before each shell command and when the agent stops |
-| `.gemini/settings.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Gemini CLI, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
+| `.agents/hooks.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Antigravity, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
 | `.pi/extensions/project-kit.js`, `.opencode/plugins/project-kit.js` | The same state at the start of a session and the same refusal of a pull request without a code review, for Pi (once the maker trusts the project) and OpenCode ([below](#other-models)) | At the start of a session, and before each shell command |
 | `scripts/review.py`, `.opencodereview/rule.json` and `docs/review.toml` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the second opinion of another provider when the project turns it on (`cross`, [below](#the-cross-review)), the record of the result in `docs/dashboard/reviews.tsv` (`record`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
 | `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the rules for subagents (`context`), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
@@ -48,7 +48,7 @@ project, and how the project and the template stay in step.
 | `scripts/review-ci.sh` | The automatic review outside GitHub: the base branch's copy runs the Claude Code CLI read-only and keeps one comment on the pull request | By the CI of GitLab and Gitea, on every push to a pull request |
 | `scripts/setup-gitlab.sh` and `.gitlab-ci.yml` | The same on GitLab: the CI's token, the secret of the review, the protection of `main`, and the CI file kept where a merge request cannot change it ([below](#gitlab)) | Once, by the leader on their computer (`coop-kit gitlab`) |
 | `.github/workflows/review.yml` and `scripts/review-report.py` | A model reviews every file of the change by its rules, posts the coverage, the findings and the behaviour changes on the pull request, and fails the check on a critical or high finding ([below](#the-automatic-review)) | On every push to a pull request |
-| `mise.toml` and `.devcontainer/` | The versions of Python, `gh` and `ocr` the scripts and the CI use, for [mise](https://mise.jdx.dev); the optional container has the same. The workflows pin the same Python and `ocr`: change them together | `mise install` once per machine; the container when someone opens it |
+| `mise.toml` and `.devcontainer/` | The versions of Python, `gh` and `ocr` the scripts and the CI use, for [mise](https://mise.jdx.dev); the optional container has the same. The workflows pin the same Python: change them together | `mise install` once per machine; the container when someone opens it |
 | `AGENTS.local.md`, `.claude/settings.local.json` | A person's own instructions and permissions on their machine: git ignores them, they add to `AGENTS.md` and never go against it, and `check-records.py` refuses a commit of one | Read by the agent after `AGENTS.md`, when it exists |
 | `docs/` | The goals, decisions, plan, standards and records | Opened when a task touches them |
 
@@ -97,9 +97,10 @@ not write it. `.github/workflows/review.yml` runs Claude Code
 ([anthropics/claude-code-action](https://github.com/anthropics/claude-code-action))
 by the skill `open-code-review` and [review.md](review.md): the copy of
 `scripts/review.py` on the base branch chooses the files and the rules
-of each (with the `ocr` CLI, pinned in the workflow, and the base
-branch's `.opencodereview/rule.json`, so a pull request cannot narrow
-its own review), the model reviews every file, and
+of each (with git and the base branch's `.opencodereview/rule.json`,
+so a pull request cannot narrow its own review; the job installs
+nothing from npm beside the key, and fails when the pull request does
+not target the default branch, whose review is the one that counts), the model reviews every file, and
 `scripts/review-report.py` turns its answer into one comment on the
 pull request:
 
@@ -128,7 +129,8 @@ owner's computer with the GitHub CLI (`gh`) signed in, and can be run
 again at any time (the kit's `install.sh` runs it for a new project):
 it offers to run `claude setup-token`, reads the token without showing
 it or writing it anywhere, saves it as the secret, and writes the
-ruleset `coop-kit: main` of steps 2 and 3, and the ruleset of step 4. By hand, the steps are:
+rulesets `coop-kit: main` and `coop-kit: main checks` of steps 2 and 3,
+and the ruleset of step 4. By hand, the steps are:
 
 1. Give the workflow the subscription's token. On a computer where
    Claude Code is installed, run `claude setup-token`, sign in with the
@@ -158,7 +160,11 @@ ruleset `coop-kit: main` of steps 2 and 3, and the ruleset of step 4. By hand, t
    does not let the author approve: the owner reads that change and
    merges it with the rule's bypass, knowing why. So the ruleset asks
    for no approval count, and lets the repository's admins bypass it
-   only through a pull request, never by a direct push.
+   only through a pull request, never by a direct push. A bypass covers
+   every rule of its ruleset, so the required checks live in a second
+   ruleset, `coop-kit: main checks`, that nobody bypasses: the admin who
+   merges a change that waits for the owner cannot merge one whose checks
+   are red.
    In a team, the ruleset asks for the approval of another person,
    dismisses it when a commit is pushed after it, and lets only GitHub
    Actions satisfy the required checks, among them `Agreement`. Code
@@ -259,15 +265,22 @@ the skill `open-code-review`, and the hooks make sure it does not
 forget. `scripts/review.py prepare` lists the files and the rules,
 `record` checks the result and adds a row to
 `docs/dashboard/reviews.tsv`, and `gate` refuses `gh pr create` and
-`gh pr ready` while the change has no review recorded, or a critical or
-high finding left open. A fix made after the review needs a new one; the
-records written after it (`docs/`, `HISTORY.md`) do not.
+`gh pr ready`, and the same calls through `gh api` (a POST to
+`repos/OWNER/REPO/pulls` or to its `ready_for_review`, as cloud sessions
+make them), while the change has no review recorded, a critical or high
+finding left open, or no pass of `scripts/check-all.sh` on the change as
+it is. `check-all.sh` leaves its last result in `.review/checks.json`
+(`review.py checked`), and the state report opens the next session with
+it. A fix made after the review needs a new one; the records written
+after it (`docs/`, `HISTORY.md`) do not. `python3 scripts/review.py gate
+--pr` asks the gate by hand, for a session that started before the kit
+was installed and so runs without its hooks.
 
 | Agent | Where the gate runs |
 | --- | --- |
 | Claude Code | `PreToolUse` hook of `.claude/settings.json` |
 | Codex | `PreToolUse` hook of `.codex/hooks.json` (trust it once in `/hooks`) |
-| Gemini CLI | `BeforeTool` hook of `.gemini/settings.json` |
+| Antigravity | `PreToolUse` hook of `.agents/hooks.json` on `run_command` |
 | Cursor | `beforeShellExecution` hook of `.cursor/hooks.json` |
 | GitHub Copilot | `preToolUse` hook of `.github/hooks/review-gate.json` |
 | Pi | `tool_call` handler of `.pi/extensions/project-kit.js` |
@@ -358,7 +371,7 @@ drift (S-033).
 | --- | --- | --- | --- | --- | --- |
 | Claude Code | `.claude/settings.json` | yes | yes | yes | yes |
 | Codex | `.codex/hooks.json` | yes | yes | yes | no |
-| Gemini CLI | `.gemini/settings.json` | yes | yes | no | no |
+| Antigravity | `.agents/hooks.json` | yes | yes | no | no |
 | Cursor | `.cursor/hooks.json` | yes | yes | no | no |
 | Copilot | `.github/hooks/` | yes | yes | no | no |
 | Pi | `.pi/extensions/project-kit.js` | yes | yes | no | no |

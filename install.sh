@@ -65,7 +65,9 @@
 #                         from your defaults (install-user.sh), or is asked
 #
 # Every command can be run again: what is done is kept, what is missing is
-# done. A project of the original Project Kit is left as it is: the Co-op
+# done. new, existing, migrate, join and auto first take the newest kit into
+# ~/.coop-kit, so that a project starts from it; after that, updating a
+# project is the team's choice. A project of the original Project Kit is left as it is: the Co-op
 # kit does not go over it. Needs bash, Python 3.11 or later, git (but with
 # --no-git), and for GitHub the CLI gh.
 #
@@ -183,6 +185,23 @@ esac
 case "$COMMAND" in
     -h|--help|help) usage; exit 0 ;;
     user) exec "$KIT/user-level/install-user.sh" "$@" ;;
+esac
+
+# A project starts from the newest kit: before new, existing, migrate, join or
+# auto, the kit in COOP_KIT_HOME is pulled, and this script runs again from
+# the new copy. A clone of your own and COOP_KIT_NO_PULL=1 (the tests) stay
+# as they are; update pulls by itself.
+case "$COMMAND" in
+    new|existing|migrate|join|auto)
+        if [ -z "${COOP_KIT_NO_PULL:-}" ] && [ "$KIT" -ef "${COOP_KIT_HOME:-$HOME/.coop-kit}" ] \
+            && head=$(git -C "$KIT" rev-parse -q --verify HEAD 2>/dev/null); then
+            if git -C "$KIT" pull -q --ff-only 2>/dev/null; then
+                [ "$(git -C "$KIT" rev-parse HEAD)" = "$head" ] \
+                    || COOP_KIT_NO_PULL=1 exec bash "$KIT/install.sh" "$COMMAND" "$@"
+            else
+                say "Could not update $KIT with git pull; using the kit $KIT_VERSION as it is."
+            fi
+        fi ;;
 esac
 
 ORIG_ARGS=("$@")
@@ -547,7 +566,7 @@ src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 added, merged, renamed, kept, replaced = [], [], [], [], []
 # A migration from the original Project Kit (S-078) replaces the files that come from the kit
 # (docs/kit.md, "The files that come from the kit"); the project's own pages and records stay.
-KIT_FILE = re.compile(r'(AGENTS|CLAUDE|CONTRIBUTING)\.md|\.(claude|pi|opencode|opencodereview|codex|gemini|cursor)/.*'
+KIT_FILE = re.compile(r'(AGENTS|CLAUDE|CONTRIBUTING)\.md|\.(claude|pi|opencode|opencodereview|codex|gemini|cursor)/.*|\.agents/hooks\.json'
                       r'|scripts/.*|\.github/(workflows|hooks)/.*|docs/(README|engineering|writing-style|kit)\.md'
                       r'|docs/[^/]+/README\.md')
 migrate = os.environ.get('MIGRATE') == '1'
@@ -760,8 +779,9 @@ cmd_update() {
         if [ "$have" = "$KIT_VERSION" ]; then
             say "It has the kit $have, the newest."
         else
-            say "It has the kit $have; the newest is $KIT_VERSION."
-            say 'Open your coding agent there and say "update the kit" (or "atualize o kit"): it reads'
+            say "It has the kit $have; the newest is $KIT_VERSION. Taking it is the team's choice: the project"
+            say 'works as it is, and grows from here as the team shapes it.'
+            say 'To take it, open your coding agent there and say "update the kit" (or "atualize o kit"): it reads'
             say 'what changed in HISTORY.md and brings it in without losing what was fitted to the project'
             say '(the update-from-template skill).'
         fi
@@ -891,6 +911,7 @@ detect() {
         elif [ "${CLAUDE_CODE_ENTRYPOINT:-}" = claude-desktop ]; then AGENT='Claude desktop, the Code tab'
         else AGENT='Claude Code'; fi
     elif [ -n "${CODEX_THREAD_ID:-}${CODEX_SHELL:-}${CODEX_CI:-}" ]; then AGENT=Codex
+    elif [ -n "${ANTIGRAVITY_AGENT:-}" ]; then AGENT=Antigravity
     elif [ "${GEMINI_CLI:-}" = 1 ]; then AGENT='Gemini CLI'
     elif [ -n "${CURSOR_AGENT:-}${CURSOR_TRACE_ID:-}" ]; then AGENT=Cursor
     elif [ -n "${COPILOT_CLI:-}${COPILOT_AGENT_SESSION_ID:-}" ]; then AGENT='GitHub Copilot'

@@ -10,7 +10,7 @@
 #       --owner "Ana" [--leader ana] [--repo owner/acme] [--repo-lang English] \
 #       [--owner-lang "Brazilian Portuguese"] [--dashboard-lang pt-BR] \
 #       [--timezone America/Sao_Paulo] [--license MIT] \
-#       [--dashboard-url URL] [--tools all|claude,codex,pi,opencode,gemini,copilot,cursor] \
+#       [--dashboard-url URL] [--tools all|claude,codex,pi,opencode,antigravity,copilot,cursor] \
 #       [--copy] [--keep]
 #
 # Values not given are asked for at a terminal, and otherwise take their
@@ -128,6 +128,9 @@ for path in pathlib.Path('.').rglob('*'):
         path.write_text(new, encoding='utf-8')
 PY
 
+# Gemini CLI no longer serves the Google AI plans; Antigravity took its place.
+TOOLS=${TOOLS//gemini/antigravity}
+
 # Give each agent the shared skills and a pointer to AGENTS.md.
 want() { [ "$TOOLS" = all ] || [[ ",$TOOLS," == *",$1,"* ]]; }
 link_skills() {  # link_skills DIR
@@ -143,9 +146,9 @@ link_skills() {  # link_skills DIR
 if ! want claude; then
     rm -f CLAUDE.md
 fi
-# Codex, Gemini CLI and Cursor find the skills in .agents/skills; Copilot
+# Codex, Antigravity and Cursor find the skills in .agents/skills; Copilot
 # finds them in .claude/skills. Each picks a skill by its description.
-if want codex || want gemini || want cursor; then link_skills .agents/skills; fi
+if want codex || want antigravity || want cursor; then link_skills .agents/skills; fi
 # Each agent gets the state report when a session starts (scripts/status.py),
 # as Claude Code does, so that the skill the state calls for runs unasked.
 if want codex; then                               # Codex reads AGENTS.md itself
@@ -170,16 +173,17 @@ fi
 # and its plugin (.opencode/plugins) does the same as Pi's extension.
 if want pi; then link_skills .pi/skills; else rm -rf .pi; fi
 want opencode || rm -rf .opencode
-if want gemini; then
-    mkdir -p .gemini
-    # Reads AGENTS.md, and refuses a pull request without a code review.
-    printf '%s\n' '{' '  "context": { "fileName": ["AGENTS.md"] },' '  "hooks": {' '    "SessionStart": [' \
-        '      { "hooks": [ { "type": "command", "timeout": 30000,' \
-        '          "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/status.py\" --hook gemini 2>/dev/null || true" } ] }' \
-        '    ],' '    "BeforeTool": [' \
-        '      { "matcher": "run_shell_command", "hooks": [ { "type": "command", "timeout": 30000,' \
-        '          "command": "f=\"$(git rev-parse --show-toplevel)/scripts/review.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\" gate" } ] }' \
-        '    ]' '  }' '}' > .gemini/settings.json
+if want antigravity; then                         # Antigravity reads AGENTS.md itself
+    # A hook that fails or prints no JSON stops the tool, so each one prints
+    # its JSON whatever happens; only the gate's "deny" refuses a pull request.
+    mkdir -p .agents
+    printf '%s\n' '{' '  "project-kit-co-op": {' '    "SessionStart": [' \
+        '      { "type": "command", "timeout": 30,' \
+        '        "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/status.py\" --hook antigravity 2>/dev/null || echo {}" }' \
+        '    ],' '    "PreToolUse": [' \
+        '      { "matcher": "run_command", "hooks": [ { "type": "command", "timeout": 30,' \
+        '          "command": "f=\"$(git rev-parse --show-toplevel)/scripts/review.py\"; [ -f \"$f\" ] && python3 \"$f\" gate --format antigravity 2>/dev/null || echo \"{\\\"decision\\\": \\\"allow\\\"}\"" } ] }' \
+        '    ]' '  }' '}' > .agents/hooks.json
 fi
 if want copilot; then
     mkdir -p .github

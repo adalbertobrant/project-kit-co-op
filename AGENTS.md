@@ -24,9 +24,11 @@ original Project Kit (D-034), and the kit that runs this project.
   `.claude/` and the other agents' folders at the root. It is planned
   and checked with them.
 - **The original** was forked at 1.23.1 (D-040): the product's files
-  are the Co-op kit's own and change as the work needs; no new version
-  of the original is taken. [docs/upstream.md](docs/upstream.md)
-  records what was imported and changed up to the fork.
+  are the Co-op kit's own and change as the work needs. A change of the
+  original is taken by choice, never in a way that changes how a team
+  works, and what changes the structure goes through a proposal first
+  (D-058). [docs/upstream.md](docs/upstream.md) records what was
+  imported and what was taken, with the reason for each change.
 - **Before you push** a change to the product, run `tools/build-kit.py`
   when a skill or the template's `review.yml` changed, and
   `tools/test-kit.sh`; the CI runs the same test (`kit.yml`).

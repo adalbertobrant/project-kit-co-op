@@ -3,15 +3,16 @@
 # SPDX-License-Identifier: {{LICENSE}}
 """Says where the project stands, in a few lines, for an agent starting a session.
 
-Usage: scripts/status.py [--hook gemini|copilot|cursor]
+Usage: scripts/status.py [--hook antigravity|copilot|cursor]
 
 An agent that starts work needs to know the phase in progress, what comes
 next, what was left undone and what waits for the owner. Reading the pages
 that hold those facts costs thousands of tokens each session; this script
 reads them and prints the answer in about twenty lines, with the skill the
 state calls for. A hook runs it when a session starts: Claude Code and Codex
-take its text as it is; Gemini CLI, Copilot and Cursor take it as JSON, which
---hook writes in their form. Other agents run it first, as rule 1 of
+take its text as it is; Antigravity, Copilot and Cursor take it as JSON, which
+--hook writes in their form (`gemini`, for a project made before Antigravity,
+still works). Other agents run it first, as rule 1 of
 AGENTS.md says.
 
 It also tells a project that was just made from the template from one that
@@ -24,7 +25,8 @@ Each run also makes git join the record TSVs of this clone row by row
 
 The numbers come from the same functions as the dashboard
 (scripts/dashboard.py), so the two cannot disagree. The script never fails:
-a problem in the sources is printed as the first thing to fix.
+a problem in the sources is printed as the first thing to fix, and so is
+any of the fast checks of scripts/check-all.sh that fails now (FAST).
 """
 import collections
 import datetime
@@ -33,6 +35,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 import tomllib
 import zoneinfo
 
@@ -41,6 +44,11 @@ NOT_STARTED_MARK = '<!-- kit:not-started begin -->'
 START_SKILL = '.claude/skills/start-project/SKILL.md'
 MAX_ITEMS = 8          # rows listed per phase before "and N more"
 MAX_TEXT = 90          # characters of an item's sentence that are shown
+# The checks of scripts/check-all.sh that take a second, run at every start.
+# Their time together stays far below the 30 seconds the hooks of the agents give this script.
+FAST_SECONDS = 12
+FAST = [('Backlog register', ['check-backlog.py']), ('Security register', ['security.py', 'check']),
+        ('Second Brain', ['brain.py', 'check']), ('Pages', ['check-docs.py'])]
 
 
 def not_started():
@@ -71,6 +79,27 @@ def git(*args):
                               timeout=20).stdout
     except (OSError, subprocess.SubprocessError):
         return ''
+
+
+def red_checks():
+    """One line for each fast check that fails now, with its last words; [] when all pass."""
+    out, end = [], time.monotonic() + FAST_SECONDS
+    for name, args in FAST:
+        left = end - time.monotonic()
+        if left <= 0:
+            out.append(f'Not run, for lack of time: {name} and the checks after it.')
+            break
+        try:
+            done = subprocess.run([sys.executable, str(ROOT / 'scripts' / args[0]), *args[1:]], cwd=ROOT,
+                                  capture_output=True, text=True, timeout=left)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if done.returncode:
+            said = [line.strip() for line in (done.stderr + done.stdout).splitlines() if line.strip()]
+            out.append(f'RED: {name} fails now: {(said or ["no message"])[-1][:200]}')
+    if out:
+        out.append('Fix what is red before other work: `bash scripts/check-all.sh` shows each check.')
+    return out
 
 
 def open_lessons():
@@ -155,9 +184,20 @@ def digest():
         upcoming = upcoming[1:]
     if upcoming and current:
         out.append('Next: ' + ', '.join(f'{p["id"]} {p["name"]}' for p in upcoming) + '.')
-    if not current and not dk.next_phases(phases):
+    paused = [p for p in phases if p['status'] == 'paused']
+    if paused:
+        out.append('Paused: ' + ', '.join(f'{p["id"]} {p["name"]}' for p in paused)
+                   + ' (back to in-progress in docs/dashboard/phases.tsv to resume).')
+    if not current and not paused and not dk.next_phases(phases):
         out.append('Every phase is done.')
 
+    in_force = [d for d in dk.load_decisions() if d['status'].lower() == 'current'
+                and not d['decision'].startswith('Example:') and not d['decision'].endswith('...')]
+    if in_force:                    # a request against one of them is the owner's to settle (rule 7)
+        out.append('Decisions in force; a task against one stops and asks the owner (rule 7): '
+                   + '; '.join(f'{d["id"]} {short(d["decision"])}' for d in in_force[:MAX_ITEMS])
+                   + (f'; and {len(in_force) - MAX_ITEMS} more' if len(in_force) > MAX_ITEMS else '')
+                   + ' (docs/decisions.md).')
     assumed = dk.assumed_decisions()
     if assumed:
         out.append('Decisions assumed and not yet confirmed by the owner: '
@@ -183,6 +223,14 @@ def digest():
     except Exception as error:      # never lose the rest of the state for it
         out.append(f'Security register unreadable ({type(error).__name__}): run `python3 scripts/security.py check`.')
 
+    try:
+        import review
+        line = review.checks_line()
+    except Exception:       # never lose the rest of the state for it
+        line = None
+    if line:
+        out.append(line)
+
     lag = dk.scope_lag(dk.load_scope(scope, today), scope)
     if lag:
         out.append(lag[0].upper() + lag[1:] + '.')
@@ -200,6 +248,15 @@ def digest():
     notes = [p for p in (ROOT / 'docs' / 'brain').glob('*.md') if p.name != 'README.md']
     out.append(f'Second Brain: {len(notes)} note{"" if len(notes) == 1 else "s"} in docs/brain. Before a task: '
                '`python3 scripts/brain.py find WORDS`.')
+    try:
+        import brain
+        old = brain.stale()
+    except Exception:       # never lose the rest of the state for it
+        old = []
+    if old:
+        out.append(f'{len(old)} notes may be stale, since a file they cite changed after them: '
+                   + ', '.join(f'{n} ({f})' for n, f, _, _ in old[:3]) + (' and more' if len(old) > 3 else '')
+                   + '. Check them by the update-brain skill (`python3 scripts/brain.py stale`).')
     out.append('Rules: AGENTS.md. Its skills apply by moment (rule 2), unasked: plan-task-set before '
                'the first change of a task.')
     return out
@@ -292,18 +349,20 @@ def report():
     start = not_started()
     if start:
         return start
+    red = red_checks()
     try:
-        return '\n'.join(digest())
+        return '\n'.join(red + digest())
     except SystemExit as stop:      # the loaders of the dashboard stop with a message
-        return f'STATE: THE SOURCES DISAGREE. Fix this before other work: {stop.code}'
+        return '\n'.join(red + [f'STATE: THE SOURCES DISAGREE. Fix this before other work: {stop.code}'])
     except Exception as error:      # never break the start of a session
-        return (f'scripts/status.py could not read the project ({type(error).__name__}: {error}). '
-                'Run `python3 scripts/dashboard.py --check` to see why.')
+        return '\n'.join(red + [f'scripts/status.py could not read the project ({type(error).__name__}: {error}). '
+                                 'Run `python3 scripts/dashboard.py --check` to see why.'])
 
 
 # The JSON that the session-start hook of each agent reads: its stdout must
 # hold nothing else.
 HOOKS = {
+    'antigravity': lambda text: {'injectSteps': [{'systemMessage': {'systemMessage': text}}]},
     'gemini': lambda text: {'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': text}},
     'copilot': lambda text: {'additionalContext': text},
     'cursor': lambda text: {'additional_context': text},

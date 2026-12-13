@@ -109,7 +109,7 @@ DATA_BRANCH = 'kit-data'   # written only by the CI, after each merge
 # is the only one that counts as finished.
 STATES = ['done', 'review', 'partial', 'started', 'missing']
 STATUS_TO_STATE = {'Partial': 'partial', 'Started': 'started', 'Missing': 'missing'}
-PHASE_STATUSES = ['not-started', 'in-progress', 'done']
+PHASE_STATUSES = ['not-started', 'in-progress', 'paused', 'done']
 HISTORY_COLUMNS = ['date', 'in_scope', *STATES, 'backlog_open', 'forecast']
 SCOPE_COLUMNS = ['date', 'decision', 'items', 'change', 'days', 'tokens', 'by', 'branch', 'what']
 
@@ -119,7 +119,7 @@ LABELS = {
     'en': {
         'done': 'Done', 'review': 'Done, to review', 'partial': 'Partial', 'started': 'Started',
         'missing': 'To do', 'out': 'Out of scope', 'na': 'Not applicable',
-        'not-started': 'Not started', 'in-progress': 'In progress', 'phase-done': 'Done',
+        'not-started': 'Not started', 'in-progress': 'In progress', 'paused': 'Paused', 'phase-done': 'Done',
         'n-items': ('{n} item', '{n} items'), 'n-done': ('{n} done', '{n} done'),
         'n-review': ('{n} to review', '{n} to review'), 'n-doing': ('{n} in progress', '{n} in progress'),
         'n-todo': ('{n} to do', '{n} to do'), 'n-out': ('{n} out of scope', '{n} out of scope'),
@@ -442,7 +442,7 @@ LABELS = {
     'pt-BR': {
         'done': 'Pronto', 'review': 'Pronto, a rever', 'partial': 'Parcial', 'started': 'Iniciado',
         'missing': 'Por fazer', 'out': 'Fora do escopo', 'na': 'Não se aplica',
-        'not-started': 'Não iniciada', 'in-progress': 'Em andamento', 'phase-done': 'Concluída',
+        'not-started': 'Não iniciada', 'in-progress': 'Em andamento', 'paused': 'Pausada', 'phase-done': 'Concluída',
         'n-items': ('{n} item', '{n} itens'), 'n-done': ('{n} pronto', '{n} prontos'),
         'n-review': ('{n} a rever', '{n} a rever'), 'n-doing': ('{n} em andamento', '{n} em andamento'),
         'n-todo': ('{n} por fazer', '{n} por fazer'), 'n-out': ('{n} fora do escopo', '{n} fora do escopo'),
@@ -877,6 +877,14 @@ def load_items(tracks):
     return rows
 
 
+def to_days(text):
+    """An estimate in days, whole or not (2, 2.5, 2,5); None when it is not a number."""
+    if not re.fullmatch(r'\d+(?:[.,]\d+)?', text):
+        return None
+    days = float(text.replace(',', '.'))
+    return int(days) if days.is_integer() else days
+
+
 def load_phases(items):
     """The phases of the roadmap table, joined with their status and rows.
 
@@ -905,7 +913,7 @@ def load_phases(items):
         days = estimate.strip()
         phases.append({
             'id': pid, 'name': name, 'delivers': delivers,
-            'days': int(days) if days.isdigit() else None,
+            'days': to_days(days), 'estimate': days,
             'status': st['status'], 'started': st.get('started', '-'), 'ended': st.get('ended', '-'),
             'track': (st.get('track') or '-').strip() or '-', 'counts': counts, 'total': total,
         })
@@ -1174,7 +1182,7 @@ def forecast(phases, today):
             continue
         if p['status'] == 'done':
             earned += p['days']
-        elif p['status'] == 'in-progress' and p['total']:
+        elif p['status'] in ('in-progress', 'paused') and p['total']:
             earned += p['days'] * p['counts']['done'] / p['total']
     left = 1 - earned / total if total else 1.0
     add = datetime.timedelta
@@ -1544,7 +1552,7 @@ def progress(c):
         elif total:
             segs = ''.join(f'<span class="sg sg-{s}" style="flex:{counts[s]}"></span>' for s in STATES if counts[s])
         else:                           # a phase without rows shows its own status
-            state = {'done': 'done', 'in-progress': 'started'}.get(p['status'], 'missing')
+            state = {'done': 'done', 'in-progress': 'started', 'paused': 'started'}.get(p['status'], 'missing')
             segs = f'<span class="sg sg-{state}"></span>'
         here = p['status'] == 'in-progress'
         name = f'{esc(p["id"])} {esc(p["name"])}'
@@ -3443,6 +3451,12 @@ def main():
     lag = scope_lag(ledger, in_scope)
     if lag and (args.check or args.record):
         sys.exit(lag)
+    # A phase to do with no number of days is left out of the forecast, which then moves to today.
+    unestimated = [f'{p["id"]} ("{p["estimate"]}")' for p in phases if p['status'] != 'done' and p['days'] is None]
+    if unestimated and args.check:
+        sys.exit(f'docs/roadmap.md: the estimate of {", ".join(unestimated)} is not a number of days, so the '
+                 'forecast leaves it out; write its days (a phase set aside is `paused` in phases.tsv, '
+                 'and keeps its estimate)')
     if args.check:
         print(f'{len(items)} items, {len(phases)} phases, {len(backlog)} backlog rows: the sources agree')
         return

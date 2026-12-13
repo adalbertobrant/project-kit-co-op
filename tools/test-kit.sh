@@ -33,6 +33,17 @@ has() { grep -qF -- "$2" <<<"$1" || fail "expected \"$2\" in: $1"; }
 
 step 'The copies of the skills and the rules are in step'
 python3 "$KIT/tools/build-kit.py" --check
+# A rule that changes makes its copies stale until each is brought in step.
+mkdir -p "$WORK/kit-copy" && (cd "$KIT" && git ls-files -z | xargs -0 tar -cf - 2>/dev/null) | tar -xf - -C "$WORK/kit-copy"
+cp "$KIT/tools/build-kit.py" "$KIT/tools/in-step.tsv" "$WORK/kit-copy/tools/"
+sed -i 's/^1\. \*\*Start from the state and from what is known\.\*\*/1. **Start from the state and from what is known first.**/' \
+    "$WORK/kit-copy/project-template/AGENTS.md"
+must_fail 'a changed rule with its copies as they were' 'LEIA-ME.md restates rules' \
+    python3 "$WORK/kit-copy/tools/build-kit.py" --check
+python3 "$WORK/kit-copy/tools/build-kit.py" --stamp user-level/AGENTS.global.md desktop/project-instructions.md \
+    README.md LEIA-ME.md >/dev/null
+python3 "$WORK/kit-copy/tools/build-kit.py" --check >/dev/null || fail 'the copies brought in step'
+rm -rf "$WORK/kit-copy"
 python3 - "$KIT" <<'PY'
 import json, pathlib, re, runpy, sys
 kit = pathlib.Path(sys.argv[1])
@@ -189,7 +200,7 @@ git remote add origin https://github.com/ana/acme.git
 has "$(cat README.md)" '# acme'                             # the name of the folder
 has "$(cat docs/dashboard/config.toml)" 'repo = "ana/acme"'   # the origin remote
 [ -L .agents/skills ] && [ -f .agents/skills/start-project/SKILL.md ] || fail 'the Codex skills link'
-[ -L .pi/skills ] && [ -f .gemini/settings.json ] && [ -f .cursor/rules/project.mdc ] \
+[ -L .pi/skills ] && [ -f .agents/hooks.json ] && [ ! -e .gemini ] && [ -f .cursor/rules/project.mdc ] \
     && [ -f .github/copilot-instructions.md ] && [ -f .pi/extensions/project-kit.js ] \
     && [ -f .opencode/plugins/project-kit.js ] || fail 'the files of the other agents'
 # S-033: the table of what each agent gets (docs/kit.md) holds for the files the kit wrote.
@@ -216,14 +227,14 @@ has "$(cat .github/CODEOWNERS)" '/scripts/review.py @ana'
 has "$(cat .github/CODEOWNERS)" '/docs/team.toml @ana'                  # who is in the team
 has "$(cat docs/team.toml)" 'leader = "ana"'                            # the owner of the repository
 has "$(cat docs/team.toml)" 'timezone = "America/Sao_Paulo"'
-for f in .codex/hooks.json .gemini/settings.json .cursor/hooks.json .github/hooks/review-gate.json; do
+for f in .codex/hooks.json .agents/hooks.json .cursor/hooks.json .github/hooks/review-gate.json; do
     has "$(cat "$f")" 'scripts/review.py' && python3 -m json.tool "$f" >/dev/null || fail "the review gate of $f"
 done
 [ -x .git/hooks/pre-push ] && has "$(cat .git/hooks/pre-push)" 'review.py check' || fail 'the pre-push warning'
 # Every agent with hooks gets the state report when a session starts, in the
 # form it reads: plain text for Codex, JSON for the others.
 has "$(cat .codex/hooks.json)" '"SessionStart"'
-for hook in 'gemini .gemini/settings.json hookSpecificOutput' 'copilot .github/hooks/status.json additionalContext' \
+for hook in 'antigravity .agents/hooks.json injectSteps' 'copilot .github/hooks/status.json additionalContext' \
             'cursor .cursor/hooks.json additional_context'; do
     set -- $hook
     has "$(cat "$2")" "status.py"; has "$(cat "$2")" "--hook $1"
@@ -231,6 +242,22 @@ for hook in 'gemini .gemini/settings.json hookSpecificOutput' 'copilot .github/h
         assert 'start-project' in json.dumps(d) and '$3' in d, d" || fail "the session-start hook of $1"
 done
 has "$(cat .github/CODEOWNERS)" '/.claude/skills/security-audit/ @ana'
+# Every job of the CI stops in time: GitHub's default lets a stuck one run for six hours, Gitea's three.
+python3 - <<'PY' || fail 'a job of the CI without timeout-minutes'
+import pathlib, re, sys
+for f in sorted([*pathlib.Path('.github/workflows').glob('*.yml'), *pathlib.Path('.gitea/workflows').glob('*.yml')]):
+    jobs = f.read_text().split('\njobs:\n', 1)[1]
+    for m in re.finditer(r'^  ([\w-]+):[ \t]*\n((?:    .*\n|[ \t]*\n)*)', jobs + '\n', re.M):
+        if not re.search(r'^    (timeout-minutes|uses):', m.group(2), re.M):
+            sys.exit(f'{f}: the job {m.group(1)} has no timeout-minutes')
+PY
+# The CI and check-all.sh judge the licences with the same version of reuse.
+has "$(cat .github/workflows/checks.yml)" 'reuse=='
+# A path of REUSE.toml that no file matches, such as the folder of a skill since renamed, fails.
+cp REUSE.toml "$WORK/REUSE.toml"
+printf '\n[[annotations]]\npath = ".claude/skills/interview-maker/**"\nSPDX-FileCopyrightText = "x"\nSPDX-License-Identifier = "MIT"\n' >>REUSE.toml
+must_fail 'a path of REUSE.toml that matches no file' 'interview-maker/** matches no file' python3 scripts/check-docs.py
+cp "$WORK/REUSE.toml" REUSE.toml
 has "$(python3 scripts/status.py)" 'the project has no goals, inventory or roadmap yet'
 scripts/check-all.sh >"$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail 'check-all.sh on a new project'; }
 tail -n 1 "$WORK/check.log"
@@ -474,6 +501,19 @@ cp "$WORK/main.tsv" docs/inventory/main.tsv
 git rm -qf notes.py
 python3 scripts/check-backlog.py >/dev/null
 
+# An anchor that names no heading of its page fails; one that does passes.
+cp docs/lessons.md "$WORK/lessons.md"
+printf '\nSee [the log](decisions.md#current) and [the comments](../CONTRIBUTING.md#comments).\n' >>docs/lessons.md
+python3 scripts/check-docs.py >/dev/null || fail 'check-docs.py on anchors that exist'
+printf '\nSee [nothing](../AGENTS.md#no-such-heading).\n' >>docs/lessons.md
+must_fail 'a link to an anchor that names no heading' 'names no heading of AGENTS.md' python3 scripts/check-docs.py
+cp "$WORK/lessons.md" docs/lessons.md
+# A conflict that git marked in a merge and nobody resolved fails.
+printf '<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> main\n' >>docs/architecture.md
+must_fail 'a conflict of a merge left in a page' 'a conflict of a merge is not resolved' python3 scripts/check-docs.py
+git checkout -q docs/architecture.md
+echo 'ok'
+
 step 'A pull request says who asked and which agent wrote it, from a good branch'
 printf 'Requested-by: @ana\r\nAgent: Claude Code, Claude Opus\r\n\r\n## What this changes\r\n' >"$WORK/pr.md"
 pr() { python3 scripts/check-pr.py --branch "${1:-s0/team}" --base HEAD --head HEAD --body-file "$WORK/pr.md"; }
@@ -651,6 +691,20 @@ printf 'S-900\tneeds_validation\thigh\tInjection\tsrc\t2026-11-16\tPR #2\tB-001\
 must_fail 'a needs-validation finding with a severity' 'has no severity' python3 scripts/security.py check
 cp "$WORK/audits.tsv" "$WORK/findings.tsv" docs/security/
 python3 scripts/security.py check >/dev/null
+# Every action of a workflow is pinned by its commit SHA: a tag can be moved by its owner.
+cp .github/workflows/checks.yml "$WORK/checks.yml"
+printf '      - uses: actions/setup-node@v4\n' >>.github/workflows/checks.yml
+must_fail 'an action named by a tag' 'actions/setup-node@v4 is named by a tag' python3 scripts/security.py check
+cp "$WORK/checks.yml" .github/workflows/checks.yml
+cp .gitea/workflows/checks.yml "$WORK/gitea-checks.yml"
+printf '      - uses: actions/cache@v4\n' >>.gitea/workflows/checks.yml
+must_fail 'an action of Gitea named by a tag' 'actions/cache@v4 is named by a tag' python3 scripts/security.py check
+cp "$WORK/gitea-checks.yml" .gitea/workflows/checks.yml
+mkdir -p .github/actions/setup && printf 'runs:\n  using: composite\n  steps:\n    - uses: actions/cache@v4\n' \
+    >.github/actions/setup/action.yml
+must_fail 'an action named by a tag in a composite action' 'actions/cache@v4 is named by a tag' python3 scripts/security.py check
+rm -r .github/actions
+! grep -hE '^\s*(- )?uses: ' "$KIT"/.github/workflows/*.yml | grep -vE '@[0-9a-f]{40}( |$)' || fail 'an action of the kit not pinned by its SHA'
 
 step 'Subagents get the rules, and each session is recorded for the dashboard'
 python3 - <<'PY'
@@ -760,9 +814,15 @@ git rm -qf src/util.py && rm -f docs/dashboard/sessions/*.tsv
 
 step 'Decisions assumed and lessons without a guard reach the owner and the agent'
 status D-003 'Current (assumed, not contested)' && python3 scripts/decisions.py index >/dev/null
+sed 's/^# D-[0-9]*: .*/# D-004: the standard library/; s/^\*\*Decision\.\*\* .*/**Decision.** acme uses nothing but the standard library./' \
+    docs/decisions/D-002.md >docs/decisions/D-004.md && python3 scripts/decisions.py index >/dev/null
 sed -i 's/^| L-001 | \(.*\) | guarded |$/| L-001 | \1 | open |/' docs/lessons.md
 state=$(python3 scripts/status.py)
 has "$state" 'Decisions assumed and not yet confirmed by the owner: D-003'
+has "$state" 'Decisions in force; a task against one stops and asks the owner (rule 7): '
+! grep -q '^Decisions in force.*D-003 ' <<<"$state" || fail 'an assumed decision is listed as in force'
+grep -q '^Decisions in force.*D-004 acme uses nothing but the standard library' <<<"$state" || fail 'a current decision is missing from the state'
+rm docs/decisions/D-004.md && python3 scripts/decisions.py index >/dev/null
 has "$state" 'Lessons without a guard yet: L-001'
 has "$state" 'capture-lesson'
 python3 scripts/check-docs.py
@@ -836,7 +896,8 @@ for f in glob.glob('.github/workflows/*.yml'):
     for v in re.findall(r'python-version: "([^"]+)"', open(f).read()):
         assert v == tools['python'], f'{f}: Python {v}, mise.toml {tools["python"]}'
 ocr = tools['npm:@alibaba-group/open-code-review']
-assert f'OCR_VERSION: {ocr} ' in open('.github/workflows/review.yml').read(), 'the ocr of review.yml'
+# The CI reviews without the ocr CLI: nothing from npm beside the key of the review.
+assert 'open-code-review@' not in open('.github/workflows/review.yml').read(), 'the ocr of review.yml'
 dc = open('.devcontainer/devcontainer.json').read()
 box = json.loads(re.sub(r'^\s*//.*$', '', dc, flags=re.M))
 assert box['image'].endswith(':' + tools['python']), 'the Python of the devcontainer'
@@ -844,7 +905,7 @@ assert box['features']['ghcr.io/devcontainers/features/github-cli:1']['version']
 assert box['features']['ghcr.io/devcontainers/features/node:1']['version'] == tools['node'], 'the node of the devcontainer'
 assert f'open-code-review@{ocr} ' in box['postCreateCommand'], 'the ocr of the devcontainer'
 gl = open('.gitlab-ci.yml').read()
-assert f'OCR_VERSION: "{ocr}"' in gl and f'GLAB_VERSION: "{tools["glab"]}"' in gl, 'the versions of .gitlab-ci.yml'
+assert 'OCR_VERSION' not in gl and f'GLAB_VERSION: "{tools["glab"]}"' in gl, 'the versions of .gitlab-ci.yml'
 PY
 # S-054: on GitLab a secret reaches only the jobs of the environment coop-kit, and each runs the
 # target branch's scripts; the job that runs the merge request's own scripts has none.
@@ -935,7 +996,7 @@ has "$(cat "$WORK/review.md")" 'não devolveu um resultado utilizável'
 step 'The scripts reach the repository service only through forge.py'
 # S-048: one file talks to the service; setup-github.sh keeps only the sign-in of its CLI.
 calls=$(grep -nE "(^|[^-])\b(gh|glab) (api|pr|mr|repo|secret)\b|\[.(gh|glab).," scripts/*.py scripts/*.sh | grep -v '^scripts/forge.py:' \
-    | grep -vE '^[^:]+:[0-9]+:\s*#|refuses `gh pr|`gh pr ready`' || true)
+    | grep -vE '^[^:]+:[0-9]+:\s*#|refuses `gh pr|`gh pr ready`|`gh api`' || true)
 [ -z "$calls" ] || fail "a script calls the service's CLI itself: $calls"
 # Canned answers of the service, one file per request.
 mkdir -p "$WORK/forge/bin"
@@ -1034,6 +1095,14 @@ python3 scripts/team.py codeowners --write && has "$(cat .github/CODEOWNERS)" '/
 rm 'docs/brain/two words.md' && sed -i '/^\/app\/ @ana$/d' .github/CODEOWNERS
 rm docs/brain/cache.md && python3 scripts/brain.py index >/dev/null && python3 scripts/team.py codeowners --write
 git add -A && git commit -qm 'Work so far' && git update-ref refs/remotes/origin/main HEAD
+# A note that cites a file changed after it is named when a session starts.
+printf '# Readme\n\n> The README says how to run it.\n\nTags: docs\nUpdated: 2000-01-01\n\nSee [the README](../../README.md) and `scripts/status.py`.\n' \
+    >docs/brain/readme.md
+has "$(python3 scripts/brain.py stale)" 'docs/brain/readme.md: cites README.md, changed '
+has "$(python3 scripts/status.py)" '1 notes may be stale, since a file they cite changed after them: docs/brain/readme.md (README.md)'
+sed -i "s/^Updated: 2000-01-01/Updated: $(date +%F)/" docs/brain/readme.md
+has "$(python3 scripts/brain.py stale)" 'No note cites a file changed after it.'
+rm docs/brain/readme.md
 # Alone, a pull request of another account (a bot) passes the Agreement check: nobody else agrees.
 python3 scripts/agreement.py check --base HEAD~1 --head HEAD --author 'dependabot[bot]' --approved '' >/dev/null \
     || fail 'alone, the pull request of a bot never passes'
@@ -1071,6 +1140,22 @@ mv "$WORK/review.py.bak" scripts/review.py
 echo '{"tool_input": {"command": "gh pr create"}}' | CLAUDE_PROJECT_DIR=$PWD sh -c "$hook" 2>/dev/null \
     && fail 'the hook of Claude Code let an unreviewed pull request through'
 must_fail 'a pull request without a review' 'no code review recorded' gate 'gh pr create --fill'
+# The same through the REST API, as cloud sessions open pull requests; a read of them goes through.
+for call in 'gh api repos/ana/acme/pulls -f title=x -f head=b -f base=main' \
+            'gh api --method=POST repos/ana/acme/pulls --input pr.json' \
+            'gh -R ana/acme api -X POST repos/ana/acme/pulls/12/ccr/ready_for_review' \
+            'cd /x && gh api repos/ana/acme/pulls -F title=x > out.json' \
+            'gh api repos/ana/acme/pulls -ftitle=x -fhead=b -fbase=main' \
+            'gh pr list --head b\ngh api repos/ana/acme/pulls -f title=x' \
+            'echo opening # the pull request\ngh api repos/ana/acme/pulls -f title=x'; do   # \n: a line break in the JSON
+    must_fail "a pull request through gh api ($call)" 'no code review recorded' gate "$call"
+done
+for call in 'gh api repos/ana/acme/pulls?state=open' 'gh api repos/ana/acme/pulls -X GET -f state=open' \
+            'gh api repos/ana/acme/pulls/12/comments -f body=x' 'gh api -X PUT repos/ana/acme/pulls/12/merge' \
+            'echo gh api repos/ana/acme/pulls -f title=x'; do
+    gate "$call" || fail "the gate blocked a call that opens no pull request ($call)"
+done
+must_fail 'gate --pr, by hand, without a review' 'no code review recorded' python3 scripts/review.py gate --pr
 # Pi's extension and OpenCode's plugin give the state and refuse the same pull request.
 if command -v node >/dev/null; then
     PROJECT=$PWD node --input-type=module >/dev/null <<'JS' || fail 'the extension of Pi or the plugin of OpenCode'
@@ -1084,19 +1169,43 @@ if (on.tool_call({ toolName: 'bash', input: { command: 'ls' } }, ctx)) throw new
 on.session_start();
 if (!on.before_agent_start({}, ctx)?.message?.content) throw new Error('pi gave no state');
 if (on.before_agent_start({}, ctx)) throw new Error('pi gave the state twice');
-const oc = await (await load('.opencode/plugins/project-kit.js')).ProjectKit({ worktree: dir, directory: dir });
-await oc['tool.execute.before']({ tool: 'bash' }, { args: { command: 'ls' } });
+const plugin = (await load('.opencode/plugins/project-kit.js')).default;
+// OpenCode 2: setup() registers a hook on the context of each call and one before each tool.
+const hooks = {};
+const hook = (domain) => async (name, f) => { hooks[`${domain}.${name}`] = f; };
+await plugin.setup({ location: { directory: dir }, session: { hook: hook('session') }, tool: { hook: hook('tool') } });
+hooks['tool.execute.before']({ tool: 'shell', input: { command: 'ls' } });
 let refused = '';
+try { hooks['tool.execute.before']({ tool: 'shell', input: { command: 'gh pr create' } }); } catch (e) { refused = e.message; }
+if (!refused.includes('no code review recorded')) throw new Error('opencode 2 let it through');
+const context = { sessionID: 's', system: [] };
+hooks['session.context'](context);
+if (!context.system[0]?.text?.trim()) throw new Error('opencode 2 gave no state');
+// OpenCode 1: server() returns its hooks.
+const oc = await plugin.server({ worktree: dir, directory: dir });
+await oc['tool.execute.before']({ tool: 'bash' }, { args: { command: 'ls' } });
+refused = '';
 try { await oc['tool.execute.before']({ tool: 'bash' }, { args: { command: 'gh pr create' } }); } catch (e) { refused = e.message; }
-if (!refused.includes('no code review recorded')) throw new Error('opencode let it through');
+if (!refused.includes('no code review recorded')) throw new Error('opencode 1 let it through');
 const out = { system: [] };
 await oc['experimental.chat.system.transform']({ sessionID: 's' }, out);
-if (!out.system.join('').trim()) throw new Error('opencode gave no state');
+if (!out.system.join('').trim()) throw new Error('opencode 1 gave no state');
 JS
 fi
 printf '{"toolName": "bash", "toolArgs": "{\\"command\\": \\"gh pr ready 3\\"}"}' \
     | python3 scripts/review.py gate --format copilot >"$WORK/gate.json" 2>/dev/null && fail 'the Copilot gate let it through'
 has "$(cat "$WORK/gate.json")" '"permissionDecision": "deny"'
+# Antigravity stops the tool when its hook fails or prints no JSON: the hook prints its decision, and only deny refuses.
+ag_gate() {
+    python3 -c "import json; print(json.load(open('.agents/hooks.json'))['project-kit-co-op']['PreToolUse'][0]['hooks'][0]['command'])" \
+        >"$WORK/ag.sh"
+    printf '{"toolCall": {"name": "run_command", "args": {"CommandLine": "%s"}}}' "$1" | bash "$WORK/ag.sh"
+}
+has "$(ag_gate 'gh pr create --fill')" '"decision": "deny"'
+has "$(ag_gate 'ls')" '"decision": "allow"'
+mv scripts/review.py "$WORK/review.py"
+has "$(ag_gate 'gh pr create --fill')" '"decision": "allow"'       # an old branch without the gate
+mv "$WORK/review.py" scripts/review.py
 echo dirty >>src_review.py
 must_fail 'a review of uncommitted work' 'commit the work first' python3 scripts/review.py prepare
 git checkout -q src_review.py
@@ -1159,9 +1268,18 @@ must_fail 'a high finding left open' 'left findings open' gate 'gh pr create'
 sed -i 's/"open"}/"fixed"}/' .review/result.json
 python3 scripts/review.py record .review/result.json >/dev/null
 git add -A && git commit -qm 'Record the review'                   # the record itself does not make it stale
+must_fail 'a pull request whose checks have not passed' 'check-all.sh has not passed' gate 'gh pr create'
+python3 scripts/review.py checked pass
 gate 'git push && gh pr create --fill' || fail 'the gate blocked a reviewed change'
+python3 scripts/review.py gate --pr >/dev/null || fail 'gate --pr refused a reviewed change'
+# A run of check-all.sh that left out a step is partial: enough for a change of no code, not for code.
+python3 scripts/review.py checked partial --step 'the tests (NO_TESTS=1)'
+must_fail 'a change of code whose checks left out a step' 'left out steps on a change of code' gate 'gh pr create'
+has "$(python3 scripts/status.py)" 'but left out: the tests (NO_TESTS=1)'
+python3 scripts/review.py checked pass
 echo 'y = 1' >>src_review.py && git commit -qam 'A fix after the review'
 must_fail 'a change made after its review' 'no code review recorded' gate 'gh pr create'
+has "$(python3 scripts/status.py)" 'was on an earlier state of the change'
 has "$(python3 scripts/review.py check 2>&1)" 'warning'
 # The CI (checks.yml) fails where the hook only reminds: on the commit of the pull request, not the merge.
 must_fail 'the CI on a change made after its review' 'no code review recorded' \
@@ -1190,17 +1308,39 @@ step 'A source that disagrees is reported, and the session still starts'
 sed -i 's/^P2\tnot-started/P9\tnot-started/' docs/dashboard/phases.tsv
 has "$(python3 scripts/status.py)" 'STATE: THE SOURCES DISAGREE'
 git checkout -q docs/dashboard/phases.tsv
+# A fast check that fails now opens the report.
+printf 'B-999\tnot a row\n' >>docs/backlog/deferred.tsv
+out=$(python3 scripts/status.py)
+[[ "$(head -n 1 <<<"$out")" == 'RED: Backlog register fails now'* ]] || fail "the report does not open with the red check: $out"
+git checkout -q docs/backlog/deferred.tsv
+! grep -q '^RED:' <<<"$(python3 scripts/status.py)" || fail 'a red check is left'
+# An estimate in words leaves its phase out of the forecast, which would fall to today.
+sed -i 's/^| \*\*P2\*\* \(.*\) | [0-9]* |$/| **P2** \1 | to be seen |/' docs/roadmap.md
+must_fail 'a phase to do with no number of days' 'P2 ("to be seen") is not a number of days' python3 scripts/dashboard.py --check
+sed -i 's/| to be seen |$/| 2,5 |/' docs/roadmap.md
+python3 scripts/dashboard.py --check >/dev/null || fail 'an estimate of two and a half days'
+git checkout -q docs/roadmap.md
+# A phase set aside is paused: it keeps its estimate, and the state says so.
+sed -i 's/^P2\tnot-started/P2\tpaused/' docs/dashboard/phases.tsv
+python3 scripts/dashboard.py --check >/dev/null || fail 'a paused phase'
+has "$(python3 scripts/status.py)" 'Paused: P2'
+git checkout -q docs/dashboard/phases.tsv
 
 step 'Another choice of agents, with copies instead of links'
 cp -R "$KIT/project-template" "$WORK/solo"
 (cd "$WORK/solo" && ./init-project.sh --name Solo --tools claude,codex --copy </dev/null >/dev/null \
     && [ -d .agents/skills ] && [ ! -L .agents/skills ] && [ ! -e .pi ] && [ ! -e .cursor ] && [ ! -e .opencode ] \
     && python3 scripts/check-docs.py >/dev/null) || fail 'init-project.sh --tools claude,codex --copy'
-# Gemini CLI and Cursor read the skills in .agents/skills too.
+# Antigravity and Cursor read the skills in .agents/skills too; --tools gemini, from before
+# Antigravity took the place of Gemini CLI, gives Antigravity's files.
 cp -R "$KIT/project-template" "$WORK/gem"
 (cd "$WORK/gem" && ./init-project.sh --name Gem --tools gemini </dev/null >/dev/null \
-    && [ -f .agents/skills/build-prototype/SKILL.md ] && [ ! -e .codex ] && [ ! -e CLAUDE.md ]) \
-    || fail 'init-project.sh --tools gemini links .agents/skills'
+    && [ -f .agents/skills/build-prototype/SKILL.md ] && [ -f .agents/hooks.json ] && [ ! -e .gemini ] \
+    && [ ! -e .codex ] && [ ! -e CLAUDE.md ]) \
+    || fail 'init-project.sh --tools gemini gives the files of Antigravity'
+# A project made before Antigravity keeps its Gemini CLI hook working.
+(cd "$WORK/gem" && python3 scripts/status.py --hook gemini | python3 -c "import json, sys; assert 'hookSpecificOutput' in json.load(sys.stdin)") \
+    || fail 'status.py --hook gemini, for a project made before Antigravity'
 # S-007: a copy that lags, or a link that a clone without links made a file, is named with its fix.
 echo 'One more line.' >>"$WORK/solo/.agents/skills/humanizer/SKILL.md"
 must_fail 'a copy of the skills that lags' 'is a copy that differs from .claude/skills' python3 "$WORK/solo/scripts/check-docs.py"
@@ -1265,13 +1405,14 @@ case "$1 $2" in
     'repo create') git init -q --bare "$FAKE_GH/remote/$3.git" ;;
     'secret list') cat "$FAKE_GH/secrets" 2>/dev/null || true ;;
     'secret set') cat >"$FAKE_GH/token"; printf '%s\t2026-11-24\n' "$3" >>"$FAKE_GH/secrets" ;;
-    'api repos/'*) case "$*" in *owner.type*) echo User; exit ;; *kit-data*) f=data.json ;; *) f=ruleset.json ;; esac
+    'api repos/'*) case "$*" in *owner.type*) echo User; exit ;; *kit-data*) f=data.json ;; *'main checks'*) f=checks.json ;; *) f=ruleset.json ;; esac
         [ -f "$FAKE_GH/$f" ] && echo 7 || true ;;
     'api -X')
         if [ -n "${FAKE_GH_FREE:-}" ]; then
             echo 'gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)' >&2; exit 1
         fi
-        body=$(cat); file=ruleset.json; case "$body" in *'"name": "coop-kit: kit-data"'*) file=data.json ;; esac
+        body=$(cat); file=ruleset.json
+        case "$body" in *'"name": "coop-kit: kit-data"'*) file=data.json ;; *'"name": "coop-kit: main checks"'*) file=checks.json ;; esac
         if [ -n "${FAKE_GH_NO_DATA:-}" ] && [ "$file" = data.json ]; then echo 'gh: Validation Failed (HTTP 422)' >&2; exit 1; fi
         printf '%s' "$body" >"$FAKE_GH/$file"; echo "$3 $4" >>"$FAKE_GH/ruleset.log" ;;
     *) echo "fake gh: unexpected: $*" >&2; exit 1 ;;
@@ -1316,13 +1457,18 @@ has "$("$KIT/install.sh" detect "$WORK/crew-look")" 'Team:         3 members, le
 [ ! -e "$WORK/ran" ] || fail "detect ran the folder's own team.py"
 [ "$(cat "$FAKE_GH/token")" = sk-ant-oat01-test-token ] || fail 'the token was not saved as the secret'
 ! grep -q 'sk-ant' "$FAKE_GH/calls.log" || fail 'the token was passed on a command line'
-python3 - "$FAKE_GH/ruleset.json" <<'PY'
+python3 - "$FAKE_GH/ruleset.json" "$FAKE_GH/checks.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))
 rules = {x['type']: x.get('parameters') for x in r['rules']}
-checks = [c['context'] for c in rules['required_status_checks']['required_status_checks']]
+assert 'required_status_checks' not in rules, 'the bypass of the owner would also pass red checks'
+c = json.load(open(sys.argv[2]))
+assert c['name'] == 'coop-kit: main checks' and c['bypass_actors'] == [], 'nobody bypasses the required checks'
+assert c['conditions']['ref_name']['include'] == ['~DEFAULT_BRANCH']
+required = {x['type']: x.get('parameters') for x in c['rules']}['required_status_checks']
+checks = [x['context'] for x in required['required_status_checks']]
 assert checks == ['Review', 'Backlog, dashboard, pages, records and licences', 'Agreement'], checks
-assert all(c['integration_id'] == 15368 for c in rules['required_status_checks']['required_status_checks']), 'a status from anyone would do'
+assert all(x['integration_id'] == 15368 for x in required['required_status_checks']), 'a status from anyone would do'
 assert rules['pull_request']['dismiss_stale_reviews_on_push'] is False, 'alone, nobody approves'
 assert rules['pull_request']['require_code_owner_review'] is True
 assert rules['pull_request']['required_approving_review_count'] == 0, 'a personal account cannot approve its own'
@@ -1349,13 +1495,14 @@ has "$(tail -n 1 "$FAKE_GH/ruleset.log")" 'PUT repos/ana/demo/rulesets/7'
 cp demo/docs/team.toml "$WORK/demo-team.toml"
 printf '\n[[member]]\nhandle = "bia"\nlanguage = "en"\ntimezone = "UTC"\n' >>demo/docs/team.toml
 has "$(demo/scripts/setup-github.sh --no-token </dev/null)" 'the approval of another person (2 members in docs/team.toml)'
-python3 - "$FAKE_GH/ruleset.json" <<'PY'
+python3 - "$FAKE_GH/ruleset.json" "$FAKE_GH/checks.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))
 rules = {x['type']: x.get('parameters') for x in r['rules']}
+c = json.load(open(sys.argv[2]))
 assert rules['pull_request']['required_approving_review_count'] == 1, 'a team needs the approval of another person'
 assert rules['pull_request']['require_code_owner_review'] is True, 'D-049: a pull request could rewrite its own check'
-assert rules['required_status_checks']['strict_required_status_checks_policy'] is True, 'the branch must be up to date'
+assert c['rules'][0]['parameters']['strict_required_status_checks_policy'] is True, 'the branch must be up to date'
 assert r['bypass_actors'] == [], 'nobody bypasses in a team'
 assert rules['pull_request']['dismiss_stale_reviews_on_push'] and rules['pull_request']['require_last_push_approval'], 'an approval must see the commits it lets in'
 PY
@@ -1490,8 +1637,8 @@ has "$(cat .gitignore)" '.claude/settings.local.json'
 has "$(cat docs/dashboard/config.toml)" 'repo = "ana/app"'
 has "$(cat "$WORK/existing.log")" 'Kept yours'
 has "$(python3 scripts/status.py)" 'STATE: NOT STARTED'
-has "$(tail -n 2 "$FAKE_GH/ruleset.log")" 'POST repos/ana/app/rulesets'   # the main one, then kit-data
-has "$(cat "$FAKE_GH/ruleset.json")" 'Backlog, dashboard, pages, records and licences'   # found in kit-checks.yml
+has "$(tail -n 3 "$FAKE_GH/ruleset.log")" 'POST repos/ana/app/rulesets'   # the main one, its checks, then kit-data
+has "$(cat "$FAKE_GH/checks.json")" 'Backlog, dashboard, pages, records and licences'   # found in kit-checks.yml
 "$KIT/install.sh" existing --no-user </dev/null >"$WORK/existing2.log" 2>&1 || fail 'install.sh existing, again'
 has "$(cat "$WORK/existing2.log")" 'The kit is already in'
 [ "$(grep -c 'project rules, begin' AGENTS.md)" = 1 ] || fail 'the rules were added twice'
@@ -1731,7 +1878,7 @@ import { pathToFileURL } from 'node:url';
 const dir = process.env.PROJECT, on = {}, load = (f) => import(pathToFileURL(`${dir}/${f}`).href);
 (await load('.pi/extensions/project-kit.js')).default({ on: (e, f) => { on[e] = f; } });
 const pi = on.before_agent_start({}, { cwd: dir })?.message?.content || '';
-const oc = await (await load('.opencode/plugins/project-kit.js')).ProjectKit({ worktree: dir, directory: dir });
+const oc = await (await load('.opencode/plugins/project-kit.js')).default.server({ worktree: dir, directory: dir });
 const out = { system: [] };
 await oc['experimental.chat.system.transform']({ sessionID: 's' }, out);
 for (const [who, text] of [['pi', pi], ['opencode', out.system.join('')]]) {

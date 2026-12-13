@@ -15,6 +15,35 @@ Os [Guias](https://brahm.github.io/project-kit-co-op/guias/#other-models)
 têm os mesmos passos, com os comandos para copiar e ilustrações de cada
 tela.
 
+## O Claude Code primeiro
+
+O kit é desenvolvido, testado e documentado primeiro no Claude Code. É o
+único agente em que o kit roda inteiro ([abaixo](#o-que-cada-caso-deixa-de-fora)).
+Os outros agentes continuam atendidos, e a tabela abaixo diz em que caso
+cada um serve. Num time cada pessoa escolhe o seu agente, e as garantias
+da `main` ficam as mesmas para todos.
+
+## Como os agentes se saíram
+
+O Project Kit original mede os seus agentes com uma avaliação de tarefas,
+no mesmo modelo e em vários; a página dele
+[Usar o kit com outros modelos](https://github.com/brahm/project-kit/blob/main/OUTROS-MODELOS.md)
+traz as rodadas. O kit 2.0 dele e este compartilham as regras, as
+verificações e os hooks que essas rodadas testaram, mas não todos os
+arquivos, então os números de lá servem de guia aqui, não de medida. Nas
+rodadas dele o Claude Code manteve as decisões do dono em todos os
+modelos, e o Codex passou em todas as tarefas num plano do ChatGPT. O
+OpenCode e o Pi passaram a mantê-las quando o estado começou a listar as
+decisões em vigor e o plugin do OpenCode passou a rodar no OpenCode 2, o
+que este kit agora também faz.
+
+| O seu caso | O agente |
+| --- | --- |
+| Um plano Claude Pro ou Max | O Claude Code nele |
+| Outro fornecedor ou um modelo gratuito, e as decisões do projeto importam | O Claude Code apontado para ele |
+| Um plano do ChatGPT | O Codex nele |
+| Um agente aberto para qualquer fornecedor | O OpenCode ou o Pi, com o plugin ou a extensão do kit, que lhes dão as decisões em vigor no início |
+
 ## Qual caminho escolher
 
 | Você quer | O caminho | O que do kit roda |
@@ -30,20 +59,30 @@ Seja qual for o caminho, três coisas não mudam:
   do Claude (`claude setup-token`). Sem o token, o GitHub pula a revisão
   com um aviso e a verificação passa; a revisão que o agente faz antes de
   cada pull request, e a trava que espera por ela, continuam valendo.
-- **A revisão cruzada usa os planos do próprio Claude e do Codex.**
+- A revisão cruzada usa os planos do próprio Claude e do Codex.
   Quando o agente roda em outro fornecedor, a revisão cruzada pede a
   segunda opinião ao Claude (no seu plano do Claude) ou ao Codex (no seu
   plano do ChatGPT), nunca ao fornecedor para o qual o agente aponta, e
   deixa as chaves desse fornecedor fora do ambiente de quem revisa.
-- **Cada fornecedor vê o código em que trabalha.** Um modelo no seu
+- Cada fornecedor vê o código em que trabalha. Um modelo no seu
   computador é o único caminho em que o código não sai dele.
 
 ## O que cada caso deixa de fora
 
+O que impede uma mudança com verificações vermelhas de chegar à main não
+depende do agente. Depende do serviço do repositório e da proteção que o
+`scripts/setup-github.sh`, o `setup-gitlab.sh` ou o `setup-gitea.sh`
+grava: a garantia mora no CI e nas regras do serviço, nunca no agente.
+Onde elas valem, o servidor recusa o merge, faça o agente o que fizer.
+Num repositório privado do GitHub Free, nada no servidor impede, e sobram
+a trava do agente e o relatório de estado. O agente muda o que acontece
+antes disso, na sessão:
+
 | | Claude Code, plano do Claude | Claude Code, outro fornecedor | Claude Code, modelo local | Pi | OpenCode |
 | --- | --- | --- | --- | --- | --- |
 | Regras (`AGENTS.md`) e skills | Sim | Sim | Sim | Sim | Sim |
-| Estado no início da sessão | Sim | Sim | Sim | Sim, depois que você confia no projeto | Sim, por um hook experimental do OpenCode |
+| As garantias do serviço (o CI, as regras da main, o acordo do time) | Sim | Sim | Sim | Sim | Sim |
+| Estado no início da sessão | Sim | Sim | Sim | Sim, depois que você confia no projeto | Sim; no OpenCode 1, por um hook experimental |
 | Trava: nenhum pull request sem revisão de código | Sim | Sim | Sim | Sim, depois que você confia no projeto | Sim |
 | Registro de cada sessão no painel | Sim | Sim | Sim | Não | Não |
 | Subagentes (a checagem separada de um achado de segurança) | Sim | Sim, no mesmo fornecedor | Sim, no mesmo modelo | Não: o próprio agente checa de novo | Sim |
@@ -59,9 +98,9 @@ deixam o modelo melhor.
 ## Claude Code em outro fornecedor
 
 O Claude Code conversa com qualquer servidor que fale a API da Anthropic.
-Vários fornecedores têm um, e o seu próprio guia:
+Vários fornecedores têm um, e a sua própria documentação:
 
-| Fornecedor | `ANTHROPIC_BASE_URL` | Chave | Plano | Guia dele |
+| Fornecedor | `ANTHROPIC_BASE_URL` | Chave | Plano | Documentação dele |
 | --- | --- | --- | --- | --- |
 | OpenRouter | `https://openrouter.ai/api` | `ANTHROPIC_AUTH_TOKEN` | Tokens | [Claude Code integration](https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration) |
 | DeepSeek | `https://api.deepseek.com/anthropic` | `ANTHROPIC_AUTH_TOKEN` | Tokens | [Integrate with Claude Code](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code) |
@@ -69,9 +108,13 @@ Vários fornecedores têm um, e o seu próprio guia:
 | Kimi | `https://api.kimi.ai/coding/` | `ANTHROPIC_API_KEY` | Assinatura Kimi Code | [Claude Code](https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html) |
 | MiniMax | `https://api.minimax.io/anthropic` | `ANTHROPIC_AUTH_TOKEN` | M Plan | [Claude Code](https://platform.minimax.io/docs/token-plan/claude-code) |
 
-Cada guia também diz quais modelos configurar (`ANTHROPIC_MODEL` e as
+Cada uma também diz quais modelos configurar (`ANTHROPIC_MODEL` e as
 variáveis `ANTHROPIC_DEFAULT_*_MODEL`); pegue-os de lá, porque mudam com
-frequência.
+frequência. O Claude Code só aceita um modelo de outro fornecedor no lugar
+de um nome dele: `--model qwen/...` sozinho para em "Not logged in".
+Aponte `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL` e
+`CLAUDE_CODE_SUBAGENT_MODEL` para ele e escolha `sonnet`, para nenhuma
+chamada ir para outro modelo, pago inclusive.
 
 Mantenha o seu plano do Claude nos outros projetos: configure as
 variáveis para um projeto, não para o computador todo. Nesse projeto,
@@ -82,7 +125,7 @@ escreva-as em `.claude/settings.local.json`, que o kit deixa fora do git:
   "env": {
     "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
     "ANTHROPIC_AUTH_TOKEN": "sua chave do DeepSeek",
-    "ANTHROPIC_MODEL": "o modelo que o guia dele indica"
+    "ANTHROPIC_MODEL": "o modelo que a documentação dele indica"
   }
 }
 ```
@@ -105,31 +148,75 @@ O que fica de fora:
 - O que você paga é do fornecedor: os limites do plano dele, ou cada
   token. OpenRouter e DeepSeek cobram por token; Z.ai, Kimi e MiniMax
   vendem planos mensais de programação.
+- O OpenRouter também tem modelos gratuitos, com nome terminado em
+  `:free` (`opencode models | grep ':free'` lista). Eles aceitam 20
+  pedidos por minuto, e 50 por dia até a conta comprar 10 dólares de
+  crédito uma vez; depois, 1.000 por dia ([OpenRouter](https://openrouter.ai/collections/free-models)).
+  Uma tarefa de um agente faz dezenas de pedidos, então 50 por dia dão
+  poucas tarefas.
 - A revisão automática no CI continua pedindo um token do Claude; sem
   ele, é pulada.
 
 ## Claude Code num modelo local
 
-O [Ollama](https://ollama.com) serve modelos no seu computador, com a
-mesma API da Anthropic. Instale-o, baixe um modelo que use ferramentas e
-abra o Claude Code nele:
+Três servidores rodam um modelo no seu computador e falam a API da
+Anthropic, então o Claude Code conversa com eles como conversa com o
+Claude: o [Ollama](https://ollama.com), o [LM Studio](https://lmstudio.ai)
+e o [llama.cpp](https://github.com/ggml-org/llama.cpp). Qualquer que seja
+a escolha, carregue um modelo que use ferramentas, com contexto de 64 mil
+tokens ou mais.
+
+| Servidor | `ANTHROPIC_BASE_URL` | `ANTHROPIC_AUTH_TOKEN` | Contexto | A documentação dele |
+| --- | --- | --- | --- | --- |
+| Ollama | `http://localhost:11434` | `ollama` | `OLLAMA_CONTEXT_LENGTH=64000 ollama serve`, ou o controle no app | [Claude Code](https://docs.ollama.com/integrations/claude-code), [API da Anthropic](https://docs.ollama.com/api/anthropic-compatibility) |
+| LM Studio | `http://localhost:1234` | `lmstudio` | Ao carregar o modelo | [Claude Code](https://lmstudio.ai/docs/integrations/claude-code) |
+| llama.cpp | `http://127.0.0.1:8080` | qualquer palavra | `-c 65536` | [Anúncio](https://huggingface.co/blog/ggml-org/anthropic-messages-api-in-llamacpp) |
+
+Em todos, `ANTHROPIC_API_KEY` fica vazia, para que o Claude Code não
+mande a sua chave do Claude ao servidor local.
+
+No Ollama, baixe um modelo e abra o Claude Code nele; o `ollama launch
+claude` define as variáveis só para aquela sessão:
 
 ```sh
 ollama pull qwen3.5
 ollama launch claude
 ```
 
-O `ollama launch claude` define as variáveis só para aquela sessão. À
-mão, elas são `ANTHROPIC_BASE_URL=http://localhost:11434`,
-`ANTHROPIC_AUTH_TOKEN=ollama` e `ANTHROPIC_API_KEY` vazia
-([guia do Ollama](https://docs.ollama.com/integrations/claude-code)).
+ou à mão:
+
+```sh
+ANTHROPIC_BASE_URL=http://localhost:11434 ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_API_KEY= claude --model qwen3.5
+```
+
+No LM Studio, carregue o modelo, ligue o servidor (em Developer no app,
+ou com o `lms`) e aponte o Claude Code para ele:
+
+```sh
+lms server start --port 1234
+ANTHROPIC_BASE_URL=http://localhost:1234 ANTHROPIC_AUTH_TOKEN=lmstudio ANTHROPIC_API_KEY= claude --model o-modelo-que-voce-carregou
+```
+
+No llama.cpp, o `llama-server` baixa o modelo e atende na porta 8080:
+
+```sh
+llama-server -hf unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF:Q4_K_M -c 65536
+ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_AUTH_TOKEN=local ANTHROPIC_API_KEY= claude
+```
+
+Se o Claude Code recusar o nome do modelo, passe-o como na seção
+anterior, em `ANTHROPIC_DEFAULT_SONNET_MODEL`,
+`ANTHROPIC_DEFAULT_HAIKU_MODEL` e `CLAUDE_CODE_SUBAGENT_MODEL`, e escolha
+`sonnet`.
 
 O que fica de fora:
 
 - **O modelo precisa de um contexto de pelo menos 64 mil tokens** e de
-  usar ferramentas; o guia do Ollama pede as duas coisas. As regras, uma
-  skill e os arquivos de uma tarefa ocupam boa parte disso.
-- **O hardware dita o ritmo.** Um modelo pequeno o bastante para um
+  usar ferramentas; a documentação do Ollama pede as duas coisas. As
+  regras, uma skill e os arquivos de uma tarefa ocupam boa parte disso. O
+  Ollama pode dar menos se você não definir; o `ollama ps` mostra, na
+  coluna CONTEXT.
+- O hardware dita o ritmo. Um modelo pequeno o bastante para um
   notebook é lento em tarefas longas e mais fraco em procedimentos de
   vários passos; o kit funciona melhor com o maior modelo que o seu
   computador aguenta.
@@ -146,9 +233,9 @@ O [Pi](https://pi.dev) funciona com muitos fornecedores por chave de API
 do ChatGPT, do Copilot e do Kimi Code pelo `/login` (os do Claude não), e com qualquer servidor
 que fale a API da OpenAI, da Anthropic ou do Google, inclusive os locais,
 declarados em `~/.pi/agent/models.json`
-([guia dele](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/docs/models.md)).
+([documentação dele](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/docs/models.md)).
 Para um modelo local, `ollama launch pi` faz tudo
-([guia do Ollama](https://docs.ollama.com/integrations/pi)).
+([documentação do Ollama](https://docs.ollama.com/integrations/pi)).
 
 O kit dá ao Pi:
 
@@ -170,19 +257,24 @@ O [OpenCode](https://opencode.ai) tem mais de 75 fornecedores no
 `/connect`, entre eles OpenRouter, DeepSeek, Moonshot (Kimi), Z.ai com o
 Coding Plan e MiniMax, e qualquer servidor que fale a API da OpenAI,
 inclusive os locais, declarados no `opencode.json`
-([guia dele](https://opencode.ai/docs/providers)). Para um modelo local,
+([documentação dele](https://opencode.ai/docs/providers)). Para um modelo local,
 `ollama launch opencode` faz tudo
-([guia do Ollama](https://docs.ollama.com/integrations/opencode)).
+([documentação do Ollama](https://docs.ollama.com/integrations/opencode)).
+A partir do OpenCode 2, o `opencode run` fala com um servidor; passe
+`--standalone` para ele rodar o próprio, que lê a chave do fornecedor do
+seu terminal.
 
 O kit dá ao OpenCode:
 
 - O `AGENTS.md` e as skills em `.claude/skills`, que o OpenCode lê
   sozinho.
-- `.opencode/plugins/project-kit.js`, que dá ao agente o estado do
-  projeto em cada sessão e recusa um pull request cuja mudança não tem
-  revisão de código registrada. O estado usa um hook que o OpenCode marca
-  como experimental; se uma versão o tirar, o agente roda
-  `python3 scripts/status.py` pela regra 1 do `AGENTS.md`, como todo
+- `.opencode/plugins/project-kit.js`, que põe o estado do projeto no
+  prompt de sistema de cada chamada ao modelo e recusa um pull request
+  cuja mudança não tem revisão de código registrada. Ele roda no
+  OpenCode 2, pela API de plugins dele, e no OpenCode 1 a partir da
+  1.18.29, onde o estado usa um hook que o OpenCode marca como
+  experimental. Se uma versão tirar esse hook, o agente roda
+  `python3 scripts/status.py` pela regra 4 do `AGENTS.md`, como todo
   agente sem hooks.
 - O hook `pre-push` do git.
 
@@ -194,7 +286,7 @@ tente um modelo maior antes de culpar o kit.
 ## Codex num modelo local
 
 O Codex roda num modelo local com `ollama launch codex`, ou
-`codex --oss` ([guia do Ollama](https://docs.ollama.com/integrations/codex)).
+`codex --oss` ([documentação do Ollama](https://docs.ollama.com/integrations/codex)).
 Os hooks do kit para o Codex (`.codex/hooks.json`) rodam como no seu plano
 do ChatGPT. A revisão cruzada continua pedindo ao Codex no seu plano do
 ChatGPT, nunca ao modelo local, quando o agente é o Claude Code.

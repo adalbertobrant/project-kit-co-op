@@ -18,6 +18,7 @@ jobs:
   rules:
     name: Backlog, dashboard, pages, records and licences
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
@@ -70,6 +71,7 @@ jobs:
     name: Record the dashboard on the data branch
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: write   # the notice

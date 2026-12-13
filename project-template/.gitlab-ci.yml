@@ -31,7 +31,6 @@ default:
 
 variables:
   GIT_DEPTH: "0"                 # the checks compare with the target branch
-  OCR_VERSION: "1.14.6"          # as mise.toml and .github/workflows/review.yml
   CLAUDE_CODE_VERSION: "2.1.332"  # the Claude Code CLI of the automatic review
   GLAB_VERSION: "1.135.0"        # as mise.toml
   GLAB_SHA256: 45d86ac243d76370c5c9e0bcd7766e4fe3096b842a871acf0736d94c8a9a6536

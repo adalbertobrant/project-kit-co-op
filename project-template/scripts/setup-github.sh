@@ -10,7 +10,10 @@
 #      the files of .github/CODEOWNERS waits for an owner it names. From two
 #      members of docs/team.toml on, a pull request also needs the approval
 #      of another person and a branch up to date with main, with no bypass.
-#      A second ruleset, "coop-kit: kit-data", keeps the branch where the CI
+#      The required checks have a ruleset of their own, "coop-kit: main
+#      checks", that nobody bypasses: a bypass covers every rule of its
+#      ruleset, and the owner's would otherwise pass red checks too.
+#      Another ruleset, "coop-kit: kit-data", keeps the branch where the CI
 #      records the dashboard's history from being deleted or rewritten; in
 #      an organization, only GitHub Actions and the admins write it.
 #
@@ -19,8 +22,9 @@
 #
 # Run it on your computer, at the root of the project, with the GitHub CLI
 # (gh) signed in. It can be run again at any time: a secret that exists is
-# kept unless --replace-token is given, and the ruleset, named
-# "coop-kit: main", is updated in place. Each --check names a required
+# kept unless --replace-token is given, and the rulesets, named
+# "coop-kit: main" and "coop-kit: main checks", are updated in place; a run
+# of an older kit moves the checks out of the first into the second. Each --check names a required
 # check, in place of the default ones. --dir names the project when the
 # script runs from elsewhere (the kit's install.sh does).
 #
@@ -123,7 +127,7 @@ print(len(team.load(pathlib.Path(sys.argv[2]))["member"]))' "$HERE" "$PWD/docs/t
     out=$("${FORGE[@]}" --repo "$REPO" protect "$RULESET_NAME" "${args[@]}" 2>&1) && action=$out || rules_failed "$out"
     [ -n "${RULES_FAILED:-}" ] && return
     say "Ruleset \"$RULESET_NAME\": ${action%%; kit-data not protected*}. Changes to the default branch need a pull request"
-    say "  whose checks pass (${CHECKS//$'\n'/; })${team:-; a change to the files of CODEOWNERS waits for the owner}."
+    say "  whose checks pass (${CHECKS//$'\n'/; }), in the ruleset \"$RULESET_NAME checks\" that nobody bypasses${team:-; a change to the files of CODEOWNERS waits for the owner}."
     case $action in
         *'kit-data not protected'*) say "  The branch kit-data, the history of the dashboard, is not protected: GitHub refused${action#*kit-data not protected}."
                                     say '  Run this script again to try once more.' ;;

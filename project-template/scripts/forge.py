@@ -293,8 +293,10 @@ def set_secret(repo, name, value):
 
 def ruleset(name, checks, approvals_needed=0, team=False):
     """The protection of the default branch, as a GitHub ruleset. TEAM, two collaborators or more:
-    the branch must be up to date with it, nobody bypasses the approval of another person, and that
-    approval stands in for the code owner's."""
+    nobody bypasses the approval of another person, and that approval stands in for the code owner's.
+    The required checks are in a ruleset of their own (checks_ruleset): a bypass covers every rule
+    of its ruleset, so the admin who may merge a pull request that waits for the owner would also
+    merge one whose checks are red. CHECKS is kept for the callers; this ruleset holds none."""
     return {
         'name': name,
         'target': 'branch',
@@ -317,6 +319,25 @@ def ruleset(name, checks, approvals_needed=0, team=False):
                 'dismiss_stale_reviews_on_push': team,
                 'require_last_push_approval': team,
                 'required_review_thread_resolution': False}},
+        ],
+    }
+
+
+def checks_name(name):
+    """The name of the ruleset of the required checks, beside the ruleset NAME."""
+    return f'{name} checks'
+
+
+def checks_ruleset(name, checks, team=False):
+    """The required checks of the default branch, in a ruleset that nobody bypasses. TEAM: the branch
+    must also be up to date with it."""
+    return {
+        'name': checks_name(name),
+        'target': 'branch',
+        'enforcement': 'active',
+        'conditions': {'ref_name': {'include': ['~DEFAULT_BRANCH'], 'exclude': []}},
+        'bypass_actors': [],
+        'rules': [
             {'type': 'required_status_checks', 'parameters': {
                 'strict_required_status_checks_policy': team,
                 # Only GitHub Actions satisfies them: a status of the same name
@@ -359,9 +380,12 @@ def save(repo, body):
 
 
 def protect(repo, name, checks, approvals_needed=0, team=False):
-    """Writes the protection NAME of the default branch and the one of kit-data; what happened
-    to the first ('created' or 'updated'), and a note when only the second was refused (B-041)."""
+    """Writes the protection NAME of the default branch, its required checks and the protection of
+    kit-data; what happened to the first ('created' or 'updated'), and a note when only the last
+    was refused (B-041)."""
     action = save(repo, ruleset(name, checks, approvals_needed, team))
+    if checks:
+        save(repo, checks_ruleset(name, checks, team))
     try:
         save(repo, data_ruleset(_run(['api', f'repos/{repo}', '--jq', '.owner.type']).strip() == 'Organization'))
     except ForgeError as e:

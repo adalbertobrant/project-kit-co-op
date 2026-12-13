@@ -8,7 +8,9 @@ Usage:
   scripts/review.py record RESULT.json [--source local|ci] [--pr N]
   scripts/review.py record --ci PR
   scripts/review.py cross [--by claude|codex]              (a second opinion from another provider)
-  scripts/review.py gate [--format plain|cursor|copilot]   (a hook: reads the tool call on stdin)
+  scripts/review.py gate [--format plain|cursor|copilot|antigravity]   (a hook: reads the tool call on stdin)
+  scripts/review.py gate --pr          (by hand: would the gate refuse a pull request now?)
+  scripts/review.py checked pass|partial|fail [--step NAME]   (check-all.sh records its result)
   scripts/review.py check [--base REF] [--head REF] [--strict]
   scripts/review.py print DIFF                            (the fingerprint of a diff file, for the CI)
                                                            (the pre-push hook warns; the CI, --strict, fails)
@@ -29,14 +31,23 @@ its own sign-in, and its findings go to `.review/cross.json` for the agent
 to check. Exit 3 when it cannot run here (no such CLI, not signed in).
 
 `gate` runs before every shell command of the agent (the hooks of Claude
-Code, Codex, Gemini CLI, Cursor and Copilot): it refuses `gh pr create` and
-`gh pr ready` while the change has no review recorded, or a critical or
-high finding left open. It never blocks anything else, and an error of its
-own lets the command through. `check` says the same before a push, for
+Code, Codex, Antigravity, Cursor and Copilot): it refuses `gh pr create`
+and `gh pr ready`, and the same calls through `gh api`, while the change
+has no review recorded, a critical or high finding left open, or no pass
+of `scripts/check-all.sh` on the change as it is. It never blocks
+anything else, and an error of its own lets the command through. `gate
+--pr` asks it by hand, for a session that started before the kit was
+installed and so runs without its hooks. `check` says the same before a push, for
 every agent and for people, without blocking it. In the CI, `check
 --strict --head` the pull request's commit fails the check `Backlog,
 dashboard, pages, records and licences` while the change has no review
 recorded: that is the guarantee, the hooks only remind.
+
+`checked` is how `scripts/check-all.sh` leaves its last result, with the
+fingerprint of the change, in `.review/checks.json` (not committed): the
+state report opens the next session with it. A run that left out a step
+(`skip` in check-all.sh) is `partial`, and lets a pull request through
+only when no line of code changed.
 
 The change is known by its fingerprint: a hash of its diff against the
 merge base, without `docs/`, `HISTORY.md` and `changes/`, so that the records written
@@ -51,6 +62,7 @@ import json
 import os
 import pathlib
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -64,6 +76,7 @@ COLUMNS = ['date', 'source', 'pr', 'head', 'fingerprint', 'engine', 'files', 're
            'critical', 'high', 'medium', 'low', 'fixed', 'deferred', 'dismissed', 'open',
            'open_blocking', 'behavior_changes', 'categories']
 NOT_REVIEWED = [':(exclude)docs', ':(exclude)HISTORY.md', ':(exclude)changes']
+CHECKS = ROOT / '.review' / 'checks.json'
 PR_COMMAND = re.compile(r'(^|[\s;&|(\'"`])gh(\s+(-R|--repo)\s+\S+|\s+--repo=\S+)?\s+pr\s+(create|ready)\b(?![^;&|]*--undo)')
 BLOCKING = ('critical', 'high')
 SETTINGS = ROOT / 'docs/review.toml'
@@ -563,27 +576,167 @@ def verdict(base=None, head=None):
 
 
 def command_of(payload):
-    """The shell command in the hook input of Claude Code, Codex, Gemini CLI, Cursor or Copilot."""
+    """The shell command in the hook input of Claude Code, Codex, Antigravity, Cursor or Copilot."""
     if not isinstance(payload, dict):
         return ''
-    args = payload.get('tool_input') or payload.get('toolArgs') or {}
+    call = payload.get('toolCall') if isinstance(payload.get('toolCall'), dict) else {}
+    args = payload.get('tool_input') or payload.get('toolArgs') or call.get('args') or {}
     if isinstance(args, str):
         try:
             args = json.loads(args)
         except ValueError:
             args = {'command': args}
-    command = (args.get('command') if isinstance(args, dict) else '') or payload.get('command') or ''
+    command = (args.get('command') or args.get('CommandLine') if isinstance(args, dict) else '') or payload.get('command') or ''
     return ' '.join(map(str, command)) if isinstance(command, list) else str(command)
 
 
+# The same two steps through the REST API, as cloud sessions open pull
+# requests: a POST to repos/OWNER/REPO/pulls, or to the ready_for_review of one.
+PR_ENDPOINT = re.compile(r'^/?repos/[^/]+/[^/]+/pulls(/\d+(/ccr)?/ready_for_review)?/?(\?.*)?$')
+GH_API_VALUE_FLAGS = {'-f', '-F', '--field', '--raw-field', '--input', '-H', '--header', '-q', '--jq',
+                      '-t', '--template', '--hostname', '--cache', '-p', '--preview', '-X', '--method'}
+GH_API_FIELD_FLAGS = {'-f', '-F', '--field', '--raw-field', '--input'}
+
+
+def pr_api_call(command):
+    """Whether COMMAND opens a pull request or marks one ready through `gh api`.
+
+    gh posts when a field is given and no method is, so a call counts when its
+    method, named or implied, is POST and its endpoint is the list of pull
+    requests or the ready_for_review of one. A command whose shell syntax
+    cannot be read does not count: the gate never blocks by its own mistake.
+    """
+    try:                                    # a line break ends a command too, unless a backslash joins the lines
+        lex = shlex.shlex(command.replace('\\\n', ' '), posix=True, punctuation_chars=';&|()\n')
+        lex.whitespace = ' \t\r'
+        lex.whitespace_split = True
+        tokens = list(lex)
+    except ValueError:
+        return False
+    segment = []
+    for token in tokens + [';']:
+        if token and set(token) <= set(';&|()\n'):
+            if pr_api_segment(segment):
+                return True
+            segment = []
+        else:
+            segment.append(token)
+    return False
+
+
+def pr_api_segment(words):
+    """`pr_api_call` for one simple command, given as its words: any `gh` in them that is not echoed
+    counts, since a comment can join two lines into one."""
+    return any(pr_api_words(words[i + 1:]) for i, w in enumerate(words)
+               if os.path.basename(w) == 'gh' and not (i and words[i - 1] in ('echo', 'printf')))
+
+
+def pr_api_words(rest):
+    """Whether the words after `gh` make a POST that opens a pull request or marks one ready."""
+    while rest and (rest[0] in ('-R', '--repo') or rest[0].startswith('--repo=')):
+        rest = rest[2:] if rest[0] in ('-R', '--repo') else rest[1:]
+    if not rest or rest[0] != 'api':
+        return False
+    method, fields, endpoint = None, False, None
+    args = iter(rest[1:])
+    for word in args:
+        if word in GH_API_VALUE_FLAGS:
+            value = next(args, '')
+            if word in ('-X', '--method'):
+                method = value
+            fields = fields or word in GH_API_FIELD_FLAGS
+        elif word.startswith('--method='):
+            method = word.split('=', 1)[1]
+        elif word.startswith('-X') and len(word) > 2:
+            method = word[2:]
+        elif word[:2] in ('-f', '-F') and len(word) > 2:    # a field with its value joined: -ftitle=x
+            fields = True
+        elif word.startswith('-') and len(word) > 1:
+            fields = fields or ('=' in word and word.split('=', 1)[0] in GH_API_FIELD_FLAGS)
+        elif endpoint is None:
+            endpoint = word
+    method = (method or ('POST' if fields else 'GET')).upper()
+    return method == 'POST' and bool(endpoint) and bool(PR_ENDPOINT.match(endpoint))
+
+
+def opens_pr(command):
+    """Whether COMMAND opens a pull request or marks one ready, with `gh pr` or `gh api`."""
+    return bool(PR_COMMAND.search(command)) or pr_api_call(command)
+
+
+def checked(args):
+    """Records the result of scripts/check-all.sh for the change as it is now."""
+    try:
+        print_ = fingerprint(base_ref())
+    except (RuntimeError, subprocess.CalledProcessError):   # nothing to compare with: nothing to tie it to
+        print_ = None
+    CHECKS.parent.mkdir(exist_ok=True)
+    CHECKS.write_text(json.dumps({'fingerprint': print_, 'result': args.result, 'step': args.step,
+                                  'at': datetime.datetime.now().astimezone().isoformat(timespec='minutes')}) + '\n',
+                      encoding='utf-8')
+    return 0
+
+
+def last_checks():
+    """The last result of check-all.sh, with 'current' telling whether it is of the change as it is now; or None."""
+    try:
+        last = json.loads(CHECKS.read_text(encoding='utf-8'))
+        last['current'] = last.get('fingerprint') is not None and last['fingerprint'] == fingerprint(base_ref())
+        return last
+    except (OSError, ValueError, RuntimeError, AttributeError, subprocess.CalledProcessError):
+        return None
+
+
+def checks_line():
+    """One line for the state report about the last run of check-all.sh, or None."""
+    last = last_checks()
+    if not last:
+        return None
+    when = str(last.get('at', ''))[:16].replace('T', ' ')
+    if not last['current']:
+        return (f'Checks: the last run of scripts/check-all.sh ({when}) was on an earlier state of the change; '
+                'run it again before the pull request.')
+    if last.get('result') == 'pass':
+        return f'Checks: scripts/check-all.sh passed on the change as it is ({when}).'
+    if last.get('result') == 'partial':
+        return (f'Checks: scripts/check-all.sh passed on the change as it is ({when}), but left out: '
+                f'{last.get("step")}. That is enough only for a change of no code.')
+    return (f'Checks: scripts/check-all.sh failed on the change as it is ({when}), at "{last.get("step")}": '
+            'fix that before anything else.')
+
+
+def gate_verdict():
+    """verdict(), and then the last run of check-all.sh: the gate also waits for it to pass on the change."""
+    why = verdict()
+    if why or not fingerprint(base_ref()):
+        return why
+    last = last_checks()
+    if last and last['current'] and last.get('result') == 'partial':
+        if not any(n for n in git('diff', '--name-only', git('merge-base', base_ref(), 'HEAD').strip(),
+                                  '--', '.', *NOT_REVIEWED, ':(exclude)*.md', ':(exclude)*.txt').split('\n') if n):
+            return None                       # no line of code changed: the steps left out had nothing to check
+        return (f'scripts/check-all.sh left out steps on a change of code ({last.get("step")}). '
+                'Run it whole, and fix what it reports.')
+    if not last or not last['current'] or last.get('result') != 'pass':
+        return ('scripts/check-all.sh has not passed on this change as it is. Run it, fix what it reports, '
+                'and run it again until it passes.')
+    return None
+
+
 def gate(args):
+    if args.pr:
+        why = gate_verdict()
+        print(f'Pull request refused: {why}' if why else 'review: the gate lets a pull request through.')
+        return 2 if why else 0
     try:
         raw = sys.stdin.read() if not sys.stdin.isatty() else ''
         command = command_of(json.loads(raw)) if raw.strip() else ''
-        if not PR_COMMAND.search(command) or os.environ.get('KIT_REVIEW_GATE') == 'off':
-            return 0
-        why = verdict()
+        why = gate_verdict() if opens_pr(command) and os.environ.get('KIT_REVIEW_GATE') != 'off' else None
     except Exception:                         # the gate never blocks by its own mistake
+        why = None
+    if args.format == 'antigravity':          # it stops the tool on an exit other than 0, or without its JSON
+        print(json.dumps({'decision': 'deny', 'reason': f'Pull request refused: {why}'} if why
+                         else {'decision': 'allow'}))
         return 0
     if not why:
         return 0
@@ -635,7 +788,11 @@ def main():
     c = sub.add_parser('cross')
     c.add_argument('--by', choices=['claude', 'codex'], help='the reviewer, instead of the provider the agent is not')
     g = sub.add_parser('gate')
-    g.add_argument('--format', choices=['plain', 'cursor', 'copilot'], default='plain')
+    g.add_argument('--format', choices=['plain', 'cursor', 'copilot', 'antigravity'], default='plain')
+    g.add_argument('--pr', action='store_true', help='say, by hand, whether a pull request would be refused now')
+    d = sub.add_parser('checked')
+    d.add_argument('result', choices=['pass', 'partial', 'fail'])
+    d.add_argument('--step', default='-')
     k = sub.add_parser('check')
     k.add_argument('--base')
     k.add_argument('--head', help='the commit of the change, instead of HEAD and the working tree')
@@ -644,7 +801,7 @@ def main():
     args = parser.parse_args()
     try:
         return {'prepare': prepare, 'record': record, 'cross': cross, 'gate': gate, 'check': check,
-                'print': print_diff}[args.cmd](args)
+                'print': print_diff, 'checked': checked}[args.cmd](args)
     except (RuntimeError, subprocess.CalledProcessError) as e:
         print(f'review: {getattr(e, "stderr", "") or e}', file=sys.stderr)
         return 2

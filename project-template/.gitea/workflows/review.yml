@@ -35,7 +35,6 @@ jobs:
           BASE: ${{ github.event.pull_request.base.ref }}
           PR: ${{ github.event.pull_request.number }}
           COMMIT: ${{ github.event.pull_request.head.sha }}
-          OCR_VERSION: 1.14.6
           CLAUDE_CODE_VERSION: 2.1.332
         run: |
           git worktree add -q --detach "$RUNNER_TEMP/base" "origin/$BASE"

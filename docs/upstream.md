@@ -2,10 +2,11 @@
 
 Project Kit Co-op was made from the original Project Kit
 (brahm/project-kit) and is a fork of it since version 1.23.1 (D-040).
-This page records what was imported and what the Co-op kit changed up
-to the fork. From then on the product's files are the Co-op kit's own:
-a change to one of them needs no row here, and no new version of the
-original is taken.
+This page records what was imported, what the Co-op kit changed up to
+the fork, and each change of the original taken since (D-058). The
+product's files are the Co-op kit's own: a change made here needs no
+row, and a change of the original is taken by choice, never in a way
+that changes how a team works.
 
 ## What was imported
 
@@ -24,6 +25,48 @@ which was the routine until the fork (S-077, D-034).
 The history of the original stays in its own repository: its commit
 messages cite pull requests of that repository, which here would point
 to the wrong place (D-033).
+
+## Taken from 1.23.1 to 2.0.10 (D-058)
+
+The original went from 1.23.1 (`465eade`) to 2.0.10 (`63cdc84`) in 76
+commits. Its improvements came in by hand in #79, not by merge: the
+branch `upstream/project-kit` stays at 1.23.1. A change came in as
+it is, was fitted to a team, waits in phase S8 for the owner's yes, or
+was left out with its reason.
+
+| Change of the original | Version | What the Co-op kit did | Why |
+| --- | --- | --- | --- |
+| Every action of the workflows pinned by its commit SHA, and `security.py check` fails on one named by a tag or a branch, composite actions included | 2.0.7, 2.0.8 | Taken, and the check reads the Gitea workflows too | The owner of an action can move a tag; the Co-op kit's workflows were already pinned, and the check keeps them so |
+| `actions/checkout` 6.1.0 | 2.0.7 | Taken in the GitHub workflows; Gitea keeps 5 | Nobody has run 6 on a real Gitea runner yet (D-057) |
+| `.github/dependabot.yml` | 2.0.7, removed in 2.0.8 | Left out | The original removed it: its pull requests asked the owner for a review every month |
+| `timeout-minutes` on every job | 2.0.5 | Taken, on GitHub and Gitea and in `kit.yml` | A stuck job runs six hours on the team's minutes |
+| `reuse` at a fixed version in the CI, and `check-all.sh` says when the local one differs | 2.0.6 | Taken | The licence check gave a different answer in the CI and on a computer |
+| The automatic review installs nothing from npm, and fails when the pull request does not target the default branch | 2.0.7 | Taken on GitHub; the `ocr` CLI also left the review of GitLab and Gitea. The rules already came from the base branch | Code from npm ran in the job that gets the key of the review; a review against another base would keep a green check on main |
+| The required checks in a ruleset of their own, with no bypass | 2.0.9 | Fitted: `coop-kit: main checks` beside `coop-kit: main`, its checks strict when the team has more than one person | The leader's bypass of `coop-kit: main` let a red check reach main |
+| The review gate catches a pull request opened or marked ready through `gh api` | 2.0.4 | Taken, with `review.py gate --pr` for the hooks that see only a command | An agent with only `gh api` opened a pull request without a review |
+| The review gate also needs `check-all.sh` passed on the change, and a step can say `skip REASON` | 1.25.2, 2.0.4 | Taken: `.review/checks.json`, the line in the state report | A change with red checks could still open its pull request |
+| `check-docs.py` fails on a link to a missing anchor, on a path of `REUSE.toml` that matches no file, and on a conflict left in a file | 2.0.3 to 2.0.6 | Taken; the conflict check looks for any git conflict marker, since the Co-op kit has no update of three ways | Each was a broken page or a licence gap that passed the checks |
+| `brain.py stale`: a note that cites a file changed since | 2.0.0-alpha.2.1 | Taken, and `update-brain` and the state report name it | A note went on describing code that had changed |
+| The state report runs the fast checks, lists the decisions in force, and knows a `paused` phase; `dashboard.py --check` needs an estimate in days | 2.0.0-alpha.2.2 to 2.0.2 | Taken | The agent saw a red check or a decision only when it was too late |
+| Antigravity in place of Gemini CLI (`.agents/hooks.json`, `status.py --hook antigravity`) | 2.0.0-alpha.3.1 | Taken; `--tools gemini` and `--hook gemini` still work in an older project | Gemini CLI no longer runs the kit's hooks |
+| The OpenCode plugin for OpenCode 2 | 2.0.0-alpha.3.4 | Taken, under the id `project-kit-co-op` | OpenCode 2 skipped the old plugin without a word |
+| A check that keeps the copies of the rules and the skills in step (`tools/in-step.tsv`) | 2.0.0-alpha.3.1 | Taken in `tools/build-kit.py --check`, for the Co-op kit's copies | A copy of a rule lagged behind the template's |
+| `install.sh new`, `existing` and `auto` pull the newest kit first, and a newer kit is not a step to take | 2.0.10 | Taken; the update message says taking it is the team's choice | A new project started from an old kit |
+| `OTHER-MODELS.md`: local models, Claude Code on other providers | 2.0.x | Taken, with the Co-op kit's guides and service protection | The page was out of date |
+| The kit's files apart from the project's (`docs/kit.toml`, `update-kit.py` of three ways, `project-checks.sh`, `project.yml`, `docs/kit-files.tsv`, the migration from 1.x) | 2.0.0 to 2.0.8 | Phase S8, by proposal | It changes the layout of every project and the update of the kit |
+| Two profiles, `guided` and `frontier`, with `docs/guided.md` and a shorter `AGENTS.md` | 2.0.0 | Phase S8, by proposal | It rewrites the rules the team shares |
+| `kit.py` commands in place of the skills `defer-work`, `record-decision` and `capture-lesson` | 2.0.0, 2.0.6 | Phase S8, by proposal | It changes how a team writes its records |
+| `check-prose.py` and `fix-prose` in place of `humanizer` | 2.0.0, 2.0.6 | Phase S8, by proposal | Done with the rewrite of the rules, to change the prose rules once |
+| `check-evidence.py`: a change of code needs its test | 2.0.0, 2.0.9 | Phase S8, by proposal | It adds a guard to every pull request of a team |
+| The review sized by the change (`review.py classify`) | 2.0.0 | Phase S8, by proposal | It touches D-044, the review every pull request needs |
+| The records written from the pull request on main (`records.py`), with no fragment and no `check-records.py` | 2.0.0-alpha.2.3 | Phase S8, by proposal | It replaces the fragments and the merge of the records (D-047, S-011, S-012) |
+| The guarantees by place (pre-push hook, the service) and shorter user-level rules | 2.0.0 | Phase S8, by proposal | It touches D-012, where the guarantee of a team lives |
+| The fingerprint of a change by path and git id | 2.0.4 | Left out | The Co-op kit's patch-id and places stay the same through a merge of main, which a team does often (S-027) |
+| "maker" in place of "owner" | 2.0.0-alpha.1.3 | Left out | D-043 keeps "owner" |
+| The evaluation of the agents (`tools/eval`) and its results | 2.0.0 | Left out | It is the original's research; the Co-op kit links to its results |
+| The Stop hook of `check-records.py` | 2.0.0-alpha.2.4 | Left out | The original added and removed it in the same series |
+| `install.sh --branch NAME` | 2.0.2 | Left out | It serves the migration of the original to 2.0; it comes with S8 if the migration does |
+| The original's own README, manuals and landing page text | 2.0.1 to 2.0.10 | Taken where the Co-op kit shares the text (agents, other models); the rest is the Co-op kit's | The pages describe a different kit |
 
 ## Files the Co-op kit changed, up to the fork
 

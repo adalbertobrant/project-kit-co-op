@@ -60,7 +60,7 @@ and on a repository on GitHub the CI still checks each pull request.
 
 Open your coding agent where the project is: an empty folder for a new
 project, the project you already have, or a Claude Project. Any of Claude
-Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode or Pi will do, in a
+Code, Codex, Antigravity, Copilot, Cursor, OpenCode or Pi will do, in a
 terminal or in a desktop app (the Code tab of the Claude app, the Codex
 app, Cursor, VS Code), and so will a thread of a Claude Project. You name
 no folder and no repository. Paste:
@@ -290,7 +290,7 @@ to create it under an organisation, `--no-github` to stay on your computer,
 `--no-git` to keep the files without a git repository, `--cross-review on`
 for a second review by the other provider, `--summary "a tool
 that ..."`, `--tools claude,codex` for the agents you use (`claude`,
-`codex`, `pi`, `opencode`, `gemini`, `copilot`, `cursor`; all by default), `--copy` if
+`codex`, `pi`, `opencode`, `antigravity`, `copilot`, `cursor`; all by default), `--copy` if
 links are a problem. `install.sh --help` lists them all.
 
 If something fails halfway (no network, a typo in the token), fix it and
