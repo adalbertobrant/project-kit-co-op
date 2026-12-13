@@ -322,6 +322,9 @@ def main():
     if args.manifest:
         write_manifest(kit_now())
         return
+    if (ROOT / 'init-project.sh').exists():      # the scripts of the kit's own template, run in place
+        sys.exit(f'update-kit.py: {ROOT} is a template, not a project: run the project\'s own '
+                 'scripts/update-kit.py, or give --project DIR')
     if not args.template:
         ap.error('the folder project-template of the kit is needed')
     template = args.template.resolve()
