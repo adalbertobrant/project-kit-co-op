@@ -5,7 +5,7 @@
 #
 #   1. the Actions secret CLAUDE_CODE_OAUTH_TOKEN, the token of the owner's
 #      Claude plan, made by `claude setup-token`, for the automatic review;
-#   2. the protection of main: no push, the checks Checks, Agreement and
+#   2. the protection of main: no push, the checks Checks, Project checks, Agreement and
 #      Review pass; from two members of docs/team.toml on, one approval of
 #      another person, dismissed by a later push, on a branch up to date
 #      with main, which an admin cannot merge around; kit-data, the
@@ -72,6 +72,19 @@ say "Repository: $REPO"
 rules_step() {
     local args=(--check 'Checks / Backlog, dashboard, pages, records and licences (pull_request)'
                 --check 'Agreement / Agreement (pull_request_target)' --check 'Review / Review (pull_request_target)')
+    # The jobs of project.yml, the checks of the project's language, as Gitea names them.
+    local job
+    while IFS= read -r job; do [ -z "$job" ] || args+=(--check "$job"); done < <(python3 - .gitea/workflows/project.yml <<'PY' 2>/dev/null
+import re, sys
+text = open(sys.argv[1], encoding='utf-8').read()
+flow = re.search(r'^name:[ \t]*(.+?)[ \t]*$', text, re.M)
+jobs = text.split('\njobs:\n', 1)[1] if '\njobs:\n' in text else ''
+for m in re.finditer(r'^  ([\w-]+):[ \t]*\n((?:    .*\n|[ \t]*\n)*)', jobs + '\n', re.M):
+    name = re.search(r'^    name:[ \t]*(.+?)[ \t]*(?:#.*)?$', m.group(2), re.M)
+    print(f'{flow.group(1).strip(chr(39) + chr(34)) if flow else "project"} / '
+          f'{name.group(1).strip(chr(39) + chr(34)) if name else m.group(1)} (pull_request)')
+PY
+)
     local size team=''
     if ! size=$(python3 -I -c 'import pathlib, sys; sys.path.insert(0, sys.argv[1]); import team
 print(len(team.load(pathlib.Path(sys.argv[2]))["member"]))' "$HERE" "$PWD/docs/team.toml" 2>&1); then

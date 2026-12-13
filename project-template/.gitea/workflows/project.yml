@@ -1,0 +1,24 @@
+# The checks of this project's language on Gitea Actions, as
+# .github/workflows/project.yml on GitHub: scripts/project-checks.sh, with
+# the setup its tools need added before it. This file is the project's: an
+# update of the kit never replaces it.
+name: Project checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  project:
+    name: Format, lint, tests and documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30    # raise it if the tests take longer
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+      # The setup of the language goes here, pinned by its commit SHA.
+      - name: Run the project's checks
+        run: scripts/project-checks.sh

@@ -45,10 +45,10 @@ unprompted. Read the pages you fill; scripts and skills need no reading now.
    the project as a whole. Delete the sections that do not apply, and
    fill "The technology of this project". Each choice the owner did not
    make is a decision `Current (assumed, not contested)` with its reason.
-7. **Fit the checks.** Put the format, lint, test and documentation commands
-   of the technology in `scripts/check-all.sh` and `.github/workflows/checks.yml`,
-   the build and test commands in `CONTRIBUTING.md`, the technology's entries
-   in `.gitignore`, and its review rules by path in `.opencodereview/rule.json`.
+7. **Fit the checks.** The technology's format, lint, test and docs commands go in
+   `scripts/project-checks.sh`, their setup in `project.yml` (GitLab: job `Project checks`),
+   build and test commands in `CONTRIBUTING.md`, entries in `.gitignore`, review rules in
+   `.opencodereview/rule.json`, a rule of this project alone in the `project` block of `AGENTS.md`.
    The checks must pass on the empty project. Keep `.github/workflows/review.yml`; with
    no token yet, the report says to run `scripts/setup-github.sh`.
 8. **Fit the skills** (`docs/kit.md`). They suit any technology: do not

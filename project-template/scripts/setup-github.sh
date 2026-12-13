@@ -6,7 +6,7 @@
 #   1. the secret CLAUDE_CODE_OAUTH_TOKEN, the token of the owner's Claude
 #      Pro or Max plan, made by `claude setup-token`;
 #   2. a ruleset on the default branch: changes arrive by pull request, the
-#      checks `Review`, `Agreement` and those of checks.yml must pass, and a change to
+#      checks `Review`, `Agreement`, those of checks.yml and those of project.yml must pass, and a change to
 #      the files of .github/CODEOWNERS waits for an owner it names. From two
 #      members of docs/team.toml on, a pull request also needs the approval
 #      of another person and a branch up to date with main, with no bypass.
@@ -102,6 +102,25 @@ rules_step() {
             CHECKS=$CHECKS$rules_job$'\n'
         fi
         [ ! -f .github/workflows/agreement.yml ] || CHECKS=${CHECKS}Agreement$'\n'
+        # The jobs of project.yml, the checks of the project's language: a job's name, or its id.
+        if [ -f .github/workflows/project.yml ]; then
+            CHECKS=$CHECKS$(python3 - .github/workflows/project.yml <<'PY'
+import re, sys
+text = open(sys.argv[1], encoding='utf-8').read()
+jobs = text.split('\njobs:\n', 1)[1] if '\njobs:\n' in text else ''
+for m in re.finditer(r'^  ([\w-]+):[ \t]*\n((?:    .*\n|[ \t]*\n)*)', jobs + '\n', re.M):
+    name = re.search(r'^    name:[ \t]*(.+?)[ \t]*(?:#.*)?$', m.group(2), re.M)
+    name = name.group(1).strip('\'"') if name else m.group(1)
+    # GitHub names the check of a matrix or of a called workflow otherwise: requiring
+    # this name would hold every pull request. The owner names it with --check.
+    if '${{' in name or re.search(r'^    (strategy|uses):', m.group(2), re.M):
+        print(f'Not required: the job "{name}" of project.yml (a matrix, an expression or a called '
+              'workflow); give the name GitHub shows for its check with --check.', file=sys.stderr)
+        continue
+    print(name)
+PY
+)$'\n'
+        fi
     fi
     [ -f .github/CODEOWNERS ] || say 'Note: there is no .github/CODEOWNERS here, so no file waits for the owner (docs/kit.md).'
     local args=() check size team=''

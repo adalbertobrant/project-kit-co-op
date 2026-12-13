@@ -10,24 +10,37 @@ of the kit it has, and the files that come from the kit.
 
 ## Bringing the template's changes in
 
-1. **Get the template**: a shallow clone of the address in `docs/kit.md`
-   into a temporary folder, or the local copy the owner points to. If it
-   cannot be reached, say so in one line and stop.
+The kit was this project's starting point, and the project grows from
+there. Taking a newer version is the team's choice: the project needs
+none to keep working.
+
+1. **Get the template**: `git clone --filter=blob:none` of the address
+   in `docs/kit.md` into a temporary folder, or the local copy the owner
+   points to (`~/.coop-kit`). The update needs its history, not a
+   shallow clone. If it cannot be reached, say so in one line and stop.
 2. **Read its `HISTORY.md`** from this project's kit version onwards. If
-   there is nothing newer, say so in one line and stop.
-3. **Take each change.** Compare the template's file with the project's,
-   for the files `docs/kit.md` lists as coming from the kit. A file the
-   project never changed takes the template's version. A file that was
-   fitted to the project (by `start-project` or by a lesson) is merged by
-   hand, keeping what was fitted. The project's own pages are never
-   replaced. A new rule that conflicts with a decision of the project is
-   a question for the owner.
+   there is nothing newer, say so in one line and stop. A project with
+   no `docs/kit.toml` (made before 1.1.0) gets it first:
+   `python3 scripts/update-kit.py TEMPLATE_FOLDER --values` reads each
+   value from the project's files; write by hand any it names as not
+   found.
+3. **Merge it in**: `python3 scripts/update-kit.py TEMPLATE_FOLDER`. It
+   fills the template of this project's kit version and the new one with
+   the values of `docs/kit.toml`, and merges the kit's change into each
+   file of the kit, keeping what the project fitted
+   ([kit.md](../../../docs/kit.md#the-files-that-come-from-the-kit)).
+   Resolve each conflict it lists: keep what is right of both sides and
+   remove the markers. Read `git diff`, and judge each file it lists as
+   left out, or as no longer in the template, by the template's
+   `HISTORY.md`. A new rule that conflicts with a decision of the
+   project is a question for the owner.
 4. **Convert the records** with `python3 scripts/records.py migrate`
    when the new scripts read a new format; it does only what is still
    to do, and says what. Push the branch `kit-data` if it made one.
-5. **Check and record**: run `scripts/check-all.sh`, set the kit version
-   in `docs/kit.md`, and add a HISTORY line (`Changed: Updated the agent
-   kit to version X`). Report what came in, and what you left out and why.
+5. **Check and record**: run `scripts/check-all.sh` (the kit version in
+   `docs/kit.md` came with the merge), and add a HISTORY line
+   (`Changed: Updated the agent kit to version X`). Report what came in,
+   and what you left out and why.
 6. **One pull request, alone**, on a branch `kit/X`: the update is of the
    rules class, so in a team the people `docs/team.toml` names agree to
    it (`propose-change`), and `check-records.py` refuses it beside other

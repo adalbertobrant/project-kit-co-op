@@ -33,3 +33,41 @@
   request, the review sized by the change (touches D-044) and the
   guarantees by place (touches D-012). The proposal ends with three
   questions.
+
+### 2026-12-13: the answers to the proposal of S8, and the kit's files apart from the project's (#80)
+
+- Brahm answered "sim às três" to the questions of the proposal of S8,
+  then asked only for the merge of #79. Three decisions record the
+  answers: the order of the parts, the kit's files first (D-059); the
+  local review sized by the change when the automatic review is on,
+  with the full review kept for contracts, the team's files and the
+  rules (D-060, which replaces D-044, built later in S-092); and D-012
+  kept for a team, with a refusing `pre-push` only for a project of one
+  person with no service (D-061, built in S-094).
+- S-087: `init-project.sh` writes `docs/kit.toml` with the values it was
+  given and `docs/kit-files.tsv` with the kit's files, and fills a
+  template alone with `--render`. `scripts/update-kit.py`, from the
+  original 2.0.10, fills the template of the project's version and the
+  new one with those values and merges in three ways with
+  `git merge-file`. Fitted to the Co-op kit: its own list of the kit's
+  files (`.gitea/`, `.gitlab-ci.yml`, `mise.toml`, the READMEs of
+  `docs/contracts`, `docs/log` and `changes`), the team (`docs/team.toml`)
+  as the project's, and `.github/CODEOWNERS` written again from it by
+  `team.py` after the update instead of merged.
+- A project of 1.0 has no `docs/kit.toml`. The original has a migration
+  of 556 lines for its 1.x; here `update-kit.py TEMPLATE --values` reads
+  each value back from the lines of the template that hold a
+  placeholder, and the agents from the files each one left (Gemini CLI
+  counts as Antigravity). A template before 1.1.0 has no `--render`, so
+  the update fills it whole, as when a project began. Checked by hand
+  on a project made from v1.0.0 and updated to this branch: 28 files
+  changed and 5 added, its own line kept, `.gemini/settings.json` listed as
+  no longer in the template, and `check-all.sh` passing.
+- The checks of the project's language moved from `check-all.sh` to
+  `scripts/project-checks.sh`, which `check-all.sh` sources and the new
+  workflows `project.yml` (GitHub, Gitea) and the job `Project checks`
+  (GitLab) run; `setup-github.sh` and `setup-gitea.sh` require its jobs.
+  `AGENTS.md` ends with a `project` block for a rule of the project
+  alone. To keep `AGENTS.md` under its 12,000 bytes, its opening and its
+  "not started" section are shorter.
+

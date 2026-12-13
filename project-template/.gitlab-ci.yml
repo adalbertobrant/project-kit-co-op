@@ -84,6 +84,14 @@ Checks:
       fi
     - pip install --quiet reuse==6.3.0 && reuse lint
 
+# The checks of this project's language, scripts/project-checks.sh (project.yml
+# on GitHub and Gitea). Give it the image and the setup its tools need.
+Project checks:
+  stage: check
+  timeout: 30m
+  script:
+    - scripts/project-checks.sh
+
 # Whether the approvals hold the policy of docs/team.toml (agreement.yml).
 Agreement:
   stage: check

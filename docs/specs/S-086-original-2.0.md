@@ -194,6 +194,8 @@ as it is for a team.
 
 ## Questions for the owner
 
+Answered on 2026-12-13: "sim às três" (D-059, D-060, D-061).
+
 1. Do we start with part 1, the kit's files apart from the project's,
    and follow the order of the table? Recommended: yes.
 2. For part 6, may the review be sized by the change when the automatic

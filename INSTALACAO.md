@@ -464,10 +464,14 @@ mesmo.
 3. Num projeto, compara a versão do kit dele (`docs/kit.md`) com a mais
    nova e diz o que fazer.
 
-O projeto em si é atualizado pelo agente dele: diga "atualize o kit". Ele
-lê o `HISTORY.md` do kit a partir da versão do projeto, traz cada mudança
-sem perder o que foi ajustado ao projeto (a skill `update-from-template`),
-roda as verificações e abre um pull request só com a atualização.
+O projeto em si é atualizado pelo agente dele, quando a equipe escolher:
+diga "atualize o kit". Ele lê o `HISTORY.md` do kit a partir da versão do
+projeto e junta o kit novo aos arquivos do projeto com
+`scripts/update-kit.py`, mantendo o que foi ajustado ao projeto, as
+verificações da linguagem dele e as regras próprias (a skill
+`update-from-template`). Onde o kit e o projeto mudaram as mesmas linhas,
+ele mostra os dois lados para você escolher. Depois roda as verificações
+e abre um pull request só com a atualização.
 
 ## Do Project Kit original
 

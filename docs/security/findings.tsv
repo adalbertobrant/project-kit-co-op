@@ -37,3 +37,4 @@ S-033	needs_validation	-	Untrusted code in a privileged workflow	project-templat
 S-034	needs_validation	-	Access control	project-template	2026-12-08	audit 2026-12-08	B-052	open	-	e96996156655
 S-035	confirmed	medium	Unpinned code in a privileged workflow	project-template/.github/workflows	2026-12-13	review #79	-	fixed	2026-12-13 79	-
 S-036	confirmed	low	Check kept on a retargeted change	project-template/scripts	2026-12-13	review #79	B-055	open	-	-
+S-037	confirmed	low	Write outside the target	project-template/scripts	2026-12-13	review #80	-	fixed	2026-12-13 80	-

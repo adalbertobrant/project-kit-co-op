@@ -4,8 +4,9 @@
 
 # Runs every check of the CI on the working tree, in the same order, and
 # stops at the first that fails. Run it once before opening or updating a
-# pull request. Add the checks of your language (format, lint, tests,
-# documentation with warnings as errors) where the comment says.
+# pull request. The checks of the project's language (format, lint, tests,
+# documentation with warnings as errors) go in scripts/project-checks.sh,
+# which an update of the kit never replaces; they run first.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -16,10 +17,10 @@ step() {
 }
 
 # The result is left for the state report and the review gate, with the
-# fingerprint of the change (scripts/review.py checked). A step of the
-# project's language left out on purpose says so with `skip REASON`: the
-# run is then partial, which lets a pull request through only when the
-# change has no code.
+# fingerprint of the change (scripts/review.py checked). A step that
+# scripts/project-checks.sh leaves out on purpose says so with `skip
+# REASON`: the run is then partial, which lets a pull request through only
+# when the change has no code.
 current='-'
 skipped=''
 skip() {
@@ -37,11 +38,7 @@ record() {
 }
 trap record EXIT
 
-# --- The checks of the project's language go here, for example:
-# step 'Formatting';    cargo fmt --all --check
-# step 'Lint';          cargo clippy --all-targets -- --deny warnings
-# step 'Tests';         cargo test
-# step 'Documentation'; RUSTDOCFLAGS='--deny warnings' cargo doc --no-deps
+[ ! -f scripts/project-checks.sh ] || . scripts/project-checks.sh
 
 step 'The team'
 python3 scripts/team.py check
