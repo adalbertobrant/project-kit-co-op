@@ -27,11 +27,12 @@ project block of AGENTS.md wins over a step here: it is the owner's.
 5. Validate. Before calling an item done, follow
    `validate-against-reference`: the test or the reference that shows it
    works, cited by the item's id.
-6. Review. Follow `open-code-review` and `security-review` on the whole
-   change, and fix what they find.
-7. Close. Follow `close-task-set`: the inventory rows and the phase, the
-   entry of `docs/log/`, the line of `changes/`, and
-   `scripts/check-all.sh` until it passes. In a team, an item left half
+6. Review. Run `python3 scripts/review.py classify`. When it asks for
+   it, follow `open-code-review` on the whole change, and fix what it
+   finds. Follow `security-review` on every change.
+7. Close. Follow `close-task-set`: the inventory rows and the phase, a
+   title and a description of the pull request that can be its records,
+   and `scripts/check-all.sh` until it passes. In a team, an item left half
    done gets its handoff note (`handoff-work`).
 8. Report. Follow `report-to-owner`: the result first, the decisions
    you assumed, what was left undone and where it went, and what you

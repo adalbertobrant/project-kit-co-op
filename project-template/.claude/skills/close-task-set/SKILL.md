@@ -9,7 +9,10 @@ Keep the four records current before the last commit. All are kept for the
 whole life of the project.
 
 1. **Review your own change** with `open-code-review`, on the whole
-   change against the main branch, once it is committed. Fix every
+   change against the main branch, once it is committed, when
+   `python3 scripts/review.py classify` says it needs a local review
+   (with the automatic review on, a small change that touches nothing
+   sensitive goes without it, unless the owner asks). Fix every
    critical and high finding and every medium one whose fix is safe, or
    move it to the backlog with its reason (`defer-work`), and record the
    review (`scripts/review.py record`); a hook refuses `gh pr create`

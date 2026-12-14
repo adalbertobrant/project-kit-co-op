@@ -1,6 +1,6 @@
 ---
 name: open-code-review
-description: Use before every pull request is opened (close-task-set runs it, and a hook refuses `gh pr create` until it is recorded), and whenever the owner asks for a review of a change. Reviews every file of the change by the rules that match it, with full coverage, line-level findings rated critical/high/medium/low, and the behaviour changes, then fixes and records the result for the dashboard.
+description: Use before a pull request whose change needs a local review (`scripts/review.py classify` says so; close-task-set runs it, and a hook refuses `gh pr create` until it is recorded), and whenever the owner asks for a review of a change. Reviews every file of the change by the rules that match it, with full coverage, line-level findings rated critical/high/medium/low, and the behaviour changes, then fixes and records the result for the dashboard.
 ---
 
 <!-- Adapted from open-code-review by Alibaba (https://github.com/alibaba/open-code-review),

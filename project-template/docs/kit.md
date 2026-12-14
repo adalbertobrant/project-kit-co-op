@@ -22,7 +22,7 @@ project, and how the project and the template stay in step.
 | `.codex/hooks.json` | Prints the state when a session starts, records each Codex session for the dashboard and refuses a pull request without a code review, as the hooks of Claude Code do; Codex asks once to trust it (`/hooks`) | By Codex, at the start of a session, before each shell command and when the agent stops |
 | `.agents/hooks.json`, `.cursor/hooks.json`, `.github/hooks/` | The same state at the start of a session (`scripts/status.py --hook`, in the JSON each agent reads) and the same refusal of a pull request without a code review, for Antigravity, Cursor and Copilot ([below](#the-review-before-the-pull-request)) | At the start of a session, and before each shell command |
 | `.pi/extensions/project-kit.js`, `.opencode/plugins/project-kit.js` | The same state at the start of a session and the same refusal of a pull request without a code review, for Pi (once the owner trusts the project) and OpenCode ([below](#other-models)) | At the start of a session, and before each shell command |
-| `scripts/review.py`, `.opencodereview/rule.json` and `docs/review.toml` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the second opinion of another provider when the project turns it on (`cross`, [below](#the-cross-review)), the record of the result in `docs/dashboard/reviews.tsv` (`record`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
+| `scripts/review.py`, `.opencodereview/rule.json` and `docs/review.toml` | The code review's deterministic half: the files of the change and the rules of each (`prepare`), the second opinion of another provider when the project turns it on (`cross`, [below](#the-cross-review)), the record of the result in `docs/dashboard/reviews.tsv` (`record`), whether the change needs a review here (`classify`), and the gate of the hooks (`gate`) ([below](#the-review-before-the-pull-request)) | Before every pull request, and in CI |
 | `scripts/ponytail.py` and `docs/review.md` | The ledger of deliberate `shortcut:` comments (`debt`), the rules for subagents (`context`), and how a change or the repository is reviewed | `debt` in the state report, the checks and the dashboard; the review at the end of every set of tasks and in CI; the audit when a phase closes |
 | `.claude/skills/security-audit/`, `security-review`, `docs/security/` and `scripts/security.py` | The security method of [security-audit](https://github.com/cloudflare/security-audit-skill) (Cloudflare, MIT), which prevails over every other rule on security: a finding needs a crossed trust boundary and a concrete result, and is checked by an agent that did not find it. `security.py` keeps the register of audits and findings, with no detail that shows how to exploit them ([security/README.md](security/README.md)) | The review of the security of every set of tasks; a full audit when a phase closes (`quick`, on what changed), in a phase named `Security audit` and when the kit is adopted (`standard`, the whole repository); the register in the state report, the checks and the dashboard |
 | `scripts/sessions.py` | Reads the transcript of a Claude Code or Codex session and writes its row in the file of the session's member, `docs/dashboard/sessions/HANDLE.tsv` (`record_sessions = false` in `docs/team.toml` turns it off): agent time, turns, tokens and what they were spent on (building, checking, fixing), code reuse, the last test run; no prompt text | At the end of every turn, by a hook |
@@ -309,14 +309,25 @@ forget. `scripts/review.py prepare` lists the files and the rules.
 `docs/dashboard/reviews.tsv`. `gate` refuses `gh pr create` and
 `gh pr ready`, and the same calls through `gh api`, as cloud sessions
 make them (a POST to `repos/OWNER/REPO/pulls` or to its
-`ready_for_review`). It refuses them while the change has no review
-recorded, a critical or high finding left open, or no pass of
+`ready_for_review`). It refuses them while the change needs a review
+and has none recorded, a critical or high finding left open, or no pass of
 `scripts/check-all.sh` on the change as it is. `check-all.sh` leaves its last result in `.review/checks.json`
 (`review.py checked`), and the state report opens the next session with
 it. A fix made after the review needs a new one; the records written
 after it (`docs/`, `HISTORY.md`) do not. `python3 scripts/review.py gate
 --pr` asks the gate by hand, for a session that started before the kit
 was installed and so runs without its hooks.
+
+The review here is proportional
+([review.md](review.md#when-the-change-needs-a-local-review)):
+`scripts/review.py classify` asks it of every change of code while the
+pull requests have no automatic review (`ci_review` in
+`docs/review.toml`, which the setup script turns on with the token).
+Otherwise it asks it only of a change past `local_review_lines`, a path
+of `sensitive_paths`, a dependency or a migration. A change to a
+contract, to the team or to the rules always needs it. The step of
+`checks.yml` that checks the review follows the same answer on the pull
+request.
 
 | Agent | Where the gate runs |
 | --- | --- |

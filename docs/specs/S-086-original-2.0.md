@@ -174,6 +174,11 @@ decision.
 - AC-1. With `ci_review` on, a change of five lines to a script needs
   no local review; a change to `docs/contracts/` still does.
 
+Built in #86. The contracts, the team and the rules are always reviewed
+here, whatever `sensitive_paths` says. Since `docs/` is left out of the
+fingerprint of a change, `docs/contracts/` and `docs/team.toml` were
+added to it, so that their review can be recorded.
+
 ## 7. The guarantees by place (S-094)
 
 **In the original.** What keeps a red check out of main depends on
