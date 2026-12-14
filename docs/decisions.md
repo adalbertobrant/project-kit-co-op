@@ -21,6 +21,7 @@ it. Rule 3 of [AGENTS.md](../AGENTS.md) draws the line.
 
 | Id | Date | Decision | Status |
 | --- | --- | --- | --- |
+| D-063 | 2026-12-14 | The changes of phase S8 are released as 2.0.0, not as 1.1.0. After it, each phase moves the version one minor step again (D-041). | Current |
 | D-062 | 2026-12-13 | The profile (guided or frontier) is one line of the project's `docs/kit.toml`, the same for every member of a team, and a team chooses it for the weakest model it uses. A project gets guided unless `--profile` or the installer's `--model` says otherwise, and a project updated from 1.0 gets guided too. | Current |
 | D-061 | 2026-12-13 | D-012 holds for a team: the guarantee is in the CI and the rules of the service, and a local hook only warns. A project of one person with no service gets a `pre-push` hook that refuses a push with red checks, as the original 2.0 has it, and the user-level rules get shorter. | Current |
 | D-060 | 2026-12-13 | The hooks of the agents refuse `gh pr create` and `gh pr ready` while the change needs a local code review and has none recorded. When the automatic review of the pull request is on, a change needs the local review only when it is large, or touches a contract (`docs/contracts/`), the team's files, or the rules; without the automatic review, every change needs it, as before. The step of `checks.yml` stays the guarantee D-012 asks for. It replaces D-044. | Current |

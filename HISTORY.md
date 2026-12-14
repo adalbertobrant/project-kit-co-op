@@ -7,7 +7,7 @@ from the template reads this file to learn what is newer than its own kit
 version (`docs/kit.md` in the project, and the `update-from-template`
 skill).
 
-## Changes in 1.1.0 (unreleased)
+## Changes in 2.0.0 (2026-12-14)
 
 * Changed: The Co-op kit takes the improvements of the original Project
   Kit up to 2.0.10 that fit how a team works; its structural changes
@@ -48,7 +48,7 @@ skill).
   `scripts/update-kit.py` merges a newer kit into the project's files in
   three ways: a file the project fitted keeps its change, a conflict is
   marked and listed, a page the project deleted stays deleted; `--values`
-  writes `docs/kit.toml` for a project made before 1.1.0 (S-087) (#80).
+  writes `docs/kit.toml` for a project made before 2.0.0 (S-087) (#80).
 * Added: The checks of a project's language go in
   `scripts/project-checks.sh` and the workflows `project.yml` (the job
   `Project checks` on GitLab), and a rule of the project alone in the
@@ -121,11 +121,14 @@ skill).
 * Fixed: the forecast of a plan whose phases all ended is today, not
   today plus the whole estimate (#90).
 * Changed: the README, LEIA-ME, the manuals, the guides and the landing
-  page describe 1.1: what changed from 1.0, the review sized by the
+  page describe 2.0: what changed from 1.0, the review sized by the
   change, the profiles and the guarantees by place. They say the kit is a
   starting point and updating a project is optional, as in the original
   2.0.10; `update-from-template` runs when the owner asks, and
   `close-phase` names a newer kit in one line (#91).
+* Changed: the version of S8 is 2.0.0, not 1.1.0, at the owner's choice;
+  the template, the README, LEIA-ME and the landing page say so (D-063)
+  (#92).
 
 ## Changes in 1.0.0 (2026-12-08)
 

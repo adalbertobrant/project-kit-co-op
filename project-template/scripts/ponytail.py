@@ -76,7 +76,7 @@ def shortcuts(root=ROOT, files=None):
 
 
 def rules(root=ROOT):
-    """The ponytail section of AGENTS.md, or of docs/guided.md since kit 1.1; '' when neither has one."""
+    """The ponytail section of AGENTS.md, or of docs/guided.md since kit 2.0; '' when neither has one."""
     for page in ('AGENTS.md', 'docs/guided.md'):
         try:
             text = (root / page).read_text(encoding='utf-8')

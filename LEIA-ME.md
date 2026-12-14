@@ -183,14 +183,15 @@ comece pelo kit mais novo. O `coop-kit new`, o `coop-kit existing`, o
 `coop-kit join` e o `coop-kit` sozinho o trazem para o `~/.coop-kit`
 antes de instalar.
 
-## O que mudou da 1.0 para a 1.1
+## O que mudou da 1.0 para a 2.0
 
-A versão 1.1 traz as melhorias do Project Kit original até a 2.0.10 que
-servem a um time. Cada parte estrutural esperou o sim do dono à proposta
+A versão 2.0.0 saiu em 2026-12-14. Ela traz as melhorias do Project Kit
+original até a 2.0.10 que servem a um time, e é uma versão maior porque
+um projeto da 1.0 se atualiza de um jeito novo (D-063). Cada parte estrutural esperou o sim do dono à proposta
 dela (D-058), e o [docs/upstream.md](docs/upstream.md) diz o que foi
 trazido e por quê.
 
-| | 1.0 | 1.1 |
+| | 1.0 | 2.0 |
 | --- | --- | --- |
 | Os arquivos do kit e os do projeto | O agente juntava uma atualização página por página | O `docs/kit.toml` guarda os valores e o commit do kit do projeto, e o `scripts/update-kit.py` junta um kit mais novo em três vias, mantendo as regras, as verificações e as páginas do próprio projeto |
 | Estrutura em volta do modelo | Um jeito só para todo modelo | Dois perfis: `guided`, com os passos do `docs/guided.md` a cada tarefa, entre eles os do time, e `frontier`, só com as regras; um por projeto (D-062) |
@@ -203,7 +204,7 @@ trazido e por quê.
 | Verificação vermelha e a main | O serviço | O serviço, num time (D-061); uma pessoa sozinha, sem remoto, tem um hook `pre-push` que recusa o push enquanto o `check-all.sh` falha |
 | Os agentes | Gemini CLI, OpenCode 1 | Antigravity no lugar do Gemini CLI, e OpenCode 2 |
 
-Um projeto da 1.0 que queira a 1.1, o que é opcional: rode `coop-kit
+Um projeto da 1.0 que queira a 2.0, o que é opcional: rode `coop-kit
 update` na pasta dele e diga ao agente "atualize o kit". A atualização
 junta o kit novo ao que o projeto ajustou, marca cada conflito em vez de
 sobrescrever e vai num pull request só dela. O
