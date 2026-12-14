@@ -1421,6 +1421,12 @@ must_fail 'the CI with a base that does not exist' 'could not run' \
 # the hook and the CI follow it; a change to a contract does not.
 start=$(git rev-parse HEAD)
 sed -i 's/^ci_review = false/ci_review = true/' docs/review.toml && git commit -qam 'The automatic review is on'
+printf 'z = 0\n' >>src_review.py && git commit -qam 'One line'
+must_fail 'a change that turns its own sized review on' 'no code review recorded' \
+    python3 scripts/review.py check --strict --base main --head HEAD      # the settings are main's
+git reset -q --hard "$start" && git checkout -q main
+sed -i 's/^ci_review = false/ci_review = true/' docs/review.toml && git commit -qam 'The automatic review is on'
+git checkout -q review-test && git merge -q --no-edit main
 printf 'a = 1\nb = 2\nc = 3\nd = 4\ne = 5\n' >>src_review.py && git commit -qam 'Five lines'
 has "$(python3 scripts/review.py classify --base main)" 'no local review needed'
 python3 scripts/review.py check --strict --base main --head HEAD || fail 'the CI asked a small change for a local review'
@@ -1431,7 +1437,8 @@ must_fail 'a contract with no review here' 'docs/contracts/orders/contract.toml 
     python3 scripts/review.py check --strict --base main --head HEAD
 must_fail 'the rules with no review here' 'AGENTS.md is a sensitive path' \
     sh -c "echo >>AGENTS.md && python3 scripts/review.py check --strict --base main"
-git checkout -q AGENTS.md && git reset -q --hard "$start"
+git checkout -q AGENTS.md && git reset -q --hard "$start" && git checkout -q main && git reset -q --hard HEAD~1 \
+    && git checkout -q review-test
 has "$(cat .github/workflows/checks.yml)" 'review.py check --strict --base "origin/$BASE" --head "$HEAD"'
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/review.html" >/dev/null
 python3 - "$WORK/site/review.html" <<'PYR'

@@ -609,11 +609,12 @@ def verdict(base=None, head=None):
     return None
 
 
-def settings():
-    """docs/review.toml as a dict; empty when the file is missing or wrong."""
+def settings(ref=None):
+    """docs/review.toml as a dict, at the commit REF or in the working tree; empty when the file is
+    missing or wrong."""
     try:
-        return tomllib.loads(SETTINGS.read_text(encoding='utf-8'))
-    except (OSError, tomllib.TOMLDecodeError):
+        return tomllib.loads(shown(SETTINGS.relative_to(ROOT).as_posix(), ref))
+    except (OSError, ValueError, tomllib.TOMLDecodeError):
         return {}
 
 
@@ -664,7 +665,7 @@ def kit_files(merge, head=None):
 def classify(base, head=None, ci_review=None):
     """The reasons why the change needs a local review (none: the automatic review of the pull request
     covers it), the lines of code it changes, and the files it leaves as the kit gave them. head None:
-    the working tree, as fingerprint() sees it.
+    the working tree, as fingerprint() sees it. The settings are those of the merge base.
 
     Without the automatic review (ci_review in docs/review.toml), every change of code needs it. With
     it, a change past local_review_lines, a path of sensitive_paths or of ALWAYS (the contracts, the
@@ -675,7 +676,7 @@ def classify(base, head=None, ci_review=None):
     rows = [row for paths in (['.', *NOT_REVIEWED], REVIEWED_DOCS)
             for row in git('diff', '--numstat', '--no-renames', '-z', merge, *([head] if head else []),
                            '--', *paths).split('\0')]
-    conf = settings()
+    conf = settings(merge)          # the base's: a change cannot lower the review it gets itself
     if ci_review is None:
         ci_review = conf.get('ci_review') is True
     limit = conf.get('local_review_lines', LOCAL_LINES)
