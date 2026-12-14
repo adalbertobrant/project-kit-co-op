@@ -555,8 +555,10 @@ in with `scripts/update-kit.py`, and takes the lessons of this project
 marked `proposed` in [lessons.md](lessons.md) the other way.
 
 `docs/kit.toml` keeps the values `init-project.sh` filled the template
-with. `update-kit.py` fills the template of this project's kit version
-and the new one with them, and merges in three ways, file by file. A
+with, and the commit of the kit the project was made from or last
+updated to. `update-kit.py` fills the template of that commit (of the
+first commit of the project's kit version, when none is named) and the
+new one with them, and merges in three ways, file by file. A
 file of the kit the project never changed takes the new text. One the
 project changed keeps its change with the kit's joined to it. Where both
 changed the same lines, the conflict is marked and listed, and

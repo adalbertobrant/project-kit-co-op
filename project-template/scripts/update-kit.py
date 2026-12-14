@@ -10,8 +10,9 @@ Usage: python3 scripts/update-kit.py TEMPLATE [--project DIR] [--dry-run] [--bas
 TEMPLATE is the folder `project-template` of a copy of the kit. The
 script fills it with this project's values (docs/kit.toml), the way
 init-project.sh filled the template when the project began. It fills
-the same way the template of the kit version the project has (named in
-docs/kit.md), taken from the git history of the copy, and merges in
+the same way the template of the kit the project has, taken from the git
+history of the copy at the commit docs/kit.toml names (or, without one,
+at the first commit of the version docs/kit.md names), and merges in
 three ways, file by file, with `git merge-file`:
 
 - a file of the kit the project never changed takes the new text;
@@ -118,7 +119,10 @@ def values():
     odd = [key for key, _, _ in OPTIONS if re.search(r'[\x00-\x1f\x7f]', str(project[key]))]
     if odd:         # S-038: the values fill the comments of the scripts, where a line break would make code
         sys.exit(f'update-kit.py: in docs/kit.toml, {", ".join(odd)} has a line break or another control character')
-    return project, agents, data.get('kit', {}).get('commit')
+    commit = data.get('kit', {}).get('commit')
+    if commit is not None and not re.fullmatch(r'[0-9a-f]{7,64}', str(commit)):    # given to git as a ref
+        sys.exit(f'update-kit.py: in docs/kit.toml, commit is not the id of a commit: {commit!r}')
+    return project, agents, commit
 
 
 def render(template, project, agents, into):

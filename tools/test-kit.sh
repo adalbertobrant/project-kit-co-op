@@ -2456,6 +2456,9 @@ git checkout -q . && git clean -qfd
 sed -i 's/^name = .*/name = "Acme\\nprint(1)"/' docs/kit.toml
 must_fail 'a value with a line break' 'name has a line break' python3 scripts/update-kit.py "$WORK/kit-copy/project-template"
 git checkout -q docs/kit.toml
+sed -i 's/^commit = .*/commit = "--output=x"/' docs/kit.toml
+must_fail 'a commit that is not one' 'not the id of a commit' python3 scripts/update-kit.py "$WORK/kit-copy/project-template"
+git checkout -q docs/kit.toml
 # A project made before 1.1.0 has no docs/kit.toml: --values reads the values back from its files.
 cp docs/kit.toml "$WORK/kit.toml" && git rm -q docs/kit.toml
 python3 scripts/update-kit.py "$WORK/kit-copy/project-template" --values >/dev/null || fail 'update-kit.py --values'
