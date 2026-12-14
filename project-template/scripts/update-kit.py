@@ -4,7 +4,7 @@
 """Brings a newer version of the kit into this project, merging what the project fitted.
 
 Usage: python3 scripts/update-kit.py TEMPLATE [--project DIR] [--dry-run] [--base OLD]
-       python3 scripts/update-kit.py TEMPLATE --values   (a project of 1.0 or 1.1, before its first update)
+       python3 scripts/update-kit.py TEMPLATE --values   (a project of 1.0, before its first update)
        python3 scripts/update-kit.py --manifest          (init-project.sh)
 
 TEMPLATE is the folder `project-template` of a copy of the kit. The
@@ -37,7 +37,7 @@ project's. Either way, what is the project's is kept:
 - every other file: docs, records, the Second Brain, the code, and the
   skills the project added.
 
-A project made before 1.1.0 has no docs/kit.toml: --values writes it,
+A project made before 2.0.0 has no docs/kit.toml: --values writes it,
 reading each value where the template put it (AGENTS.md, REUSE.toml,
 docs/team.toml and the other files the placeholders filled), and names
 any value it could not find, for you to write by hand.
@@ -111,7 +111,7 @@ def values():
         data = tomllib.loads(path.read_text(encoding='utf-8'))
     except (OSError, tomllib.TOMLDecodeError) as e:
         sys.exit(f'update-kit.py: {path.relative_to(ROOT)} cannot be read ({e}). A project made before '
-                 '1.1.0 has none: run `python3 scripts/update-kit.py TEMPLATE --values` first.')
+                 '2.0.0 has none: run `python3 scripts/update-kit.py TEMPLATE --values` first.')
     project, agents = data.get('project', {}), data.get('agents', {})
     missing = [key for key, _, _ in OPTIONS if key not in project]
     if missing:
@@ -138,7 +138,7 @@ def render(template, project, agents, into):
     done = subprocess.run(args + ['--year', str(project['year']), '--render'], cwd=into, capture_output=True,
                           text=True, stdin=subprocess.DEVNULL, env=env)
     if done.returncode == 2 and 'unknown option' in done.stderr:
-        # A template before 1.1.0 has no --render: it is filled whole, as when a project began.
+        # A template before 2.0.0 has no --render: it is filled whole, as when a project began.
         done = subprocess.run(args, cwd=into, capture_output=True, text=True, stdin=subprocess.DEVNULL, env=env)
     if done.returncode != 0:
         sys.exit(f'update-kit.py: the template could not be filled:\n{done.stdout}{done.stderr}')
@@ -156,7 +156,7 @@ def old_template(template, version, into, commit=None):
     tar = archive(commit) if commit else None
     if (not tar or tar.returncode) and version:
         # Only near the project's: one version spans the commits of a phase. A project made by install.sh
-        # from 1.1.0 on names its commit, and each update names the next one.
+        # from 2.0.0 on names its commit, and each update names the next one.
         found = subprocess.run(['git', '-C', str(kit), 'log', '--reverse', '--format=%H',
                                 f'-S| Kit version | {version} |', '--', 'project-template/docs/kit.md'],
                                capture_output=True, text=True)
@@ -189,7 +189,7 @@ SOURCES = ['AGENTS.md', 'REUSE.toml', 'docs/team.toml', 'docs/dashboard/config.t
            '.opencodereview/prompt.md', 'docs/project-log.md', 'scripts/review.py']
 # The agents init-project.sh set up, by a file each leaves.
 TOOLS = [('codex', ['.codex/hooks.json']), ('pi', ['.pi/extensions']), ('opencode', ['.opencode/plugins']),
-         ('antigravity', ['.agents/hooks.json', '.gemini/settings.json']),     # Gemini CLI before 1.1.0
+         ('antigravity', ['.agents/hooks.json', '.gemini/settings.json']),     # Gemini CLI before 2.0.0
          ('copilot', ['.github/hooks']), ('cursor', ['.cursor/hooks.json'])]
 
 

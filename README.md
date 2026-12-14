@@ -176,14 +176,15 @@ different: start it from the newest kit. `coop-kit new`,
 `coop-kit existing`, `coop-kit join` and `coop-kit` alone fetch it into
 `~/.coop-kit` before they install.
 
-## What changed from 1.0 to 1.1
+## What changed from 1.0 to 2.0
 
-Version 1.1 brings the improvements of the original Project Kit up to
-2.0.10 that fit a team. Each structural part waited for the owner's yes
+Version 2.0.0 came out on 2026-12-14. It brings the improvements of the
+original Project Kit up to 2.0.10 that fit a team, and it is a major
+version because a project of 1.0 updates in a new way (D-063). Each structural part waited for the owner's yes
 to its proposal (D-058), and [docs/upstream.md](docs/upstream.md) gives
 what was taken and why.
 
-| | 1.0 | 1.1 |
+| | 1.0 | 2.0 |
 | --- | --- | --- |
 | The kit's files and the project's | The agent merged an update page by page | `docs/kit.toml` keeps the project's values and kit commit, and `scripts/update-kit.py` merges a newer kit in three ways, keeping the project's own rules, checks and pages |
 | Structure around the model | One way for every model | Two profiles: `guided`, with the steps of `docs/guided.md` at every task, the team's among them, and `frontier`, with the rules alone; one per project (D-062) |
@@ -196,7 +197,7 @@ what was taken and why.
 | Red checks and main | The service | The service in a team (D-061); one person with no remote gets a `pre-push` hook that refuses a push while `check-all.sh` fails |
 | The agents | Gemini CLI, OpenCode 1 | Antigravity in the place of Gemini CLI, and OpenCode 2 |
 
-A project of 1.0 that wants 1.1, which is optional: run `coop-kit
+A project of 1.0 that wants 2.0, which is optional: run `coop-kit
 update` in its folder and tell the agent "update the kit". The update
 merges the new kit with what the project fitted, marks each conflict
 instead of overwriting it, and goes in one pull request alone.

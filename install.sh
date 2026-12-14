@@ -325,7 +325,7 @@ import re, sys
 path, model = sys.argv[1], sys.argv[2].strip().lower()
 try:
     lines = open(path, encoding='utf-8').read().splitlines()
-except OSError:          # a template before 1.1.0 has no table
+except OSError:          # a template before 2.0.0 has no table
     lines = []
 for line in lines:
     cells = line.split('\t')

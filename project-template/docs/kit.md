@@ -8,7 +8,7 @@ project, and how the project and the template stay in step.
 | | |
 | --- | --- |
 | Template | <https://github.com/brahm/project-kit-co-op>, folder `project-template` |
-| Kit version | 1.1.0 |
+| Kit version | 2.0.0 |
 | Original | Project Kit 1.23.1 (<https://github.com/brahm/project-kit>), which the Co-op kit is made from |
 
 ## How the pieces fit
@@ -108,7 +108,7 @@ at the start. The installer picks it by the model that will do most of
 the work (`--model`), from the table [profiles.tsv](profiles.tsv), which
 also names the agent for that case. `status.py` says when the model of
 the last sessions gets the other profile in that table. A project made
-before 1.1.0 has no line, and runs as guided.
+before 2.0.0 has no line, and runs as guided.
 
 ## The files that come from the kit
 
@@ -567,7 +567,7 @@ file of the kit the project never changed takes the new text. One the
 project changed keeps its change with the kit's joined to it. Where both
 changed the same lines, the conflict is marked and listed, and
 `check-docs.py` fails until it is resolved. A file of the kit the
-project deleted stays deleted. A project made before 1.1.0 has no
+project deleted stays deleted. A project made before 2.0.0 has no
 `docs/kit.toml`: `update-kit.py TEMPLATE --values` writes it from the
 values the template left in the project's files. In a team the update
 is one pull request alone, of the rules class.

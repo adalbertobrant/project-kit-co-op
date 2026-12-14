@@ -20,7 +20,7 @@ none to keep working, so bring one in only when the owner asks.
    shallow clone. If it cannot be reached, say so in one line and stop.
 2. **Read its `HISTORY.md`** from this project's kit version onwards. If
    there is nothing newer, say so in one line and stop. A project with
-   no `docs/kit.toml` (made before 1.1.0) gets it first:
+   no `docs/kit.toml` (made before 2.0.0) gets it first:
    `python3 scripts/update-kit.py TEMPLATE_FOLDER --values` reads each
    value from the project's files; write by hand any it names as not
    found.
