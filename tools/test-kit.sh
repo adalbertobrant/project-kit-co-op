@@ -408,6 +408,12 @@ assert 'not-started' not in text
 p.write_text(text)
 PY
 python3 scripts/dashboard.py --scope 'The scope of the plan' >/dev/null
+python3 -c "
+import datetime, runpy
+forecast = runpy.run_path('scripts/dashboard.py', run_name='kit')['forecast']
+today = datetime.date(2026, 1, 2)
+assert forecast([{'days': None, 'status': 'done'}], today)['now']['likely'] == today, 'a plan all done'
+" || fail 'the forecast of a plan whose phases all ended'
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/index.html" --artifact "$WORK/site/fragment.html"
 git add -A && git commit -qm 'Start the project'
 git update-ref refs/remotes/origin/main HEAD

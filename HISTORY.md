@@ -118,6 +118,8 @@ skill).
   protection of main, and the state report names a fast check that ran
   out of time (#89).
 * Changed: phase S8 is closed (#89).
+* Fixed: the forecast of a plan whose phases all ended is today, not
+  today plus the whole estimate (#90).
 
 ## Changes in 1.0.0 (2026-12-08)
 
