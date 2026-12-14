@@ -147,6 +147,13 @@ description there. `kit-data` stays as it is.
 - AC-2. A squash that lost the description is named in the state
   report.
 
+**Built (#85).** The script is `scripts/history.py`, since
+`scripts/records.py` is the merge driver here. `setup-github.sh` sets
+the messages of both the squash and the merge commit to the title and
+the description, and does not force the squash: a team keeps its way of
+merging, and both give one commit per pull request on main. The release
+and the close of a phase run it, so no pull request writes the records.
+
 ## 6. The review sized by the change (S-092)
 
 **In the original.** `review.py classify` asks for the local review

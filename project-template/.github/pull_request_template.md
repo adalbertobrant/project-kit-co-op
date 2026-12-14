@@ -32,7 +32,6 @@ Agent: NAME
 - [ ] Inventory rows and `docs/dashboard/phases.tsv`
 - [ ] `docs/backlog/deferred.tsv` (and `scripts/check-backlog.py` passes)
 - [ ] `python3 scripts/dashboard.py --check` passes (the CI records the dashboard after the merge)
-- [ ] Project log entry in `docs/log/` (what, why, consequences)
-- [ ] HISTORY line(s) in `changes/`
+- [ ] This title and description: on main they become the HISTORY line and the project log entry (`scripts/history.py`); on GitLab and Gitea, also a fragment in `docs/log/` and in `changes/`
 - [ ] `docs/decisions.md`, if a decision was taken or assumed
 - [ ] `docs/lessons.md`, if the owner had to correct something

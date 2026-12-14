@@ -83,6 +83,12 @@ skill).
   item's owner. It runs in `check-all.sh`, in the CI and in the state;
   the items done before it are listed once in
   `docs/inventory/legacy.txt` (S-091) (#84).
+* Changed: on GitHub, the title and the description of each pull request
+  are its HISTORY line and its project log entry. `scripts/history.py`
+  copies them from main at a release and when a phase closes, so no pull
+  request writes the records. `setup-github.sh` has a merge keep the
+  description, and the state names a merge that lost it. On GitLab and
+  Gitea the fragments stay (S-093) (#85).
 
 ## Changes in 1.0.0 (2026-12-08)
 

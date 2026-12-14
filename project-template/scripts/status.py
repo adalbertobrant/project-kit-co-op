@@ -232,6 +232,17 @@ def digest():
                    + (f'; {ev["missing"]} show nothing (`python3 scripts/check-evidence.py`)' if ev['missing'] else '')
                    + '.')
 
+    try:                    # S-093: a merge that kept the title only leaves a hole in the records
+        import history
+        if history.forge.service() == 'github' and '<!-- records: begin' in (ROOT / 'HISTORY.md').read_text('utf-8'):
+            lost = history.lost(history.main_ref())
+            if lost:
+                out.append(f'Records: {", ".join(f"#{n}" for n in lost)} reached main without the description of '
+                           'the pull request; run scripts/setup-github.sh so that a merge takes it '
+                           '(scripts/history.py).')
+    except Exception:       # never lose the rest of the state for it
+        pass
+
     try:
         import security
         out.append(security.status_line(today.isoformat())

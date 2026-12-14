@@ -103,11 +103,12 @@ words as the brief. It plans the project and deletes this section.
     phase or a thread of work. Before its pull request, review and fix the
     whole change with `open-code-review` and `security-review` (it wins
     on security). Then update the inventory rows you touched and the
-    phase in `docs/dashboard/phases.tsv`, write the entry of
-    [docs/log/](docs/log/README.md) (what changed, each decision with its
-    reason and consequences, what was left undone), and add one line per
-    change in [changes/](changes/README.md), prefixed `Added:`,
-    `Changed:`, `Fixed:` or `Removed:`, with its pull request.
+    phase in `docs/dashboard/phases.tsv`. The title of the pull request is
+    its line of HISTORY.md and its description the entry of the project
+    log (what changed, each decision with its reason and consequences,
+    what was left undone): `scripts/history.py` copies them from main. On
+    GitLab and Gitea, write them in [docs/log/](docs/log/README.md) and
+    [changes/](changes/README.md) instead.
     `scripts/kit.py done` marks the items. `scripts/check-all.sh` fails
     while one of them lags. The CI records
     the [dashboard](docs/dashboard/README.md) after the merge.

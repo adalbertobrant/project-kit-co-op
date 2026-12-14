@@ -36,7 +36,7 @@ first one pushed its branch; `scripts/ids.py check` finds the rest, and
 The scripts, by short name: status, brain, dashboard, backlog
 (check-backlog.py), docs (check-docs.py), prose (check-prose.py), evidence
 (check-evidence.py), records
-(check-records.py), check (check-all.sh), review, security, sessions,
+(check-records.py), history, check (check-all.sh), review, security, sessions,
 ponytail, team, ids, decisions, graph (code-graph.sh), update (update-kit.py).
 """
 import argparse
@@ -54,7 +54,7 @@ INVENTORY = ROOT / 'docs' / 'inventory'
 PHASES = ROOT / 'docs' / 'dashboard' / 'phases.tsv'
 SCRIPTS = {'status': 'status.py', 'brain': 'brain.py', 'dashboard': 'dashboard.py', 'backlog': 'check-backlog.py',
            'docs': 'check-docs.py', 'prose': 'check-prose.py', 'evidence': 'check-evidence.py',
-           'records': 'check-records.py',
+           'records': 'check-records.py', 'history': 'history.py',
            'check': 'check-all.sh', 'review': 'review.py', 'security': 'security.py', 'sessions': 'sessions.py',
            'ponytail': 'ponytail.py', 'team': 'team.py', 'ids': 'ids.py', 'decisions': 'decisions.py',
            'graph': 'code-graph.sh', 'update': 'update-kit.py'}

@@ -36,15 +36,16 @@ whole life of the project.
    owner has a hosted page (see `docs/dashboard/README.md`), write it with
    `--artifact _site/dashboard.html` and republish it **at the same
    address**; never create a second page.
-8. Project log: the entry in a new file of `docs/log/`
-   (`docs/log/README.md` says its name), from `### DATE: title`: what
-   was done with its pull requests, what changed, each decision with its
-   reason, what followed and the consequences, and what was left undone
-   and where it went. Decisions also go through `record-decision`. If the
-   owner keeps a translated copy of the log elsewhere, update it too.
-9. HISTORY: one line per change in a new file of `changes/`, of the
-   same name: `* Added:`, `* Changed:`, `* Fixed:` or `* Removed:`, plain
-   words for a visitor, with the pull request number.
+8. Project log: the description of the pull request is its entry: what
+   was done, what changed, each decision with its reason, what followed
+   and the consequences, and what was left undone and where it went.
+   Decisions also go through `record-decision`. If the owner keeps a
+   translated copy of the log elsewhere, update it too.
+9. HISTORY: the title of the pull request is its line, plain words for
+   a visitor. On GitHub the merge copies both to main, and
+   `scripts/history.py` to the records. On GitLab and Gitea, write
+   them as fragments too: the entry in a new file of `docs/log/`
+   (its README says the name) and the line in `changes/`.
 10. Checks: run `scripts/check-all.sh` once, after the records: it
     also checks that they were updated. Report failures as they are; never
     loosen a test to pass.

@@ -450,12 +450,18 @@ step 'Each guard catches the mistake it exists for'
 sed -i 's/^F-003\tCore\t\(.*\)\tIn\tMissing/F-003\tCore\t\1\tIn\tDone/' docs/inventory/main.tsv
 mkdir -p tests && echo '# F-003: another item' >tests/test_core.py  # S-091: an item done has its test
 ! python3 scripts/check-records.py 2>&1 | grep -q 'not recorded' || fail 'a change asked to record the dashboard'
+# S-093: on GitHub the records come from the commits of main, and no change writes them; on GitLab
+# and Gitea the fragments stay.
+python3 scripts/check-records.py >/dev/null || fail 'a change on GitHub was asked for its HISTORY line'
+cp docs/team.toml "$WORK/team-gh.toml" && sed -i '1a service = "gitlab"' docs/team.toml
 must_fail 'a change without its HISTORY line' 'HISTORY.md has no line' python3 scripts/check-records.py
 must_fail 'a change without its project log entry' 'docs/project-log.md has no entry' python3 scripts/check-records.py
 # S-011: the records as fragments, each in a file of its own; then folded.
 echo '* Changed: F-003 is done.' >changes/2026-11-16-f-003.md
 printf '### 2026-11-16: F-003\n\n- F-003 is done ([goals](../goals.md)).\n' >docs/log/2026-11-16-f-003.md
 python3 scripts/check-records.py
+has "$(python3 scripts/history.py)" 'on gitlab the fragments of changes/ and docs/log/ are the records'
+cp "$WORK/team-gh.toml" docs/team.toml
 echo 'F-003 is done.' >changes/bad.md
 must_fail 'a HISTORY fragment without its prefix' 'changes/bad.md: each line starts with' python3 scripts/fragments.py check
 rm changes/bad.md
@@ -595,6 +601,32 @@ echo '# F-002: the export to CSV' >tests/test_export.py
 has "$(python3 scripts/kit.py done F-002)" 'F-002	evidence: tests/test_export.py'
 python3 scripts/check-evidence.py >/dev/null || fail 'an item done that a test cites'
 rm tests/test_export.py && cp "$WORK/inv.tsv" docs/inventory/main.tsv
+# S-093 (AC-1): two pull requests merged in either order write both lines in HISTORY.md and the
+# log, from their titles and descriptions, with nothing written by their authors.
+for order in '11 12' '12 11'; do
+    rm -rf "$WORK/hist" && git clone -q . "$WORK/hist" && (
+        cd "$WORK/hist" && git remote remove origin && git checkout -q -B main && base=$(git rev-parse HEAD)
+        for n in 11 12; do git checkout -qb "pr$n" "$base" && echo "$n" >"f$n.txt" && git add "f$n.txt" && git commit -qm "Work $n"; done
+        git checkout -q main
+        for n in $order; do
+            git merge -q --no-ff "pr$n" -m "Change $n (#$n)" -m "What change $n does." -m 'Co-Authored-By: A <a@b.c>'
+        done
+        python3 scripts/history.py >/dev/null
+        for n in 11 12; do
+            grep -qx "\* Change $n (#$n)" HISTORY.md && grep -qx "What change $n does." docs/project-log.md || exit 1
+        done
+        ! grep -q Co-Authored-By docs/project-log.md && python3 scripts/history.py --check >/dev/null
+    ) || fail "history.py on two pull requests merged in the order $order"
+done
+# S-093 (AC-2): a merge that kept the title only is named in the state report.
+(
+    cd "$WORK/hist" && git checkout -qb pr13 HEAD~1 && git commit -q --allow-empty -m 'Work 13' && git checkout -q main
+    git merge -q --no-ff pr13 -m 'Merge pull request #13 from ana/pr13' -m 'Change 13'
+    has "$(python3 scripts/history.py lost)" '#13 reached main without their description'
+    has "$(python3 scripts/status.py)" 'Records: #13 reached main without the description of the pull request'
+    python3 scripts/history.py >/dev/null && grep -qx '\* Change 13 (#13)' HISTORY.md
+) || fail 'a merge that lost the description of its pull request'
+rm -rf "$WORK/hist"
 
 # An anchor that names no heading of its page fails; one that does passes.
 cp docs/lessons.md "$WORK/lessons.md"
@@ -1504,6 +1536,7 @@ case "$1 $2" in
     'api repos/'*) case "$*" in *owner.type*) echo User; exit ;; *kit-data*) f=data.json ;; *'main checks'*) f=checks.json ;; *) f=ruleset.json ;; esac
         [ -f "$FAKE_GH/$f" ] && echo 7 || true ;;
     'api -X')
+        [ "$3" = PATCH ] && { cat >"$FAKE_GH/merge.json"; exit; }     # S-093: the messages of a merge
         if [ -n "${FAKE_GH_FREE:-}" ]; then
             echo 'gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)' >&2; exit 1
         fi
@@ -1575,6 +1608,8 @@ assert r['bypass_actors'] == [{'actor_id': 5, 'actor_type': 'RepositoryRole', 'b
 assert r['conditions']['ref_name']['include'] == ['~DEFAULT_BRANCH']
 PY
 has "$(cat "$FAKE_GH/ruleset.log")" 'POST repos/ana/demo/rulesets'
+has "$(cat "$FAKE_GH/merge.json")" '"squash_merge_commit_message": "PR_BODY", "merge_commit_title": "PR_TITLE"'
+has "$(cat "$WORK/new.log")" 'A squash or a merge commit takes the title and the description of the pull request'
 # kit-data: nobody deletes or rewrites it; in an organization, only GitHub Actions and the admins write it.
 python3 - "$FAKE_GH/data.json" "$KIT/project-template/scripts" <<'PY'
 import json, sys
@@ -2186,7 +2221,8 @@ git -C "$WORK/crew.git" show "$gb:docs/inventory/main.tsv" | grep -q "^F-002	.*	
     && ! git -C "$WORK/bia" rev-parse -q --verify "$gb" >/dev/null || fail 'a give-back touched the clone'
 (cd "$WORK/ana" && git fetch -q origin && git checkout -q -b gb "origin/$gb" \
     && python3 scripts/check-records.py --base origin/main >/dev/null) || fail 'the records of a give-back'
-(cd "$WORK/ana" && sed -i 's/^\(F-002\t.*\t\)P1\t-\t/\1P2\t-\t/' docs/inventory/main.tsv \
+# The fragments are asked on GitLab and Gitea only (S-093).
+(cd "$WORK/ana" && sed -i 's/^\(F-002\t.*\t\)P1\t-\t/\1P2\t-\t/' docs/inventory/main.tsv && sed -i '1a service = "gitlab"' docs/team.toml \
     && ! python3 scripts/check-records.py --base origin/main >/dev/null 2>&1 && git checkout -q -- . && git checkout -q main) \
     || fail 'a change of phase passed as an owner moved'
 out=$(crew ana env COOP_KIT_MEMBER=ana python3 scripts/team.py suggest --propose) || fail 'a distribution proposed'

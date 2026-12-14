@@ -379,13 +379,22 @@ def save(repo, body):
     return 'created'
 
 
+# A squash or a merge commit on main takes the title and the description of the pull request.
+MERGE_MESSAGES = {'squash_merge_commit_title': 'PR_TITLE', 'squash_merge_commit_message': 'PR_BODY',
+                  'merge_commit_title': 'PR_TITLE', 'merge_commit_message': 'PR_BODY'}
+
+
 def protect(repo, name, checks, approvals_needed=0, team=False):
-    """Writes the protection NAME of the default branch, its required checks and the protection of
-    kit-data; what happened to the first ('created' or 'updated'), and a note when only the last
-    was refused (B-041)."""
+    """Writes the protection NAME of the default branch, its required checks, the messages of a
+    merge (MERGE_MESSAGES) and the protection of kit-data; what happened to the first ('created'
+    or 'updated'), and a note for each of the others that was refused (B-041)."""
     action = save(repo, ruleset(name, checks, approvals_needed, team))
     if checks:
         save(repo, checks_ruleset(name, checks, team))
+    try:            # S-093: the commit on main carries the title and the description (scripts/history.py)
+        _run(['api', '-X', 'PATCH', f'repos/{repo}', '--input', '-'], stdin=json.dumps(MERGE_MESSAGES))
+    except ForgeError as e:
+        action += f'; merge messages not set: {e}'
     try:
         save(repo, data_ruleset(_run(['api', f'repos/{repo}', '--jq', '.owner.type']).strip() == 'Organization'))
     except ForgeError as e:

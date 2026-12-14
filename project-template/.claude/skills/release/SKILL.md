@@ -1,6 +1,6 @@
 ---
 name: release
-description: Use when the owner asks for a release or a new version, and when a phase or a roadmap milestone ends in one. Folds the fragments of changes/ into HISTORY.md under the version, has it agreed in a pull request, then tags the merged commit with who released it; a release cannot be undone, so it starts only on the owner's yes.
+description: Use when the owner asks for a release or a new version, and when a phase or a roadmap milestone ends in one. Brings HISTORY.md up to date for the version, has it agreed in a pull request, then tags the merged commit with who released it; a release cannot be undone, so it starts only on the owner's yes.
 ---
 
 # Release a version
@@ -9,14 +9,18 @@ A release is the owner's call (rule 3): a tag that others install from
 cannot be taken back. Start only on the owner's explicit yes, given for
 this version.
 
-1. Choose the version from the fragments waiting in `changes/` and
-   any section of `HISTORY.md` still headed "(unreleased)": a `Removed:`
-   or a change that breaks a user makes the next major, an `Added:` the
-   next minor, only `Fixed:` and `Changed:` the next patch. Before 1.0.0
+1. Choose the version from what changed since the last tag. On GitHub,
+   read the pull requests merged since then. On GitLab and Gitea, read
+   the fragments in `changes/` and any section of `HISTORY.md` headed
+   "(unreleased)". A removal or a change that breaks a user makes the
+   next major. A new feature makes the next minor, and fixes alone the
+   next patch. Before 1.0.0
    the project's decision on versions wins. Say the version and why in
    the question to the owner; the yes names it.
-2. Fold the history on a branch `release/X.Y.Z` from an up-to-date
-   `main`: `python3 scripts/fragments.py history X.Y.Z --date YYYY-MM-DD`.
+2. Bring the history up to date on a branch `release/X.Y.Z` from an
+   up-to-date `main`. On GitHub run `python3 scripts/history.py`; its
+   next run after the tag of step 4 names the section. On GitLab and
+   Gitea run `python3 scripts/fragments.py history X.Y.Z --date YYYY-MM-DD`.
    It refuses a version already in `HISTORY.md` or a release with nothing
    in it; never edit around a refusal. Raise the version where the
    project also keeps it (a package manifest, `docs/kit.md` of a

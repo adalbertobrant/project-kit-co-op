@@ -24,6 +24,15 @@ In the owner's words where they exist.
 
 ## Timeline
 
+On GitHub each change merged into main, newest first, with the
+description of its pull request: what was delivered, the decisions it
+follows or assumed, and what was left undone. `python3 scripts/history.py`
+writes it between the markers; never edit it there. On GitLab and Gitea
+the entries come from [docs/log/](log/README.md).
+
+<!-- records: begin -->
+<!-- records: end -->
+
 ### YYYY-MM-DD: planning
 
 - What was delivered, with its pull requests.
@@ -43,12 +52,12 @@ Dated.
 This log is one of the documents updated throughout the project, with the
 inventory, the backlog register, the dashboard and HISTORY.md.
 
-1. At the end of each set of tasks, write its entry of the timeline in a
-   file of [docs/log/](log/README.md): the date, what was delivered with
-   its pull requests, and what was left undone and where it went. The
-   same changes, one short line each, go in a file of
-   [changes/](../changes/README.md) for HISTORY.md. The entries are
-   folded into the timeline when a phase closes.
+1. The entry of each set of tasks is the description of its pull
+   request, and its line of HISTORY.md the title: what was delivered,
+   and what was left undone and where it went. The timeline is brought
+   up to date when a phase closes. On GitLab and Gitea, write the entry
+   in a file of [docs/log/](log/README.md) and the line in a file of
+   [changes/](../changes/README.md); the entries are folded then.
 2. A decision goes in its own page of `docs/decisions/`, with its reason
    in the owner's words where they exist and its consequences
    (`record-decision`). Never rewrite an old page to fit a new decision:
