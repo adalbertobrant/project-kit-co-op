@@ -414,7 +414,7 @@ print(json.dumps({{'structured_output': {{'summary': 'Fine.', 'coverage': {{'rev
 (fakes / 'npm').chmod(0o755)
 before = len(log)
 done = subprocess.run(['bash', str(SCRIPTS / 'review-ci.sh')], capture_output=True, text=True, env={
-    **os.environ, 'PATH': f'{fakes}:{os.environ["PATH"]}', 'BASE': 'main', 'PR': '5', 'REPO': 'ana/demo',
+    **os.environ, 'PATH': f'{fakes}:{os.environ["PATH"]}', 'BASE': 'main', 'DEFAULT': 'main', 'PR': '5', 'REPO': 'ana/demo',
     'COMMIT': git('rev-parse', 'HEAD').strip(), 'BASE_TREE': str(WORK / 'review-base'),
     'CLAUDE_CODE_OAUTH_TOKEN': 'sk-ant-oat01-review', 'CLAUDE_CODE_VERSION': '0'})
 same(done.returncode, 0, f'review-ci.sh: {done.stdout}{done.stderr}')

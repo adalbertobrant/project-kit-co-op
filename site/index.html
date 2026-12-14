@@ -299,7 +299,7 @@
             <p class="eyebrow">Exemplo ilustrativo</p>
             <p class="bubble bubble--me">Quero um app para as finanças da casa.</p>
             <div class="bubble bubble--agent">
-              <p><strong>Três perguntas antes de planejar:</strong></p>
+              <p>Três perguntas antes de planejar:</p>
               <ol>
                 <li><strong>Quem usa?</strong> Recomendo: só a família.</li>
                 <li><strong>De onde vêm os gastos?</strong> Recomendo: o extrato do banco em CSV.</li>
@@ -321,8 +321,8 @@
               <div class="proto__opt proto__opt--pick"><strong>Protótipo</strong><span>20 a 40 min do agente</span><span>100 a 200 mil tokens</span></div>
               <div class="proto__opt"><strong>Construir de verdade</strong><span>1 a 2 h do agente</span><span>400 a 700 mil tokens</span></div>
             </div>
-            <p><strong class="green">Recomendo o protótipo:</strong> a tela muda muito com o que você vir.</p>
-            <p><strong>Faço?</strong></p>
+            <p><span class="green">Recomendo o protótipo:</span> a tela muda muito com o que você vir.</p>
+            <p>Faço?</p>
           </div>
           <ul class="facts">
             <li class="card"><h4>A estimativa vem do painel</h4><p>Tempo e tokens saem das sessões de tamanho parecido em <code>sessions.tsv</code>.</p></li>
@@ -522,9 +522,9 @@
       <div>
         <h3 class="reveal">O que ele mostra</h3>
         <ul class="shows">
-          <li class="reveal"><img src="img/brick-green.webp" alt="" width="40" height="26" loading="lazy"><span><strong>Hoje</strong>: como o projeto está, o que o agente faz agora, o que espera por você com a frase pronta para responder, e o que vem a seguir</span></li>
-          <li class="reveal"><img src="img/brick-blue.webp" alt="" width="40" height="26" loading="lazy"><span><strong>Escopo e decisões</strong>: o combinado, cada item na sua fase, cada mudança de escopo com o preço em itens, prazo e tokens, e as pendências</span></li>
-          <li class="reveal"><img src="img/brick-green.webp" alt="" width="40" height="26" loading="lazy"><span><strong>Custo e confiança</strong>: os tokens, para onde foram, quanto falta gastar e o equivalente na API; os testes, a revisão de código, a segurança e os riscos</span></li>
+          <li class="reveal"><img src="img/brick-green.webp" alt="" width="40" height="26" loading="lazy"><span>Hoje: como o projeto está, o que o agente faz agora, o que espera por você com a frase pronta para responder, e o que vem a seguir</span></li>
+          <li class="reveal"><img src="img/brick-blue.webp" alt="" width="40" height="26" loading="lazy"><span>Escopo e decisões: o combinado, cada item na sua fase, cada mudança de escopo com o preço em itens, prazo e tokens, e as pendências</span></li>
+          <li class="reveal"><img src="img/brick-green.webp" alt="" width="40" height="26" loading="lazy"><span>Custo e confiança: os tokens, para onde foram, quanto falta gastar e o equivalente na API; os testes, a revisão de código, a segurança e os riscos</span></li>
         </ul>
       </div>
     </div>
@@ -546,8 +546,8 @@ docs/lessons.md            L-002
 docs/backlog/deferred.tsv  B-012</span></pre>
         </div>
         <p class="small reveal">Saída ilustrativa</p>
-        <p class="reveal"><strong>Second Brain:</strong> uma nota em Markdown por assunto em <code>docs/brain/</code>, escrita enquanto o agente aprende. Abre no Obsidian.</p>
-        <p class="reveal"><strong>Grafo do código (opcional):</strong> com o <code>uv</code> na máquina, o <code>scripts/code-graph.sh</code> pergunta a um grafo montado pelo <a href="https://github.com/Graphify-Labs/graphify">Graphify</a> quem chama o quê, em vez de ler cada arquivo. Cada sessão refaz o grafo em segundos, sem modelo, e ele nunca vai para o repositório. A memória continua sendo o Second Brain.</p>
+        <p class="reveal">Second Brain: uma nota em Markdown por assunto em <code>docs/brain/</code>, escrita enquanto o agente aprende. Abre no Obsidian.</p>
+        <p class="reveal">Grafo do código (opcional): com o <code>uv</code> na máquina, o <code>scripts/code-graph.sh</code> pergunta a um grafo montado pelo <a href="https://github.com/Graphify-Labs/graphify">Graphify</a> quem chama o quê, em vez de ler cada arquivo. Cada sessão refaz o grafo em segundos, sem modelo, e ele nunca vai para o repositório. A memória continua sendo o Second Brain.</p>
       </div>
       <ul class="memo">
         <li class="card reveal"><span class="memo__big" data-count="0">0</span><div><p>pendências abertas: a condição para a fase fechar</p><code>check-backlog.py --phase</code></div></li>

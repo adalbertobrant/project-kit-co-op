@@ -7,7 +7,7 @@
 # model reads the checkout and nothing else, and the result is one comment
 # on the pull request, updated on each push. Exit 1 when the review blocks.
 #
-# Usage: BASE=BRANCH PR=N REPO=OWNER/NAME COMMIT=SHA BASE_TREE=DIR \
+# Usage: BASE=BRANCH DEFAULT=BRANCH PR=N REPO=OWNER/NAME COMMIT=SHA BASE_TREE=DIR \
 #            bash DIR/scripts/review-ci.sh
 #
 # Run at the root of the pull request's checkout, with origin/BASE fetched
@@ -16,7 +16,15 @@
 # ANTHROPIC_API_KEY for the model; without either, it skips with a notice.
 
 set -euo pipefail
-: "${BASE:?}" "${PR:?}" "${REPO:?}" "${COMMIT:?}" "${BASE_TREE:?}"
+: "${BASE:?}" "${DEFAULT:?}" "${PR:?}" "${REPO:?}" "${COMMIT:?}" "${BASE_TREE:?}"
+# The result stays on the head commit, but what it reviewed depends on the base: a pull request
+# reviewed against another branch and then retargeted to the default one would keep a review that
+# never saw the change. It fails here, and the next push reviews against the default branch (B-055).
+if [ "$BASE" != "$DEFAULT" ]; then
+    echo "This pull request targets $BASE, not $DEFAULT: the review only judges changes against $DEFAULT." \
+        'Retarget it and push again.' >&2
+    exit 1
+fi
 MARK='<!-- automatic-review -->'
 # Every token a CI may hold: none reaches the model, and none may reach the comment.
 TOKENS=(GITLAB_TOKEN COOP_KIT_TOKEN CI_JOB_TOKEN CI_REGISTRY_PASSWORD CI_DEPENDENCY_PROXY_PASSWORD

@@ -299,7 +299,7 @@
             <p class="eyebrow">Illustrative example</p>
             <p class="bubble bubble--me">I want an app for the household finances.</p>
             <div class="bubble bubble--agent">
-              <p><strong>Three questions before I plan:</strong></p>
+              <p>Three questions before I plan:</p>
               <ol>
                 <li><strong>Who uses it?</strong> I recommend: just the family.</li>
                 <li><strong>Where do the expenses come from?</strong> I recommend: the bank statement as CSV.</li>
@@ -321,8 +321,8 @@
               <div class="proto__opt proto__opt--pick"><strong>Prototype</strong><span>20 to 40 min of the agent</span><span>100 to 200 thousand tokens</span></div>
               <div class="proto__opt"><strong>Build it for real</strong><span>1 to 2 h of the agent</span><span>400 to 700 thousand tokens</span></div>
             </div>
-            <p><strong class="green">I recommend the prototype:</strong> the screen will change a lot once you see it.</p>
-            <p><strong>Shall I?</strong></p>
+            <p><span class="green">I recommend the prototype:</span> the screen will change a lot once you see it.</p>
+            <p>Shall I?</p>
           </div>
           <ul class="facts">
             <li class="card"><h4>The estimate comes from the dashboard</h4><p>Time and tokens come from sessions of a similar size in <code>sessions.tsv</code>.</p></li>
@@ -522,9 +522,9 @@
       <div>
         <h3 class="reveal">What it shows</h3>
         <ul class="shows">
-          <li class="reveal"><img src="../img/brick-green.webp" alt="" width="40" height="26" loading="lazy"><span><strong>Today</strong>: how the project is, what the agent is doing now, what waits for you with the sentence that answers it, and what comes next</span></li>
-          <li class="reveal"><img src="../img/brick-blue.webp" alt="" width="40" height="26" loading="lazy"><span><strong>Scope and decisions</strong>: what was agreed, every item under its phase, each change of scope with its price in items, days and tokens, and the backlog</span></li>
-          <li class="reveal"><img src="../img/brick-green.webp" alt="" width="40" height="26" loading="lazy"><span><strong>Cost and trust</strong>: the tokens, where they went, what is left to spend and their API-equivalent; the tests, the code review, security and the risks</span></li>
+          <li class="reveal"><img src="../img/brick-green.webp" alt="" width="40" height="26" loading="lazy"><span>Today: how the project is, what the agent is doing now, what waits for you with the sentence that answers it, and what comes next</span></li>
+          <li class="reveal"><img src="../img/brick-blue.webp" alt="" width="40" height="26" loading="lazy"><span>Scope and decisions: what was agreed, every item under its phase, each change of scope with its price in items, days and tokens, and the backlog</span></li>
+          <li class="reveal"><img src="../img/brick-green.webp" alt="" width="40" height="26" loading="lazy"><span>Cost and trust: the tokens, where they went, what is left to spend and their API-equivalent; the tests, the code review, security and the risks</span></li>
         </ul>
       </div>
     </div>
@@ -546,8 +546,8 @@ docs/lessons.md            L-002
 docs/backlog/deferred.tsv  B-012</span></pre>
         </div>
         <p class="small reveal">Illustrative output</p>
-        <p class="reveal"><strong>Second Brain:</strong> one Markdown note per subject in <code>docs/brain/</code>, written as the agent learns. It opens in Obsidian.</p>
-        <p class="reveal"><strong>Code graph (optional):</strong> with <code>uv</code> on the machine, <code>scripts/code-graph.sh</code> asks a graph built by <a href="https://github.com/Graphify-Labs/graphify">Graphify</a> who calls what, instead of reading every file. Each session rebuilds the graph in seconds, with no model, and it is never committed. The Second Brain stays the memory.</p>
+        <p class="reveal">Second Brain: one Markdown note per subject in <code>docs/brain/</code>, written as the agent learns. It opens in Obsidian.</p>
+        <p class="reveal">Code graph (optional): with <code>uv</code> on the machine, <code>scripts/code-graph.sh</code> asks a graph built by <a href="https://github.com/Graphify-Labs/graphify">Graphify</a> who calls what, instead of reading every file. Each session rebuilds the graph in seconds, with no model, and it is never committed. The Second Brain stays the memory.</p>
       </div>
       <ul class="memo">
         <li class="card reveal"><span class="memo__big" data-count="0">0</span><div><p>open backlog items: the condition for a phase to close</p><code>check-backlog.py --phase</code></div></li>
