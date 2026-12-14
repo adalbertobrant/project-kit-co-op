@@ -133,7 +133,8 @@ Review:
     - |
       script=/tmp/base/scripts/review-ci.sh
       [ -f "$script" ] || { echo 'Automatic review skipped: the base branch has no review yet.'; exit 0; }
-      PR="$CI_MERGE_REQUEST_IID" REPO="$CI_PROJECT_PATH" COMMIT="$CI_COMMIT_SHA" BASE_TREE=/tmp/base bash "$script"
+      DEFAULT="$CI_DEFAULT_BRANCH" PR="$CI_MERGE_REQUEST_IID" REPO="$CI_PROJECT_PATH" COMMIT="$CI_COMMIT_SHA" \
+          BASE_TREE=/tmp/base bash "$script"
 
 # After each merge into main: the dashboard recorded on kit-data, the
 # checks that failed in the merge request just merged, and the notice to the

@@ -148,7 +148,7 @@ terminal where your agent runs (in WSL on Windows):
    npm install -g @openai/codex                     # or: brew install --cask codex
    ```
 
-3. **Sign in to each with its plan.** Both open your browser.
+3. Sign in to each with its plan. Both open your browser.
 
    ```sh
    claude auth login      # the account of your Claude Pro or Max plan
@@ -159,10 +159,10 @@ terminal where your agent runs (in WSL on Windows):
    refuses a Codex signed in with a key, because a key bills each review
    by use. It also ignores `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and
    `CODEX_API_KEY` in your shell for the same reason.
-4. **Check.** In the project's folder, `coop-kit detect` prints
+4. Check. In the project's folder, `coop-kit detect` prints
    `Cross review: ready` once both are signed in. Otherwise it says what
    is missing, such as `codex not signed in with ChatGPT (codex login)`.
-5. **Turn it on.** The installer asks when it finds both ready
+5. Turn it on. The installer asks when it finds both ready
    (`coop-kit`, `coop-kit new NAME`, `coop-kit existing`). For a
    project that already has the kit, `coop-kit update --cross-review on`
    in its folder, or `cross_review = true` in its `docs/review.toml`.

@@ -133,6 +133,13 @@ if problems:
 print(f'{len(skills)} skills named everywhere; kit version {version.group(1)}; AGENTS.md {size} bytes')
 PY
 
+step 'The pages of the kit pass the prose check of the template'
+# B-056: the kit's own pages, as the original checks them.
+(cd "$KIT" && python3 project-template/scripts/check-prose.py README.md LEIA-ME.md INSTALL.md INSTALACAO.md \
+    INSTALL-AGENT.md OTHER-MODELS.md OUTROS-MODELOS.md site/index.html site/en/index.html \
+    site/manual/index.html site/en/manual/index.html site/guias/index.html site/en/guides/index.html) \
+    || fail 'a page of the kit fails the prose check'
+
 step 'The landing page builds from the repository'
 python3 "$KIT/tools/build-site.py" --out "$WORK/site" >/dev/null
 page=$(cat "$WORK/site/index.html")
@@ -1065,12 +1072,17 @@ review = open('scripts/review-ci.sh').read()
 assert '--setting-sources user' in review and 'rm -rf .review' in review
 assert 'cp "$BASE_TREE/$f"' in review and "--allowedTools 'Read(./**),Grep,Glob'" in review and 'Read(./.git/**)' in review
 assert not re.search(r'python3 (?!-I)', review), 'the review runs Python that imports from the checkout'
+assert 'DEFAULT="$CI_DEFAULT_BRANCH"' in ci['Review']['script'][0]
+assert 'DEFAULT: ${{ github.event.repository.default_branch }}' in open('.gitea/workflows/review.yml').read()
 # S-055: on Gitea the agreement and the review run from the base branch's workflow files.
 for name in ('agreement', 'review'):
     wf = open(f'.gitea/workflows/{name}.yml').read()
     assert 'pull_request_target:' in wf and '\n  pull_request:' not in wf, f'.gitea/workflows/{name}.yml'
 assert 'persist-credentials: false' in open('.gitea/workflows/review.yml').read()
 PY
+# B-055: on GitLab and Gitea a review against another base fails, before any token is read.
+must_fail 'a review against another base' 'targets feature, not main' \
+    env BASE=feature DEFAULT=main PR=1 REPO=a/b COMMIT=x BASE_TREE=. bash scripts/review-ci.sh
 # S-031: the files of one person are ignored, and a commit of one is refused.
 { git check-ignore -q AGENTS.local.md && git check-ignore -q .claude/settings.local.json; } || fail 'a personal file is not ignored'
 echo 'Prefer short answers.' >AGENTS.local.md && git add -f AGENTS.local.md

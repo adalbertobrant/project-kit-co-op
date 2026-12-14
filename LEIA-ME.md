@@ -21,7 +21,7 @@ O Project Kit Co-op é o Project Kit para um time: várias pessoas,
 máquinas e agentes de código trabalhando no mesmo repositório. Ele é
 feito a partir do [Project Kit](https://github.com/brahm/project-kit)
 1.23.1 original, um modelo de projeto e um conjunto de regras para
-desenvolver software com agentes de código, e mantém tudo o que ele faz
+desenvolver software com agentes de código. Mantém tudo o que ele faz
 para um maker: planos, decisões registradas, duas revisões de código em
 cada pull request, auditorias de segurança, um painel de progresso e a
 memória do que o projeto aprendeu, tudo rodando sozinho. O que ele
@@ -29,12 +29,12 @@ acrescenta serve a um projeto grande dividido entre colaboradores, cada
 um na sua própria conta, para que cheguem ao resultado mais cedo.
 
 Ele se instala como `coop-kit`, ao lado do original. Os registros não
-dão conflito no merge, uma mudança de escopo só vale com o acordo dos
-outros, o trabalho é dividido entre os colaboradores, o painel mostra o
+dão conflito no merge, e uma mudança de escopo só vale com o acordo dos
+outros. O trabalho é dividido entre os colaboradores, o painel mostra o
 time, GitHub, GitLab e Gitea são atendidos, e um projeto do original
 passa para ele com a sua história ([Trabalhar em time](#trabalhar-em-time)).
 O [plano](docs/plan.md), em inglês, dá o motivo de cada um. Esta é a
-versão 1.0.0; o GitLab, o Gitea e o trabalho de um time de verdade são
+versão 1.0.0. O GitLab, o Gitea e o trabalho de um time de verdade são
 testados pela comunidade: conte o que encontrar nas [issues](https://github.com/brahm/project-kit-co-op/issues). O
 [site](https://brahm.github.io/project-kit-co-op/) tem os guias e os manuais.
 
@@ -60,7 +60,7 @@ Para makers que constroem juntos: rigor e automação, sem ser opinativo.
 O objetivo é ser o ponto de partida de projetos que várias pessoas
 constroem com os seus agentes, ou vibe codam por inteiro, com rigor e
 automações que garantem qualidade e manutenção simples, para que
-cheguem ao resultado mais cedo. O como programar fica com o agente; o
+cheguem ao resultado mais cedo. O como programar fica com o agente. O
 kit cuida do que não pode ser esquecido.
 
 | Maker | O que o kit entrega |
@@ -87,8 +87,7 @@ Co-op deixa um projeto do original como está.
 
 ## Começo rápido
 
-Num terminal, no Linux, no macOS ou no Windows (no WSL), na pasta onde
-você guarda os seus projetos, ou no projeto que você já tem:
+Num terminal, no Linux, no macOS ou no Windows (no WSL), na pasta dos seus projetos ou no projeto que você já tem:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/brahm/project-kit-co-op/main/install.sh | sh
@@ -100,13 +99,13 @@ onde você rodou. Antes de mudar qualquer coisa, descobre o caso da pasta
 host, com o `gh` logado ou não), diz o que vai fazer e pergunta só o que
 não consegue descobrir:
 
-- **Pasta vazia**: começa um projeto novo. Preenche o modelo com os seus
+- Pasta vazia: começa um projeto novo. Preenche o modelo com os seus
   padrões, cria um repositório privado no GitHub, envia o primeiro
   commit, salva o token do seu plano Claude Pro ou Max para a revisão
   automática e protege a `main`.
-- **Projeto em andamento**: coloca o kit nele, num branch `coop-kit`,
+- Projeto em andamento: coloca o kit nele, num branch `coop-kit`,
   sem sobrescrever nada.
-- **Projeto que já tem o kit**: atualiza.
+- Projeto que já tem o kit: atualiza.
 
 Um remoto no GitLab recebe o mesmo pela CI dele: rode `coop-kit gitlab`
 no projeto depois ([INSTALACAO.md](INSTALACAO.md#a-parte-do-gitlab)). No
@@ -134,7 +133,7 @@ leia https://raw.githubusercontent.com/brahm/project-kit-co-op/main/INSTALL-AGEN
 e siga o procedimento. O que eu quero construir: ...
 ```
 
-Numa pasta vazia, ele começa um projeto novo; num projeto em andamento,
+Numa pasta vazia, ele começa um projeto novo. Num projeto em andamento,
 apague a última frase e ele adota o kit sem sobrescrever os seus
 arquivos. Você não informa pasta nem repositório: o agente descobre qual
 agente é, se roda no seu computador ou na nuvem, a pasta ou o repositório
@@ -173,22 +172,22 @@ confere que não seja: com uma verificação automática onde ela resolve,
 com uma skill curta no momento certo, e com uma regra só quando nada mais
 serve.
 
-- **Você nunca invoca uma skill.** O `docs/guided.md` lista o momento de cada
+- Você nunca invoca uma skill. O `docs/guided.md` lista o momento de cada
   uma, e o agente abre a skill quando o momento chega. Um repositório
   recém-criado a partir do modelo diz "não iniciado", e o agente planeja
   o projeto a partir da sua primeira mensagem.
-- **O agente decide o que você deixou em aberto, e avisa.** O objetivo, o
+- O agente decide o que você deixou em aberto, e avisa. O objetivo, o
   escopo e o que não tem volta são seus. O que você não especificou, o
   agente resolve, registra como decisão assumida e lista no relatório e
   no painel, para você confirmar ou substituir.
-- **A sessão começa pelo estado.** O `scripts/status.py`
+- A sessão começa pelo estado. O `scripts/status.py`
   mostra em umas vinte linhas a fase, o que vem a seguir, as pendências e
   o que espera por você; o Claude Code, o Codex, o Antigravity, o Copilot
   e o Cursor rodam o script sozinhos ao abrir a sessão.
-- **O que costuma ser esquecido vira verificação.** Link quebrado, id que
+- O que costuma ser esquecido vira verificação. Link quebrado, id que
   não existe, painel sem registro, mudança sem linha no HISTORY: o
   `scripts/check-all.sh` e o CI falham.
-- **A menor mudança, com as proteções mantidas.** O agente escreve a menor mudança
+- A menor mudança, com as proteções mantidas. O agente escreve a menor mudança
   que resolve a tarefa inteira, revisa como o desenvolvedor sênior que é
   chamado de madrugada quando quebra, e audita o repositório inteiro ao
   fechar cada fase, do jeito do
@@ -207,7 +206,7 @@ serve.
   tem um plano do ChatGPT, a revisão cruzada, opcional, faz o modelo do
   outro fornecedor revisar antes do pull request, como uma terceira
   opinião.
-- **Segurança tem método próprio, e ele prevalece.** O método do
+- Segurança tem método próprio, e ele prevalece. O método do
   [security-audit](https://github.com/cloudflare/security-audit-skill)
   revisa a segurança de cada mudança e audita o repositório ao fechar cada
   fase, e numa fase de auditoria de segurança que o plano coloca antes de
@@ -218,9 +217,8 @@ serve.
   fica "a confirmar", não vira achado. O registro em `docs/security/`
   guarda id, classe e gravidade, nunca como explorar a falha, e o painel
   mostra tudo isso.
-- **Ajuda onde quem não programa costuma travar.** Uma ideia vaga vira
-  plano em rodadas de perguntas simples sobre o produto, cada uma com a
-  resposta que o agente recomenda, então um "sim" basta. Antes de
+- Ajuda onde quem não programa costuma travar. Uma ideia vaga vira
+  plano em rodadas de perguntas simples sobre o produto, cada uma com a resposta que o agente recomenda. Um "sim" basta. Antes de
   construir uma tela ou um conjunto de regras, o agente propõe um
   protótipo descartável para você clicar, com a estimativa de tempo e
   tokens ao lado da de construir de verdade, para você escolher. Um bug
@@ -228,33 +226,33 @@ serve.
   com um teste que o reproduz antes de qualquer teoria. Contas, chaves e
   segredos que só você pode criar passam por um roteiro guiado no seu
   terminal, nunca coladas no chat.
-- **O que o projeto aprende fica guardado e é fácil de achar.** O
+- O que o projeto aprende fica guardado e é fácil de achar. O
   Second Brain (`docs/brain/`) tem uma nota em Markdown por assunto: como
   uma parte funciona, os fatos do domínio, as manias de um serviço, a
   causa de um problema. O agente escreve enquanto aprende, um hook
   lembra, e `scripts/brain.py find PALAVRAS` busca nas notas e em todos
   os registros de uma vez. Decisões, datas e mudanças ficam nos seus
   logs; as notas citam o id em vez de copiar.
-- **O grafo do código economiza leitura.** Com o `uv` na máquina,
+- O grafo do código economiza leitura. Com o `uv` na máquina,
   `scripts/code-graph.sh explain NOME` (ou `path A B`, `query PALAVRAS`)
   pergunta a um grafo do código, montado pelo
   [Graphify](https://github.com/Graphify-Labs/graphify) na hora, quem chama
   o quê, em vez de ler cada arquivo. Cada sessão o refaz e ele nunca vai
   para o repositório; a memória continua sendo o Second Brain.
-- **A revisão cruzada é opcional.** Se você tem um plano do Claude e um
+- A revisão cruzada é opcional. Se você tem um plano do Claude e um
   do ChatGPT, `scripts/review.py cross` faz a CLI do outro fornecedor
   revisar cada mudança antes do pull request, só lendo, como segunda
   opinião que o agente confere como as próprias. Ela roda onde as duas
   CLIs estão logadas, ou seja, no seu computador, não numa thread na
   nuvem. Como preparar o computador:
   [INSTALACAO.md](INSTALACAO.md#preparar-a-revisão-cruzada).
-- **Suas correções viram proteções.** Quando você precisa corrigir o
+- Suas correções viram proteções. Quando você precisa corrigir o
   agente, ele registra a lição, cria o que a evita e propõe levar ao
   modelo quando serve para qualquer projeto.
-- **Os textos passam por uma revisão de estilo.** Antes de entrar num
+- Os textos passam por uma revisão de estilo. Antes de entrar num
   commit ou de chegar a você, todo texto que o agente escreve (páginas,
   README, HISTORY, descrição de PR, relatório) passa pelo
-  `scripts/check-prose.py`, que reprova os sinais de texto de IA; a skill
+  `scripts/check-prose.py`, que reprova os sinais de texto de IA. A skill
   `fix-prose` mostra como reescrever sem mudar o que o texto diz.
 
 ## Harness e grounding
@@ -262,7 +260,7 @@ serve.
 Dois termos do trabalho com agentes ajudam a dizer o que o kit faz.
 
 **Harness** é a estrutura em volta do modelo que governa como ele
-trabalha: o que roda antes e depois de cada passo, o que ele não pode
+trabalha. É o que roda antes e depois de cada passo, o que ele não pode
 fazer e o que confere o resultado. **Grounding** é ligar o que o modelo
 diz e faz a fontes reais, atuais e verificáveis, como arquivos, registros
 e o próprio código, para que ele não responda com o que lembra do
@@ -296,17 +294,17 @@ valendo a cada pull request.
 
 - **Começar pelo estado** (`scripts/status.py`) **e pelo que já se sabe**
   (`scripts/brain.py find`); **as skills se aplicam sozinhas**.
-- **Dois perfis**: `guided`, o padrão, soma os passos do
+- Dois perfis: `guided`, o padrão, soma os passos do
   `docs/guided.md` a cada tarefa, entre eles os do time; `frontier` roda
   só com as regras, para um modelo que planeja bem. Uma linha do
   `docs/kit.toml` define o perfil, e o instalador o escolhe pelo `--model`.
 - **Anotar o que foi aprendido** na nota do assunto no Second Brain,
   citando os registros em vez de copiá-los.
-- **Quem decide**: o maker, o objetivo e o escopo; o agente, com registro,
+- Quem decide: o maker, o objetivo e o escopo; o agente, com registro,
   o que ficou em aberto; o agente, o como. Num time, a parte do maker
   vale quando as pessoas que o `docs/team.toml` indica aprovam o PR.
 - **Priorizar antes de executar**, e dizer a ordem.
-- **Consultar antes de conflitar** com uma decisão do maker; nunca escolher
+- **Consultar antes de conflitar** com uma decisão do maker. Nunca escolher
   um lado em silêncio.
 - **Especificar antes de construir**, na medida do trabalho: critérios de
   aceitação que um teste confere, e o que o maker costuma deixar de fora.
@@ -320,13 +318,13 @@ valendo a cada pull request.
 - **Padrões de engenharia** (`docs/engineering.md`): lógica separada de entrada e saída, falhas tratadas, nenhum
   segredo no repositório, um motivo para cada dependência.
 - **Validar contra uma referência** e registrar o resultado.
-- **Nada some em silêncio**: o que fica sem fazer ou muda de fase vai para
+- Nada some em silêncio: o que fica sem fazer ou muda de fase vai para
   o registro de pendências (`docs/backlog/deferred.tsv`), e o relatório diz
   qual item e para qual fase foi.
 - **Uma fase só fecha com as pendências zeradas** (`scripts/check-backlog.py --phase`)
   e com a auditoria de segurança registrada (`scripts/security.py check --phase`).
-- **Em segurança, `docs/security` prevalece**: um achado precisa de uma
-  fronteira de confiança cruzada e de um resultado concreto; crítico e
+- Em segurança, `docs/security` prevalece: um achado precisa de uma
+  fronteira de confiança cruzada e de um resultado concreto. Crítico e
   alto são corrigidos antes do merge.
 - **Ao fim de cada conjunto de atividades**, atualizar o inventário,
   as fontes do painel (o CI o registra depois do merge), o log do projeto (o quê, por
@@ -339,19 +337,19 @@ valendo a cada pull request.
   request em `docs/log/` e `changes/`, que o `scripts/fragments.py`
   junta.
 - **As decisões são do maker**, registradas com id, nunca apagadas.
-- **Testes**: os da mudança durante o trabalho, todos uma vez no fim; um
-  bom teste para a lógica arriscada, não cobertura; um bug se corrige
-  com um teste que falha primeiro; nunca afrouxados para passar.
-- **Trabalhar enxuto, na tarefa**: ler só o que a tarefa toca; tokens e a
+- Testes: os da mudança durante o trabalho, todos uma vez no fim. Um
+  bom teste para a lógica arriscada, não cobertura. Um bug se corrige
+  com um teste que falha primeiro. Nunca afrouxados para passar.
+- Trabalhar enxuto, na tarefa: ler só o que a tarefa toca. Tokens e a
   atenção do maker fazem parte do custo. Um `TODO` encontrado no caminho é
   informação, não tarefa.
-- **Nenhuma nota velha**: todo `TODO`, `FIXME`, `XXX` ou `HACK` cita uma
-  pendência aberta, `TODO(B-012)`, e sai quando ela fecha; um atalho
+- Nenhuma nota velha: todo `TODO`, `FIXME`, `XXX` ou `HACK` cita uma
+  pendência aberta, `TODO(B-012)`, e sai quando ela fecha. Um atalho
   deliberado diz `shortcut: <limite>, <quando rever>`
   (`scripts/check-backlog.py` confere os dois).
-- **Uma lição vira proteção**: uma verificação antes de uma regra, uma
+- Uma lição vira proteção: uma verificação antes de uma regra, uma
   regra mais precisa antes de uma nova.
-- **Comentários e escrita**: código que uma pessoa e um agente entendem
+- Comentários e escrita: código que uma pessoa e um agente entendem
   lendo um arquivo só: um cabeçalho curto por arquivo, um contrato curto
   por item público e, dentro do corpo, só o porquê que o código não
   mostra; palavras simples, resultado primeiro; todo texto que o agente
@@ -359,7 +357,7 @@ valendo a cada pull request.
 
 ## As skills
 
-O agente aplica cada uma no seu momento, sem perguntar antes; você não
+O agente aplica cada uma no seu momento, sem perguntar antes. Você não
 precisa chamá-las. A única exceção é a `build-prototype`, que pergunta.
 Cada uma chega ao agente por três caminhos: a tabela
 do `docs/guided.md`, para onde aponta a regra 2 do `AGENTS.md`; a descrição de cada skill,
@@ -425,8 +423,7 @@ só o que a tecnologia do projeto pede.
 
 ## Instalação
 
-O [INSTALACAO.md](INSTALACAO.md) é o manual de instalação: o que é preciso, um projeto
-novo, um projeto em andamento, a parte do GitHub e a atualização. Em
+O [INSTALACAO.md](INSTALACAO.md) é o manual de instalação: o que é preciso, um projeto novo ou em andamento, a parte do GitHub e a atualização. Em
 resumo:
 
 | Comando | O que faz |
@@ -445,7 +442,7 @@ Com `--no-git`, o `new` e o `existing` instalam só os arquivos, sem
 repositório: serve para uma pasta que você mantém sem git e para um
 Projeto do Claude sem repositório. Com `--cross-review on` (também no
 `update`), antes de cada pull request a CLI do outro fornecedor (Codex
-ou Claude Code) também revisa a mudança; sem a opção, o instalador
+ou Claude Code) também revisa a mudança. Sem a opção, o instalador
 pergunta só num computador que tenha as duas.
 
 Rode com a linha do começo rápido, que guarda o kit em `~/.coop-kit` e
@@ -472,7 +469,7 @@ O `init-project.sh`, que o instalador roda, prepara cada agente
 | Outros (Aider, Zed, Amp, Jules...) | Em geral `AGENTS.md`; se não, aponte para ele (Aider: `--read AGENTS.md`) | Nada; o hook `pre-push` do git avisa de uma mudança sem revisão de código |
 
 No Windows, rode no WSL ([INSTALACAO.md](INSTALACAO.md#windows)). O
-Claude Code pergunta uma vez se você confia na pasta; aceite, senão os
+Claude Code pergunta uma vez se você confia na pasta. Aceite, senão os
 scripts liberados do projeto continuam pedindo permissão. Um agente sem
 hook de início de sessão roda `python3 scripts/status.py` primeiro, como
 diz a regra 1 do `AGENTS.md`.
@@ -521,33 +518,33 @@ pergunta o que é o projeto e preenche as instruções para você colar.
 O líder começa o projeto, ou assume um em andamento, e nomeia os outros;
 cada pessoa trabalha no seu clone, na sua conta e com o seu agente.
 
-1. **Começar.** `coop-kit new NOME --member LOGIN` cria o projeto com o
+1. Começar. `coop-kit new NOME --member LOGIN` cria o projeto com o
    time em `docs/team.toml`. Depois, `coop-kit member add LOGIN` adiciona
    uma pessoa num pull request. A partir de dois membros, a `main` pede a
    aprovação de outra pessoa e code owners com um segundo dono, e o time
    escolhe de quem é a conta que paga a revisão automática.
-2. **Entrar.** A pessoa nova clona o repositório e roda `coop-kit join`:
+2. Entrar. A pessoa nova clona o repositório e roda `coop-kit join`:
    ele confere que ela está no `docs/team.toml`, instala o driver de merge
    dos registros e oferece as regras para o usuário dela, sem mudar
    nenhum arquivo do projeto.
-3. **Combinar.** Uma mudança de escopo, uma decisão, o plano, a
+3. Combinar. Uma mudança de escopo, uma decisão, o plano, a
    arquitetura, as regras ou uma dependência é uma classe de mudança, e o
    check `Agreement` segura o pull request até que as pessoas que o
    `docs/team.toml` nomeia para aquela classe aprovem. Uma mudança que
    custa mais que `proposal_days` vai antes como proposta
    (`propose-change`), e o trabalho continua enquanto isso. Um líder em
    silêncio além de `response_days` deixa os outros combinarem.
-4. **Dividir.** `split-work` quebra uma fase em itens que cabem numa
+4. Dividir. `split-work` quebra uma fase em itens que cabem numa
    sessão e num pull request; `distribute-work` propõe quem pega cada um
    por área, capacidade e dependências (`team.py suggest`), e o líder
    decide num pull request. `claim-work` pega um item empurrando o branch
    `item/ID`, e o git recusa quem chega depois; `handoff-work` passa um
    item adiante, e `sync-with-main` traz o que os outros já juntaram.
-5. **Acompanhar.** O painel mostra quem está em quê, a divisão, o ritmo e
-   a carga de cada pessoa, e de quem é a vez; no computador de um membro,
+5. Acompanhar. O painel mostra quem está em quê, a divisão, o ritmo e
+   a carga de cada pessoa, e de quem é a vez. No computador de um membro,
    `python3 scripts/dashboard.py --serve` também pega, devolve, distribui
    e aprova pelo git daquela pessoa.
-6. **Onde.** GitHub, GitLab e Gitea, com o que cada um garante em
+6. Onde. GitHub, GitLab e Gitea, com o que cada um garante em
    [docs/parity.md](docs/parity.md). Um projeto do kit original passa
    para ele com `coop-kit migrate`, com a história mantida.
 
@@ -572,14 +569,14 @@ que uma pessoa sozinha costuma esquecer.
 
 O que você vai olhar, além dos relatórios:
 
-- **O painel**: `python3 scripts/dashboard.py --out painel.html` e abra o
-  arquivo. Ele tem três visões. **Hoje** diz em uma frase como o projeto
+- O painel: `python3 scripts/dashboard.py --out painel.html` e abra o
+  arquivo. Ele tem três visões. A visão **Hoje** diz em uma frase como o projeto
   está, mostra o prazo, o escopo, o custo e a confiança, o que o agente
   faz agora, o que espera por você (cada ponto com a frase pronta para
-  responder ao agente) e o trabalho feito e por vir. **Escopo e
+  responder ao agente) e o trabalho feito e por vir. A visão **Escopo e
   decisões** traz o combinado, cada item na sua fase, cada mudança de
-  escopo com o preço em itens, prazo e tokens, e as pendências. **Custo e
-  confiança** traz os tokens, quanto custariam a preço de API e para
+  escopo com o preço em itens, prazo e tokens, e as pendências. A visão
+  **Custo e confiança** traz os tokens, quanto custariam a preço de API e para
   onde foram, quanto falta gastar, os testes, as revisões de código, a
   segurança, os riscos e os atalhos deliberados no código. O painel é
   escrito para quem não lê código, com um glossário e, ao lado de cada
@@ -592,32 +589,32 @@ O que você vai olhar, além dos relatórios:
   `.github/workflows/dashboard.yml`
   publica no GitHub Pages; `--artifact` gera um fragmento para uma página
   hospedada, como um Artifact do claude.ai.
-- **O estado em poucas linhas**: `python3 scripts/status.py`, o mesmo
+- O estado em poucas linhas: `python3 scripts/status.py`, o mesmo
   resumo que o agente lê ao começar uma sessão.
-- **Todas as verificações**: `scripts/check-all.sh`, as mesmas do CI. Falha
+- Todas as verificações: `scripts/check-all.sh`, as mesmas do CI. Falha
   com teste quebrado, link quebrado, id que não existe, painel sem
   registro, mudança sem linha no HISTORY ou sem entrada no log do projeto,
   e arquivo sem licença.
-- **A revisão automática**: um comentário em cada pull request,
+- A revisão automática: um comentário em cada pull request,
   atualizado a cada push: aprovada, aprovada com pontos para ler, ou
   bloqueada, com a cobertura, a severidade, o arquivo, as linhas e a
   sugestão de cada apontamento, e as mudanças de comportamento.
-  Roda no seu plano Claude Pro ou Max. O instalador liga a revisão; num
+  Roda no seu plano Claude Pro ou Max. O instalador liga a revisão. Num
   projeto feito de outro jeito, rode `scripts/setup-github.sh`, que salva
   o token do `claude setup-token` como o segredo `CLAUDE_CODE_OAUTH_TOKEN`
   e torna obrigatória a verificação `Review` na `main`, com "Require
   review from Code Owners", para que um pull request não consiga desligar
   a revisão para si mesmo (`docs/kit.md` do modelo, "The automatic
   review"). Sem o segredo, a revisão é pulada com um aviso.
-- **Os registros**: `docs/decisions.md`, `docs/backlog/deferred.tsv`,
+- Os registros: `docs/decisions.md`, `docs/backlog/deferred.tsv`,
   `docs/project-log.md` (com `docs/log/`), `docs/lessons.md` e
   `HISTORY.md` (com `changes/`).
-- **O que o projeto sabe**: `python3 scripts/brain.py find PALAVRAS`, ou
+- O que o projeto sabe: `python3 scripts/brain.py find PALAVRAS`, ou
   o índice de notas em `docs/brain/README.md`. As notas são Markdown
   puro, então também abrem como cofre no Obsidian ou em qualquer editor.
 
 Para manter um projeto em dia com o kit, rode `install.sh update` nele e
-depois diga ao agente "atualize o kit"; ele traz as regras, as skills e as
+depois diga ao agente "atualize o kit". Ele traz as regras, as skills e as
 verificações novas sem perder o que foi ajustado ao projeto
 ([INSTALACAO.md](INSTALACAO.md#atualizar)).
 
@@ -625,9 +622,10 @@ verificações novas sem perder o que foi ajustado ao projeto
 
 O `AGENTS.md` da raiz tem as regras para trabalhar no kit, e o
 `HISTORY.md` as versões. Depois de uma mudança, `tools/build-kit.py`
-refaz os .zip das skills e a cópia da revisão automática do próprio kit
-(os pull requests do kit são revisados como os de um projeto, depois que o
-secret `CLAUDE_CODE_OAUTH_TOKEN` for cadastrado no repositório do kit), e `tools/test-kit.sh` cria um projeto a partir
+refaz os .zip das skills e a cópia da revisão automática do próprio kit.
+Os pull requests do kit são revisados como os de um projeto, depois que o
+secret `CLAUDE_CODE_OAUTH_TOKEN` for cadastrado no repositório do kit. O
+`tools/test-kit.sh` cria um projeto a partir
 do modelo numa pasta temporária, roda as verificações e testa cada
 proteção contra o erro que ela existe para pegar. O CI roda o mesmo
 teste.
@@ -660,8 +658,7 @@ daquele projeto: objetivos e decisões, inventários e matrizes de paridade,
 arquitetura e regras de camadas, catálogo de extensões ODF, testes de
 interface, fuzzing, Flatpak, site e mockups. Aparecem aqui só como a regra
 geral que seguiam ("padrões primeiro, toda extensão documentada";
-"respeitar as fronteiras da arquitetura"). O Desk não tinha um guia de tom
-de voz separado: o `docs/writing-style.md` foi escrito a partir do estilo
+"respeitar as fronteiras da arquitetura"). O Desk não tinha um guia de tom de voz separado. O `docs/writing-style.md` foi escrito a partir do estilo
 dos documentos dele e das suas regras de relatório. Também não tinha
 modelos de PR e de issue: os daqui seguem o CONTRIBUTING.md dele.
 
@@ -684,7 +681,7 @@ está instalada. O painel cita os dois no rodapé, e em nenhum outro lugar.
 
 A revisão e a auditoria de segurança (`security-audit`, `security-review`)
 adaptam o [security-audit](https://github.com/cloudflare/security-audit-skill),
-da Cloudflare, Inc., sob a licença MIT; o texto original fica como está,
+da Cloudflare, Inc., sob a licença MIT. O texto original fica como está,
 com a licença, na pasta da skill. O painel o cita no rodapé.
 
 A entrevista com o maker, o protótipo, o diagnóstico de bugs e o roteiro

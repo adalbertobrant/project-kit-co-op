@@ -227,3 +227,18 @@
   invariants, with one rule for a team.
 - The original's question to GitHub whether main requires the checks is
   left out. The setup scripts already say when GitHub Free has no rules.
+
+### 2026-12-14: the backlog of S8 at zero (#88)
+
+- Asked by Brahm: "Fazer o merge do PR 87" on the card, then the two
+  backlog rows of S8 announced with it.
+- B-055: on GitLab and Gitea, `review-ci.sh` fails when the merge
+  request does not target the default branch, as the GitHub workflow
+  does. The CI gives that branch (`CI_DEFAULT_BRANCH`, and the
+  repository's `default_branch` on Gitea), so no API call is needed.
+- B-056: the kit's own pages pass `check-prose.py`. Almost every failure
+  was a bold label, now plain text. LEIA-ME.md and INSTALL-AGENT.md
+  had too many long sentences, and some were split. `tools/test-kit.sh`
+  checks the pages, the guides included.
+- With both rows done, S8 has no open item and no open backlog row. The
+  close of the phase (`close-phase`) comes next.

@@ -98,6 +98,11 @@ skill).
   runs `scripts/check-all.sh` and refuses a push while it fails; in a
   team it still only warns, and the service refuses. The user-level
   rules are shorter (S-094) (#87).
+* Fixed: on GitLab and Gitea the automatic review fails when the pull
+  request does not target the default branch, as on GitHub (B-055) (#88).
+* Changed: the kit's own pages (README, LEIA-ME, the manuals and the
+  landing page) pass the prose check of the template, and
+  `tools/test-kit.sh` checks them (B-056) (#88).
 
 ## Changes in 1.0.0 (2026-12-08)
 
