@@ -53,6 +53,7 @@ TEST_DIRS = {'test', 'tests', '__tests__', 'e2e'}
 TEST_NAME = re.compile(r'^test_|_test\.|\.test\.|\.spec\.|_spec\.|[a-z0-9]Tests?\.|^tests?\.rs$')
 # A module of unit tests written in a Rust file: its attribute, maybe others, then `mod name {`.
 RUST_TESTS = re.compile(r'#\[cfg\(test\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{')
+WORDS = re.compile(r'[\w-]+')        # the words an id stands alone in
 CRITERION = re.compile(r'^\s*[-*]?\s*(AC-\d+)\b', re.M)
 LEGACY_HEAD = ('# Items done before scripts/check-evidence.py existed, written by its first run.\n'
                '# They are not asked for evidence. An id leaves when its item gets its evidence;\n'
@@ -125,19 +126,17 @@ NO_TESTS = ('the project runs no check of its language: add its tests to scripts
 
 
 def runs_tests():
-    """Whether the project runs a check of its own: a step in scripts/project-checks.sh,
-    or, in a project of kit 1.x, a step of check-all.sh before the checks of the kit."""
-    found = False
-    for name, cut in (('project-checks.sh', None), ('check-all.sh', "step 'Backlog register'")):
+    """Whether the project runs a check of its own: a step in scripts/project-checks.sh, or, in a
+    project of kit 1.0 that has none, a step of check-all.sh before the first check of the kit."""
+    for name in ('project-checks.sh', 'check-all.sh'):
         try:
             text = (ROOT / 'scripts' / name).read_text(encoding='utf-8')
         except OSError:
             continue
-        found = True
-        own = text.split(cut)[0] if cut else text
-        if re.search(r"^\s*step\s+['\"]", own, re.M):
-            return True
-    return not found            # no script to judge: say nothing
+        if name == 'check-all.sh':
+            text = re.split(r"^step '(?:The team|Backlog register)'", text, maxsplit=1, flags=re.M)[0]
+        return bool(re.search(r"^\s*step\s+['\"]", text, re.M))
+    return True                 # no script to judge: say nothing
 
 
 def survey():
@@ -160,18 +159,27 @@ def survey():
             if body:
                 tests[path] = body
 
-    def evidence(item):
-        """The first file that is evidence of the item, or None."""
-        cited = re.compile(rf'(?<![\w-]){re.escape(item)}(?![\w-])')
-        for path, text in tests.items():
-            if cited.search(text):
-                return path
-        for path in all_files:
-            if cited.search(path.name) and SPECS not in path.parents and INVENTORY not in path.parents:
-                return path
-        return None
-
-    return items, {item: evidence(item) for item in items}, tests, owners
+    # One pass over the files, whatever the number of items: an id is cited where it stands alone
+    # in a test, and names a file when the name starts a word with it (F-012-export.md, F-012.png).
+    found = {}
+    for path, text in tests.items():
+        for item in set(WORDS.findall(text)) & owners.keys():
+            found.setdefault(item, path)
+    for path in all_files:
+        if SPECS in path.parents or INVENTORY in path.parents:
+            continue
+        for word in WORDS.findall(path.name):
+            parts = word.split('-')
+            for n in range(1, len(parts) + 1):
+                if '-'.join(parts[:n]) in owners:
+                    found.setdefault('-'.join(parts[:n]), path)
+    for item in items:          # an id with other characters than these: searched alone, as it is
+        if item not in found and not WORDS.fullmatch(item):
+            cited = re.compile(rf'(?<![\w-]){re.escape(item)}(?![\w-])')
+            found[item] = next((p for p, t in tests.items() if cited.search(t)), None) or next(
+                (p for p in all_files if cited.search(p.name) and SPECS not in p.parents
+                 and INVENTORY not in p.parents), None)
+    return items, {item: found.get(item) for item in items}, tests, owners
 
 
 def coverage():

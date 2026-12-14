@@ -93,6 +93,9 @@ def red_checks():
         try:
             done = subprocess.run([sys.executable, str(ROOT / 'scripts' / args[0]), *args[1:]], cwd=ROOT,
                                   capture_output=True, text=True, timeout=left)
+        except subprocess.TimeoutExpired:
+            out.append(f'Not run, for lack of time: {name} and the checks after it.')
+            break
         except (OSError, subprocess.SubprocessError):
             continue
         if done.returncode:

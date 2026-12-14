@@ -103,6 +103,21 @@ skill).
 * Changed: the kit's own pages (README, LEIA-ME, the manuals and the
   landing page) pass the prose check of the template, and
   `tools/test-kit.sh` checks them (B-056) (#88).
+* Fixed: an update of the kit merges against the commit the project was
+  made from, which `docs/kit.toml` now names, instead of the first commit
+  of its version (#89).
+* Fixed: `check-evidence.py` counts a parity document or a capture named
+  after its item with words after the id, warns when the project runs no
+  test of its own, and reads each file once (#89).
+* Fixed: on a page written before the prose check, a change fails a
+  measure of the whole page only when it makes it worse (#89).
+* Fixed: a value with a line break is refused by `init-project.sh` and
+  `scripts/update-kit.py`, and `docs/kit.toml` waits for the leader like
+  the rules (S-038) (#89).
+* Fixed: `forge.py protect` saves the required checks before the
+  protection of main, and the state report names a fast check that ran
+  out of time (#89).
+* Changed: phase S8 is closed (#89).
 
 ## Changes in 1.0.0 (2026-12-08)
 

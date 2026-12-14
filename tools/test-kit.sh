@@ -200,6 +200,7 @@ for bad in '--dashboard-lang pt' '--timezone Mars/Olympus' '--repo not-a-repo' '
     # shellcheck disable=SC2086  # each $bad is an option and its value
     must_fail "init-project.sh $bad" 'changed nothing' ./init-project.sh --name Acme $bad </dev/null
 done
+must_fail 'init-project.sh with a line break in a value' 'line break' ./init-project.sh --name $'Acme\nx' </dev/null
 [ -e init-project.sh ] && has "$(cat AGENTS.md)" '{{PROJECT_NAME}}' && [ ! -e .github/CODEOWNERS ] \
     || fail 'a refused init-project.sh changed files'
 
@@ -575,6 +576,16 @@ must_fail 'a block after the one an HTML exception covers' 'forbidden-word' pyth
     <<<'<p>First.</p><!-- prose: ok: quotes it --><p>The maker.</p><p>The maker again.</p>'
 cp "$WORK/glossary.md" docs/brain/glossary.md
 python3 scripts/check-prose.py --all >/dev/null || fail 'the pages of the template fail the prose check'
+# A page written before the check: an edit that leaves a measure of the whole page as it was, or
+# better, passes; one that makes it worse fails.
+long='The page that the team wrote long before this check came to the kit goes on in one sentence that runs past the length the style sets for a sentence.'
+for i in 1 2 3; do printf '%s\n\nThe page is old.\n\n' "$long"; done >docs/old-page.md
+git add docs/old-page.md && git commit -qm 'An old page'
+printf '\nIt is short.\n' >>docs/old-page.md
+case $(python3 scripts/check-prose.py --base HEAD) in *'old-page.md:0: FAIL'*) fail 'an edit that leaves the share of long sentences lower' ;; esac
+printf '\n%s\n\n%s\n' "$long" "$long" >>docs/old-page.md
+must_fail 'an edit that adds to the share of long sentences' 'old-page.md:0: FAIL long' python3 scripts/check-prose.py --base HEAD
+git rm -qf docs/old-page.md && git commit -qm 'Without the old page'
 # S-089: the commands of the records take the next id, check what they get, and write it where it belongs.
 for f in docs/backlog/deferred.tsv docs/lessons.md docs/decisions.md docs/inventory/main.tsv; do cp "$f" "$WORK/${f//\//_}"; done
 out=$(python3 scripts/kit.py defer 'The export to CSV' --reason 'Waits for the format' --to P1 --rows F-002)
@@ -600,6 +611,7 @@ git checkout -q -- docs/decisions && rm -f docs/decisions/D-004.md
 # S-091 (AC-1): an item done with nothing that shows it works fails, and the message names its owner.
 cp docs/inventory/main.tsv "$WORK/inv.tsv"
 python3 scripts/check-evidence.py >/dev/null || fail 'check-evidence.py on the items done that a test cites'
+has "$(python3 scripts/check-evidence.py 2>&1)" 'runs no check of its language'   # no step in project-checks.sh
 python3 scripts/kit.py done F-002 >/dev/null && sed -i 's/^\(F-002\t.*\tP1\t\)-\t/\1ana\t/' docs/inventory/main.tsv
 must_fail 'an item done with nothing that shows it works' 'F-002 (owner ana) is Done and nothing shows it works' \
     python3 scripts/check-evidence.py
@@ -607,7 +619,10 @@ must_fail 'the same in check-all.sh' 'F-002 (owner ana)' scripts/check-all.sh
 echo '# F-002: the export to CSV' >tests/test_export.py
 has "$(python3 scripts/kit.py done F-002)" 'F-002	evidence: tests/test_export.py'
 python3 scripts/check-evidence.py >/dev/null || fail 'an item done that a test cites'
-rm tests/test_export.py && cp "$WORK/inv.tsv" docs/inventory/main.tsv
+# A parity document named after the item, with words after its id, shows it too.
+rm tests/test_export.py && mkdir -p docs/parity && echo 'Same as the old export.' >docs/parity/F-002-export.md
+has "$(python3 scripts/kit.py done F-002)" 'F-002	evidence: docs/parity/F-002-export.md'
+rm -r docs/parity && cp "$WORK/inv.tsv" docs/inventory/main.tsv
 # S-093 (AC-1): two pull requests merged in either order write both lines in HISTORY.md and the
 # log, from their titles and descriptions, with nothing written by their authors.
 for order in '11 12' '12 11'; do
@@ -2399,9 +2414,12 @@ echo 'ok'
 step 'An update of the kit merges in three ways and keeps what the project fitted'
 # S-087: a copy of the kit with its history, at the version of the project and at a newer one.
 mkdir "$WORK/kit-copy" && cp -R "$KIT/project-template" "$WORK/kit-copy/project-template"
-cd "$WORK/kit-copy" && git init -q && git add -A && git commit -qm 'The kit as the project has it'
+cd "$WORK/kit-copy" && git init -q && git add -A && git commit -qm 'The kit at the start of a version'
+# One version spans the commits of a phase: the project is made from a later one, and names it.
+sed -i 's/^FAST_SECONDS = 12$/FAST_SECONDS = 13/' project-template/scripts/status.py
+git commit -qam 'Later in the same version' && made=$(git rev-parse HEAD)
 cp -R project-template "$WORK/updated" && cd "$WORK/updated" && git init -q -b main
-./init-project.sh --name Acme --summary 'a tool' --owner Ana --leader ana --repo ana/acme --repo-lang English \
+KIT_COMMIT=$made ./init-project.sh --name Acme --summary 'a tool' --owner Ana --leader ana --repo ana/acme --repo-lang English \
     --owner-lang English --dashboard-lang en --timezone UTC --license MIT </dev/null >/dev/null 2>&1 || fail 'the project to update'
 git add -A && git commit -qm 'The project'
 sed -i 's/^MAX_ITEMS = 8 /MAX_ITEMS = 6 /' scripts/status.py                   # fitted by the project
@@ -2410,7 +2428,7 @@ sed -i 's#^<!-- project end -->#Run the tests with make test.\n&#' AGENTS.md    
 git rm -q docs/specs/README.md                                                  # a page of the kit it did not want
 git commit -qam 'Fitted'
 cd "$WORK/kit-copy/project-template"
-sed -i 's/^FAST_SECONDS = 12$/FAST_SECONDS = 15/' scripts/status.py && echo '# new in the kit' >>scripts/brain.py
+sed -i 's/^FAST_SECONDS = 13$/FAST_SECONDS = 15/' scripts/status.py && echo '# new in the kit' >>scripts/brain.py
 echo '# new in the kit' >>scripts/project-checks.sh && echo '# new in the kit' >>docs/specs/README.md
 echo '# a new script' >scripts/new-script.sh && sed -i 's/^| Kit version | [^|]* |/| Kit version | 9.9.0 |/' docs/kit.md
 git add -A && git commit -qm 'A newer kit'
@@ -2427,16 +2445,22 @@ has "$(cat AGENTS.md)" 'Run the tests with make test.'
 [ ! -e docs/specs/README.md ] && has "$out" 'docs/specs/README.md' || fail 'a page the project deleted came back'
 grep -q '^scripts/brain.py	' docs/kit-files.tsv || fail 'docs/kit-files.tsv after the update'
 has "$(cat .github/CODEOWNERS)" '/docs/team.toml @ana'
+grep -q "^commit = \"$(git -C "$WORK/kit-copy" rev-parse HEAD)\"$" docs/kit.toml || fail 'the commit of the kit after the update'
 # The same lines changed on both sides: the conflict is marked, and check-docs.py fails until it is solved.
 git checkout -q . && git clean -qfd
-sed -i 's/^FAST_SECONDS = 12$/FAST_SECONDS = 10/' scripts/status.py && git commit -qam 'Fitted again'
+sed -i 's/^FAST_SECONDS = 13$/FAST_SECONDS = 10/' scripts/status.py && git commit -qam 'Fitted again'
 must_fail 'a conflict of an update' 'scripts/status.py' python3 scripts/update-kit.py "$WORK/kit-copy/project-template"
 must_fail 'a conflict left in a file' 'a conflict of a merge is not resolved' python3 scripts/check-docs.py
 git checkout -q . && git clean -qfd
+# S-038: a value with a line break would turn the rest of a script's header comment into code.
+sed -i 's/^name = .*/name = "Acme\\nprint(1)"/' docs/kit.toml
+must_fail 'a value with a line break' 'name has a line break' python3 scripts/update-kit.py "$WORK/kit-copy/project-template"
+git checkout -q docs/kit.toml
 # A project made before 1.1.0 has no docs/kit.toml: --values reads the values back from its files.
 cp docs/kit.toml "$WORK/kit.toml" && git rm -q docs/kit.toml
 python3 scripts/update-kit.py "$WORK/kit-copy/project-template" --values >/dev/null || fail 'update-kit.py --values'
-diff "$WORK/kit.toml" docs/kit.toml >/dev/null || fail 'the values read back differ from the ones given'
+grep -v '^commit = \|^# The commit of the kit' "$WORK/kit.toml" | diff - docs/kit.toml >/dev/null \
+    || fail 'the values read back differ from the ones given'
 must_fail 'values written twice' 'exists already' python3 scripts/update-kit.py "$WORK/kit-copy/project-template" --values
 cd "$WORK"
 echo 'ok'

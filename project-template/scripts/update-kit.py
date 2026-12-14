@@ -103,7 +103,8 @@ NOT_STARTED = re.compile(r'<!-- kit:not-started begin -->.*?<!-- kit:not-started
 
 
 def values():
-    """The values of docs/kit.toml, or the reason they cannot be read."""
+    """The values of docs/kit.toml and the kit's commit it names (None without one), or the reason
+    they cannot be read."""
     path = ROOT / 'docs' / 'kit.toml'
     try:
         data = tomllib.loads(path.read_text(encoding='utf-8'))
@@ -114,7 +115,10 @@ def values():
     missing = [key for key, _, _ in OPTIONS if key not in project]
     if missing:
         sys.exit(f'update-kit.py: docs/kit.toml has no {", ".join(missing)} in [project]')
-    return project, agents
+    odd = [key for key, _, _ in OPTIONS if re.search(r'[\x00-\x1f\x7f]', str(project[key]))]
+    if odd:         # S-038: the values fill the comments of the scripts, where a line break would make code
+        sys.exit(f'update-kit.py: in docs/kit.toml, {", ".join(odd)} has a line break or another control character')
+    return project, agents, data.get('kit', {}).get('commit')
 
 
 def render(template, project, agents, into):
@@ -136,18 +140,24 @@ def render(template, project, agents, into):
         sys.exit(f'update-kit.py: the template could not be filled:\n{done.stdout}{done.stderr}')
 
 
-def old_template(template, version, into):
-    """The template of the kit VERSION as it was, unfilled, from the git history of the copy of the kit;
-    None when the copy has no history to take it from."""
-    if not version:
-        return None
+def old_template(template, version, into, commit=None):
+    """The template of the kit as the project has it, unfilled, from the git history of the copy of the
+    kit: at COMMIT (docs/kit.toml) or, without it, at the first commit of VERSION; None when the copy
+    has no history to take it from."""
     kit = template.parent
-    found = subprocess.run(['git', '-C', str(kit), 'log', '--reverse', '--format=%H',
-                            f'-S| Kit version | {version} |', '--', 'project-template/docs/kit.md'],
-                           capture_output=True, text=True)
-    commit = found.stdout.split()[0] if found.returncode == 0 and found.stdout.split() else None
-    tar = subprocess.run(['git', '-C', str(kit), 'archive', commit, 'project-template'],
-                         capture_output=True) if commit else None
+
+    def archive(ref):
+        return subprocess.run(['git', '-C', str(kit), 'archive', ref, 'project-template'], capture_output=True)
+
+    tar = archive(commit) if commit else None
+    if (not tar or tar.returncode) and version:
+        # Only near the project's: one version spans the commits of a phase. A project made by install.sh
+        # from 1.1.0 on names its commit, and each update names the next one.
+        found = subprocess.run(['git', '-C', str(kit), 'log', '--reverse', '--format=%H',
+                                f'-S| Kit version | {version} |', '--', 'project-template/docs/kit.md'],
+                               capture_output=True, text=True)
+        first = found.stdout.split()[0] if found.returncode == 0 and found.stdout.split() else None
+        tar = archive(first) if first else None
     if not tar or tar.returncode:
         return None
     (into / 'old').mkdir()
@@ -155,10 +165,10 @@ def old_template(template, version, into):
     return into / 'old' / 'project-template'
 
 
-def base_template(template, version, project, agents, into):
+def base_template(template, version, project, agents, into, commit=None):
     """The template of the project's kit version, filled like the new one: the base of the three-way
     merge. None when the copy of the kit has no git history to take it from."""
-    old = old_template(template, version, into)
+    old = old_template(template, version, into, commit)
     if old is None:
         return None
     try:
@@ -284,6 +294,24 @@ def write_manifest(names):
         '# Written by scripts/update-kit.py; never by hand.\n' + ''.join(r + '\n' for r in rows), encoding='utf-8')
 
 
+COMMIT_LINES = re.compile(r'^# The commit of the kit this project has.*\n|^commit = .*\n', re.M)
+
+
+def record_commit(template):
+    """Names in docs/kit.toml the kit's commit just brought in, the base of the next update; takes the
+    name out when the copy of the kit has none, or changes not committed in its template."""
+    def kit_git(*args):
+        return subprocess.run(['git', '-C', str(template.parent), *args], capture_output=True, text=True)
+    head = kit_git('rev-parse', 'HEAD')
+    dirty = kit_git('status', '--porcelain', '--', 'project-template').stdout.strip()
+    path = ROOT / 'docs' / 'kit.toml'
+    text = COMMIT_LINES.sub('', path.read_text(encoding='utf-8'))
+    if head.returncode == 0 and not dirty:
+        line = f'# The commit of the kit this project has; scripts/update-kit.py writes it.\ncommit = "{head.stdout.strip()}"\n'
+        text = text.replace('[kit]\n', '[kit]\n' + line, 1) if '[kit]\n' in text else text + '\n[kit]\n' + line
+    path.write_text(text, encoding='utf-8')
+
+
 def kit_now():
     """The files of the kit in this project, by the list KIT."""
     found = [k for k in KIT if not k.endswith('/') and (ROOT / k).is_file()]
@@ -335,13 +363,13 @@ def main():
         sys.exit(f'update-kit.py: {args.template} is not the folder project-template of the kit')
     if args.values:
         return values_cmd(template)
-    project, agents = values()
+    project, agents, commit = values()
     changed, added, gone, verbatim, merged, conflicts, declined = [], [], [], [], [], [], []
     with tempfile.TemporaryDirectory() as tmp:
         new = pathlib.Path(tmp) / 'template'
         render(template, project, agents, new)
         old = args.base.resolve() if args.base else base_template(template, version_of(ROOT), project, agents,
-                                                                   pathlib.Path(tmp))
+                                                                   pathlib.Path(tmp), commit)
         if old is None:
             print('No template of the kit ' + (version_of(ROOT) or '?') + ' in the history of this copy: the kit\'s '
                   'files are copied over the project\'s (clone the kit with --filter=blob:none to merge them).')
@@ -418,6 +446,7 @@ def main():
             gone.append(rel)
     if not args.dry_run:
         write_manifest(verbatim)
+        record_commit(template)
     if not args.dry_run and (ROOT / '.github' / 'CODEOWNERS').exists():      # from docs/team.toml, by the new kit
         subprocess.run([sys.executable, 'scripts/team.py', 'codeowners', '--write'], cwd=ROOT, capture_output=True)
     if not args.dry_run and 'docs/brain/README.md' in changed + added + merged + conflicts:
