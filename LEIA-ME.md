@@ -163,6 +163,52 @@ os comandos para copiar e uma ilustração de cada tela, e o
 | `tools/`, `AGENTS.md`, `HISTORY.md` | Para trabalhar no próprio kit: as regras, o script que refaz os .zip, o teste que cria um projeto a partir do modelo e as versões do kit | Quem altera o kit |
 | `site/` | A landing page, os guias e os manuais do kit, em português do Brasil e em inglês, com tema claro e escuro | Publicada a partir da `main`, no GitHub Pages |
 
+## Um ponto de partida
+
+O kit é onde um projeto começa. Depois que ele começou um projeto novo,
+ou entrou num projeto em andamento, o projeto é do time e cresce a
+partir dali. O time muda as regras, acrescenta funcionalidades e skills,
+ou tira as partes que não quer. O projeto continua funcionando com o que
+ficou, e não precisa de um kit mais novo para continuar saudável: peça
+ao agente uma revisão de código, uma auditoria de segurança
+(`security-audit`) ou a causa de um bug (`diagnose-bug`), e ele procura
+bugs e problemas de segurança no projeto inteiro, inclusive nos arquivos
+do próprio kit.
+
+O time ainda pode atualizar o projeto quando uma versão mais nova trouxer
+algo que ele queira (`coop-kit update` e depois "atualize o kit" para o
+agente), mas nada obriga. A atualização é um pull request só dela, da
+classe das regras, que o líder aprova. Um projeto novo é diferente:
+comece pelo kit mais novo. O `coop-kit new`, o `coop-kit existing`, o
+`coop-kit join` e o `coop-kit` sozinho o trazem para o `~/.coop-kit`
+antes de instalar.
+
+## O que mudou da 1.0 para a 1.1
+
+A versão 1.1 traz as melhorias do Project Kit original até a 2.0.10 que
+servem a um time. Cada parte estrutural esperou o sim do dono à proposta
+dela (D-058), e o [docs/upstream.md](docs/upstream.md) diz o que foi
+trazido e por quê.
+
+| | 1.0 | 1.1 |
+| --- | --- | --- |
+| Os arquivos do kit e os do projeto | O agente juntava uma atualização página por página | O `docs/kit.toml` guarda os valores e o commit do kit do projeto, e o `scripts/update-kit.py` junta um kit mais novo em três vias, mantendo as regras, as verificações e as páginas do próprio projeto |
+| Estrutura em volta do modelo | Um jeito só para todo modelo | Dois perfis: `guided`, com os passos do `docs/guided.md` a cada tarefa, entre eles os do time, e `frontier`, só com as regras; um por projeto (D-062) |
+| As regras | `AGENTS.md` de 12 KB | 7 KB, com todas as regras de um time; as skills por momento foram para o `docs/guided.md` |
+| HISTORY e log do projeto | Um fragmento por pull request | No GitHub, o título e a descrição de cada pull request, copiados da main pelo `scripts/history.py`; o GitLab e o Gitea mantêm os fragmentos |
+| Decisões, pendências, lições | Três skills | Os comandos `kit.py decide`, `defer`, `lesson` e `done`, que pegam o próximo id do time |
+| Um item pronto | Marcado como pronto | O `scripts/check-evidence.py` pede um teste, um documento de paridade ou uma captura que cite o id dele |
+| Escrita | A skill `humanizer` | O `scripts/check-prose.py` reprova os sinais de texto de IA, e a `fix-prose` mostra como corrigir |
+| A revisão no computador | Toda mudança | Com a revisão automática ligada, só uma mudança grande, um caminho sensível, uma dependência, uma migração, um contrato, o time ou as regras (D-060) |
+| Verificação vermelha e a main | O serviço | O serviço, num time (D-061); uma pessoa sozinha, sem remoto, tem um hook `pre-push` que recusa o push enquanto o `check-all.sh` falha |
+| Os agentes | Gemini CLI, OpenCode 1 | Antigravity no lugar do Gemini CLI, e OpenCode 2 |
+
+Um projeto da 1.0 que queira a 1.1, o que é opcional: rode `coop-kit
+update` na pasta dele e diga ao agente "atualize o kit". A atualização
+junta o kit novo ao que o projeto ajustou, marca cada conflito em vez de
+sobrescrever e vai num pull request só dela. O
+[HISTORY.md](HISTORY.md) traz cada mudança.
+
 ## Como ele funciona
 
 O kit deixa ao agente o como planejar e programar, que um bom modelo faz
@@ -199,7 +245,11 @@ serve.
   para ele, e um modelo revisa um por um, sem deixar arquivo de fora. O
   agente revisa a própria mudança antes de abrir o pull request (um hook
   recusa o `gh pr create` até lá), e um modelo que não escreveu a mudança
-  revisa de novo no pull request. Cada apontamento é crítico, alto, médio
+  revisa de novo no pull request. Com a revisão automática ligada, uma
+  mudança pequena de código vai direto para a revisão do CI; uma mudança
+  grande, um caminho sensível, uma dependência, uma migração, um
+  contrato, o time e as regras continuam passando pelas duas
+  (`scripts/review.py classify`). Cada apontamento é crítico, alto, médio
   ou baixo; um crítico ou alto faz a verificação falhar, e o merge não
   acontece por engano. As duas revisões rodam no seu plano Claude Pro ou
   Max, sem chave de API, e o instalador liga tudo sozinho. Se você também
@@ -412,7 +462,7 @@ perguntar" ou "nenhum".
 | `fix-prose` | Antes de um texto que o agente escreveu entrar num commit ou ser enviado (uma página, o README, uma linha do HISTORY, uma mensagem de commit, um PR, um relatório), e sempre que o `scripts/check-prose.py` falha: como reescrever cada sinal de texto de IA ou trecho longo, passivo ou monótono que a checagem aponta, sem mudar o que o texto diz |
 | `capture-lesson` | O maker corrigiu o agente, ou um erro se repetiu: a lição e a proteção |
 | `update-brain` | O agente aprendeu algo que a próxima sessão vai precisar, ou o estado aponta uma nota talvez desatualizada: a nota do assunto no Second Brain |
-| `update-from-template` | O modelo mudou, uma migração do kit original falta terminar, ou uma lição merece ir para ele |
+| `update-from-template` | O dono pede um kit mais novo (é opcional), uma migração do kit original falta terminar, ou uma lição merece ir para o modelo |
 
 Skills de fora não vêm no pacote. O `docs/kit.md` do modelo diz quando
 vale a pena adicionar uma (por exemplo a `webapp-testing`, do
@@ -607,13 +657,16 @@ O que você vai olhar, além dos relatórios:
   a revisão para si mesmo (`docs/kit.md` do modelo, "The automatic
   review"). Sem o segredo, a revisão é pulada com um aviso.
 - Os registros: `docs/decisions.md`, `docs/backlog/deferred.tsv`,
-  `docs/project-log.md` (com `docs/log/`), `docs/lessons.md` e
-  `HISTORY.md` (com `changes/`).
+  `docs/project-log.md`, `docs/lessons.md` e `HISTORY.md`. No GitHub, o
+  log e o HISTORY vêm do título e da descrição de cada pull request
+  (`scripts/history.py`); no GitLab e no Gitea, de `docs/log/` e
+  `changes/`.
 - O que o projeto sabe: `python3 scripts/brain.py find PALAVRAS`, ou
   o índice de notas em `docs/brain/README.md`. As notas são Markdown
   puro, então também abrem como cofre no Obsidian ou em qualquer editor.
 
-Para manter um projeto em dia com o kit, rode `install.sh update` nele e
+Atualizar um projeto é opcional ([Um ponto de partida](#um-ponto-de-partida)).
+Quando o time quiser uma versão mais nova, rode `install.sh update` nele e
 depois diga ao agente "atualize o kit". Ele traz as regras, as skills e as
 verificações novas sem perder o que foi ajustado ao projeto
 ([INSTALACAO.md](INSTALACAO.md#atualizar)).

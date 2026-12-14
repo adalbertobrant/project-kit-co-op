@@ -1,6 +1,6 @@
 ---
 name: update-from-template
-description: Use when the owner says the template changed or asks to finish a migration from the original Project Kit, when a phase closes, or when a lesson of this project is worth taking to the template. Brings the template's newer rules, skills and scripts into the project without losing what was fitted to it, and takes the project's proposed lessons the other way.
+description: Use when the owner asks to update the kit, says the template changed or asks to finish a migration from the original Project Kit, or when a lesson of this project is worth taking to the template. Brings the template's newer rules, skills and scripts into the project without losing what was fitted to it, and takes the project's proposed lessons the other way.
 ---
 
 # Keep the project and the template in step
@@ -12,7 +12,7 @@ of the kit it has, and the files that come from the kit.
 
 The kit was this project's starting point, and the project grows from
 there. Taking a newer version is the team's choice: the project needs
-none to keep working.
+none to keep working, so bring one in only when the owner asks.
 
 1. Get the template: `git clone --filter=blob:none` of the address
    in `docs/kit.md` into a temporary folder, or the local copy the owner

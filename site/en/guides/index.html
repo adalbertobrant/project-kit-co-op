@@ -76,7 +76,7 @@
       <li class="reveal" style="--i:0"><a class="card" href="#use"><h3>Start a project</h3><p>From a vague idea to a plan, in the first conversation.</p></a></li>
       <li class="reveal" style="--i:1"><a class="card" href="#adopt"><h3>A project that already exists</h3><p>The kit arrives on a branch, overwriting nothing.</p></a></li>
       <li class="reveal" style="--i:2"><a class="card" href="#daily"><h3>Day to day, and the pull request</h3><p>What you say, what the agent does, the gate before a PR.</p></a></li>
-      <li class="reveal" style="--i:3"><a class="card" href="#dashboard"><h3>Dashboard and updates</h3><p>Where to see the project, and how to take the newest kit.</p></a></li>
+      <li class="reveal" style="--i:3"><a class="card" href="#dashboard"><h3>Dashboard and updates</h3><p>Where to see the project, and how to take a newer kit if the team wants one.</p></a></li>
       <li class="reveal" style="--i:0"><a class="card" href="#team"><h3>A team</h3><p>Start, join, agree and divide the work.</p></a></li>
       <li class="reveal" style="--i:1"><a class="card" href="../manual/team/"><span class="tag">New</span><h3>Team manual</h3><p>An example project from start to end: collaborators, division, approvals and handoffs.</p></a></li>
     </ul>
@@ -642,11 +642,11 @@ opencode</pre><button class="copy" type="button" aria-live="polite" data-copy="c
       </div>
       <div class="reveal">
         <h3>Updating the kit</h3>
-        <p>In the terminal, the newest kit and your rules; then, in the agent, the sentence that brings the changes into the project without losing what was fitted to it:</p>
+        <p>It is optional. The kit is a starting point: the project keeps working on the kit it has, and grows from there as the team shapes it. Each new project starts from the newest kit, which <code>coop-kit new</code> fetches first. To bring a later version into a project, in the terminal, the newest kit and your rules; then, in the agent, the sentence that brings the changes in without losing what was fitted to it:</p>
         <div class="codebox"><pre id="c-update">coop-kit update</pre><button class="copy" type="button" aria-live="polite" data-copy="c-update">Copy</button></div>
         <div class="chat card anim" aria-label="Illustrative conversation">
           <p class="bubble bubble--me bubble--short" style="--d:0">Update the kit</p>
-          <div class="bubble bubble--agent" style="--d:1"><p>The project has kit 0.7.0; the newest is {{version}}. I read HISTORY: I bring in the GitLab and Gitea backends, run the checks and open a pull request alone.</p></div>
+          <div class="bubble bubble--agent" style="--d:1"><p>The project has kit 1.0.0; the newest is {{version}}. I read HISTORY, merge the new kit into what the project fitted, run the checks and open a pull request with the update alone.</p></div>
           <button class="replay" type="button" data-replay>Replay</button>
         </div>
       </div>

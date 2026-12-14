@@ -5,8 +5,8 @@
 Project Kit Co-op is the starting point for projects that a team builds
 with coding agents.
 This install manual is for the maker who installs it, and covers the three cases:
-a new project, a project already under way, and keeping both the kit and
-your projects up to date. The simplest way is a prompt to your coding
+a new project, a project already under way, and an update, which is
+optional. The simplest way is a prompt to your coding
 agent; underneath, everything is done by one script, `install.sh`, on your
 own computer. Everything runs on your Claude Pro or Max plan, with no API
 key. To run it on another provider's models or on a model on your
@@ -23,6 +23,15 @@ already knows. The [README](README.md#harness-and-grounding) explains both
 terms. The hooks are part of what the installer sets up. In an agent or
 app that runs none, the rest depends on the agent following the rules,
 and on a repository on GitHub the CI still checks each pull request.
+
+The kit is a starting point. Once a project has started from it, or
+taken it in, the project grows from there: the team changes its rules,
+adds features, or takes out what it does not want. It needs no newer kit
+to keep working. When you ask for a code review or a security audit, the
+agent looks for bugs and security problems in the whole project, the
+kit's own files included. Updating stays possible ("Update", below), and
+it is the team's choice. Start each new project from the newest kit:
+`install.sh new`, `existing` and `auto` fetch it first.
 
 ## What you need
 
@@ -79,8 +88,8 @@ Project's files), git and its remote, and your GitHub sign-in. It asks
 you once for what it cannot work out, runs `install.sh auto` with every
 value, and then
 starts the project from your brief, or adopts the kit in your code, in
-the same conversation. To update, paste the same prompt in a project that
-has the kit: it runs `install.sh update` and the `update-from-template`
+the same conversation. To update, which is optional, paste the same
+prompt in a project that has the kit: it runs `install.sh update` and the `update-from-template`
 skill. A project of the original Project Kit is left as it is, and the
 agent tells you so: moving it to the Co-op kit is `coop-kit migrate`
 ([below](#from-the-original-project-kit)).
@@ -105,8 +114,10 @@ The agent first checks where it runs:
   session), the kit goes on a branch, and the agent gives you the command
   for the GitHub part, which needs your own terminal.
 - **With a remote that is not GitHub** (GitLab, Gitea), everything is
-  installed but the automatic review and the rules of `main`, which are
-  made for GitHub.
+  installed but the automatic review and the rules of `main`, which the
+  GitHub part sets up. On GitLab and Gitea, `coop-kit gitlab` or
+  `coop-kit gitea` sets them up afterwards ([The GitLab part](#the-gitlab-part),
+  [The Gitea part](#the-gitea-part)).
 
 Two steps stay with you, in a terminal of your own, because they are
 interactive and the agent cannot type into them:
@@ -201,6 +212,10 @@ curl -fsSL https://raw.githubusercontent.com/brahm/project-kit-co-op/main/instal
 Below, `install.sh` stands for the command `coop-kit`, or for
 `install.sh` in a clone of the kit (`git clone
 https://github.com/brahm/project-kit-co-op coop-kit`) if you prefer one.
+`coop-kit new`, `coop-kit existing` and `coop-kit` alone first bring
+`~/.coop-kit` to the newest kit, so that each project starts from it. A
+clone of your own stays as it is: run `git pull` in it before a new
+project.
 
 ## What the installer finds
 
@@ -443,6 +458,10 @@ options. OpenCode reads Claude Code's files while it has no
 --tools opencode` adds the rules there too.
 
 ## Update
+
+Updating is optional. A project made from the kit keeps working as it
+is, and grows from where it started. Update it when a later version of
+the kit brought something the team wants.
 
 ```sh
 install.sh update                       # in a project, or: install.sh update path/to/project

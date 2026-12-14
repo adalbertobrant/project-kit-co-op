@@ -71,7 +71,7 @@ before one except a prototype.
 | `check-prose.py` fails on prose you wrote | `fix-prose` |
 | The owner corrects you, or a mistake repeats | `capture-lesson` |
 | You learn something the next session will need | `update-brain` |
-| The template has a newer version | `update-from-template` |
+| The owner asks for a newer kit, or a lesson is `proposed` | `update-from-template` |
 | The owner asks for a release | `release` |
 
 ## How the code is written

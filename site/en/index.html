@@ -226,6 +226,51 @@
   </div>
 </section>
 
+<!-- A starting point -->
+<section class="section section--tight" id="starting-point">
+  <div class="wrap">
+    <h2 class="reveal">A starting point, the team's from the first day</h2>
+    <p class="reveal">The kit is where a project starts. Once it has started a new project, or gone into one under way, the project grows from there as the team shapes it.</p>
+    <div class="two">
+      <div class="card reveal">
+        <p class="eyebrow">A project made with the kit</p>
+        <h3>Updating is optional</h3>
+        <p>Change the rules, add features and skills, or take out the parts the team does not want. The project needs no newer kit to keep working: ask the agent for a code review or a security audit, and it looks for bugs and security problems in the whole project, the kit's own files included. The team can still update when a later version brings something it wants, in one pull request the leader approves.</p>
+      </div>
+      <div class="card card--dark reveal">
+        <p class="eyebrow eyebrow--light">A new project</p>
+        <h3>Always the newest kit</h3>
+        <p>Start each new project from the newest version. <code>coop-kit new</code>, <code>coop-kit existing</code> and <code>coop-kit</code> fetch it into <code>~/.coop-kit</code> before they install.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- New in 1.1 -->
+<section class="section section--tight" id="new">
+  <div class="wrap">
+    <h2 class="reveal">What changed from 1.0 to 1.1</h2>
+    <p class="reveal">Version 1.1 brings the improvements of the original Project Kit up to 2.0.10 that fit a team, each structural part on the owner's yes to its proposal.</p>
+    <div class="table-wrap reveal">
+      <table class="says">
+        <thead><tr><th scope="col"></th><th scope="col">1.0</th><th scope="col">1.1</th></tr></thead>
+        <tbody>
+          <tr><td>The kit's files and the project's</td><td>The agent merged an update page by page</td><td><code>docs/kit.toml</code> keeps the project's values and kit commit, and <code>update-kit.py</code> merges a newer kit in three ways, keeping the project's own rules, checks and pages</td></tr>
+          <tr><td>Structure around the model</td><td>One way for every model</td><td>Two profiles: <code>guided</code>, with the steps of <code>docs/guided.md</code> at every task, the team's among them, and <code>frontier</code>, with the rules alone; one per project</td></tr>
+          <tr><td>The rules</td><td><code>AGENTS.md</code> of 12 KB</td><td>7 KB, with every rule of a team; the skills by moment moved to <code>docs/guided.md</code></td></tr>
+          <tr><td>HISTORY and the project log</td><td>A fragment per pull request</td><td>On GitHub, the title and the description of each pull request, copied from main by <code>history.py</code>; GitLab and Gitea keep the fragments</td></tr>
+          <tr><td>Decisions, backlog, lessons</td><td>Three skills</td><td>The commands <code>kit.py decide</code>, <code>defer</code>, <code>lesson</code> and <code>done</code>, which take the team's next id</td></tr>
+          <tr><td>An item done</td><td>Marked done</td><td><code>check-evidence.py</code> asks for a test, a parity document or a capture that cites its id</td></tr>
+          <tr><td>Writing</td><td>The <code>humanizer</code> skill</td><td><code>check-prose.py</code> fails on the signs of AI text, and <code>fix-prose</code> shows the fixes</td></tr>
+          <tr><td>The review on the computer</td><td>Every change</td><td>With the automatic review on, only a large change, a sensitive path, a dependency, a migration, a contract, the team or the rules</td></tr>
+          <tr><td>The agents</td><td>Gemini CLI, OpenCode 1</td><td>Antigravity in the place of Gemini CLI, and OpenCode 2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="banner reveal">A project of 1.0 that wants 1.1 (it is optional): run <code>coop-kit update</code> in its folder and tell the agent "update the kit". The update merges the new kit with what the project fitted, marks each conflict instead of overwriting it, and goes in one pull request alone. <a href="{{repo_url}}/blob/main/HISTORY.md">Each change</a>.</p>
+  </div>
+</section>
+
 <!-- Divider 01 -->
 <section class="divider" id="how-to-use">
   <div class="wrap divider__grid">
@@ -265,9 +310,9 @@
     <p class="reveal">It keeps the kit in <code>~/.coop-kit</code>, creates the <code>coop-kit</code> command and installs where you ran it: it finds whether the folder is empty, a project under way or one that has the kit, whether it has git and on which host, and whether <code>gh</code> is signed in. It says what it will do and asks only what it cannot find out. From then on, four commands cover everything:</p>
     <ul class="commands">
       <li class="card reveal" style="--i:0"><code class="cmd">$ coop-kit</code><p>Finds the case of the folder, says the plan and does it once you agree; <code>coop-kit detect</code> only says it</p></li>
-      <li class="card reveal" style="--i:1"><code class="cmd">$ coop-kit new my-app</code><p>A new project: a private repository on GitHub, a protected main branch, the automatic review turned on</p></li>
-      <li class="card reveal" style="--i:2"><code class="cmd">$ coop-kit existing</code><p>The kit in a project under way, on an <code>coop-kit</code> branch, without overwriting any file</p></li>
-      <li class="card reveal" style="--i:3"><code class="cmd">$ coop-kit update</code><p>Fetches the newest kit and compares it with the project's version; then you just say "update the kit"</p></li>
+      <li class="card reveal" style="--i:1"><code class="cmd">$ coop-kit new my-app</code><p>A new project from the newest kit: a private repository on GitHub, a protected main branch, the automatic review turned on</p></li>
+      <li class="card reveal" style="--i:2"><code class="cmd">$ coop-kit existing</code><p>The kit in a project under way, on a <code>coop-kit</code> branch, without overwriting any file</p></li>
+      <li class="card reveal" style="--i:3"><code class="cmd">$ coop-kit update</code><p>Fetches the newest kit and compares it with the project's version; if the team wants the changes, say "update the kit"</p></li>
     </ul>
     <p class="small reveal">With <code>--no-git</code>, only the files go in: for a folder kept without git and for a Claude Project with no repository. A remote on GitLab or Gitea gets everything but the GitHub part.</p>
     <p class="banner banner--dark reveal">Each case step by step, with the commands to copy and each screen illustrated, GitHub, other models and local AI included: <a href="guides/" style="color:var(--mint)">open the guides</a>.</p>
@@ -388,8 +433,10 @@
       <li style="--i:5"><span class="dot dot--green">6</span><strong>Close and report</strong><code>close-task-set</code></li>
     </ol>
     <div class="grid2">
-      <div class="card reveal"><h3>The state arrives by itself</h3><p>Claude Code, Codex, Antigravity, Copilot and Cursor run <code>status.py</code> when a session opens, and it already names the skill the moment calls for.</p></div>
-      <div class="card reveal"><h3>No pull request leaves without a review</h3><p>A hook refuses <code>gh pr create</code> while the change has no recorded review, or has an open critical or high finding.</p></div>
+      <div class="card reveal"><h3>The state arrives by itself</h3><p>Claude Code, Codex, Antigravity, Copilot, Cursor, Pi and OpenCode run <code>status.py</code> when a session opens. It names the skill the moment calls for, the decisions in force and the checks that are red.</p></div>
+      <div class="card reveal"><h3>No pull request leaves without a review</h3><p>A hook refuses <code>gh pr create</code> while the change needs a review and has none recorded, or has an open critical or high finding. With the automatic review on, a small change goes to the CI's review alone.</p></div>
+      <div class="card reveal"><h3>Two profiles, by the model</h3><p><code>guided</code> follows the eight steps of <code>docs/guided.md</code> at every task, the team's steps among them; <code>frontier</code> keeps the rules alone and spends fewer tokens. A team picks one for the weakest model it uses, in the line <code>profile</code> of <code>docs/kit.toml</code>.</p></div>
+      <div class="card reveal"><h3>Red checks stay out of main</h3><p>In a team, the service holds the guarantee: the ruleset of GitHub, or the CI on GitLab and Gitea. One person with no remote gets the <code>pre-push</code> hook, which refuses a push while <code>check-all.sh</code> fails.</p></div>
     </div>
   </div>
 </section>
@@ -460,7 +507,7 @@
     <div class="two two--wide">
       <div>
         <ol class="steps steps--cards">
-          <li class="card reveal"><span class="dot dot--blue">1</span><div><h3>The agent reviews first</h3><p><code>open-code-review</code> lists every file and its rules, and the agent reviews them one by one. A hook lets the pull request through only after that.</p></div></li>
+          <li class="card reveal"><span class="dot dot--blue">1</span><div><h3>The agent reviews first</h3><p><code>open-code-review</code> lists every file and its rules, and the agent reviews them one by one. A hook lets the pull request through only after that. With the automatic review on, a small change of code goes to the CI's review alone; a large one, a contract, the team and the rules still get both.</p></div></li>
           <li class="card reveal"><span class="dot dot--green">2</span><div><h3>Another model reviews in the CI</h3><p>A model that did not write the change reviews it again and comments on the pull request, with an update on every push.</p></div></li>
           <li class="card reveal"><span class="dot dot--cross">+</span><div><h3>Optionally, the other provider too</h3><p>With a Claude plan and a ChatGPT plan, the cross review has Codex review what Claude wrote, or the other way round, before the pull request. It runs on your computer, with both signed in (<a href="{{repo_url}}/blob/main/INSTALL.md#preparing-for-the-cross-review">how to prepare it</a>).</p></div></li>
         </ol>
@@ -598,7 +645,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="reveal" style="--i:1"><span class="start__n">2</span><h3>Install and create the project</h3><div class="install install--dark"><code id="cmd-start">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit-co-op/main/install.sh | sh -s -- new my-project</code><button class="copy copy--dark" type="button" aria-live="polite" data-copy="cmd-start">Copy</button></div><p class="start__alt">or, in an empty folder, paste into your agent:</p><div class="install install--dark prompt__box"><p id="prompt-start">Install Project Kit Co-op (https://github.com/brahm/project-kit-co-op) in this folder: read https://raw.githubusercontent.com/brahm/project-kit-co-op/main/INSTALL-AGENT.md and follow it. What I want to build: ...</p><button class="copy copy--dark" type="button" aria-live="polite" data-copy="prompt-start">Copy</button></div></li>
       <li class="reveal" style="--i:2"><span class="start__n">3</span><h3>Talk</h3><code>cd my-project &amp;&amp; claude</code></li>
     </ol>
-    <p class="start__say reveal">Then tell the agent, in your own words, what you want to build. It asks what it needs, does the rest, and reports what it assumed.</p>
+    <p class="start__say reveal">Then tell the agent, in your own words, what you want to build. It asks what it needs, does the rest, and reports what it assumed. From then on the project is the team's to shape, and updating the kit is up to the team.</p>
     <p class="start__req reveal">Requirements: bash, git, Python 3.11+, gh and Claude Code (Pro or Max); uv is optional, and Codex (ChatGPT) for the cross review · <a href="guides/">Guides</a> · <a href="manual/">Install manual</a> · <a href="manual/team/">Team manual</a> · <a href="{{repo_url}}">github.com/brahm/project-kit-co-op</a></p>
   </div>
 </section>

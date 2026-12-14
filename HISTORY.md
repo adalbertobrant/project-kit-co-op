@@ -120,6 +120,12 @@ skill).
 * Changed: phase S8 is closed (#89).
 * Fixed: the forecast of a plan whose phases all ended is today, not
   today plus the whole estimate (#90).
+* Changed: the README, LEIA-ME, the manuals, the guides and the landing
+  page describe 1.1: what changed from 1.0, the review sized by the
+  change, the profiles and the guarantees by place. They say the kit is a
+  starting point and updating a project is optional, as in the original
+  2.0.10; `update-from-template` runs when the owner asks, and
+  `close-phase` names a newer kit in one line (#91).
 
 ## Changes in 1.0.0 (2026-12-08)
 

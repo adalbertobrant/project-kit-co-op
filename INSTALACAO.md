@@ -4,8 +4,8 @@
 
 O Project Kit Co-op é o ponto de partida para projetos que um time faz
 com agentes de código. Este manual de instalação é para o maker que instala o kit, e cobre os três
-casos: um projeto novo, um projeto que já está em andamento, e manter o
-kit e os seus projetos atualizados. O jeito mais simples é um prompt para
+casos: um projeto novo, um projeto que já está em andamento, e uma
+atualização, que é opcional. O jeito mais simples é um prompt para
 o seu agente de código; por baixo, tudo é feito por um script só, o
 `install.sh`, no seu próprio computador. Tudo roda no seu plano Claude
 Pro ou Max, sem chave de API. Para rodar nos modelos de outro fornecedor
@@ -24,6 +24,16 @@ grounding dele no que o projeto já sabe. O
 fazem parte do que o instalador prepara. Num agente ou app que não roda
 nenhum, o resto depende de o agente seguir as regras, e num repositório
 no GitHub o CI continua conferindo cada pull request.
+
+O kit é um ponto de partida. Depois que um projeto começou com ele, ou
+o adotou, o projeto cresce a partir dali: o time muda as regras,
+acrescenta funcionalidades ou tira o que não quer. Ele não precisa de um
+kit mais novo para continuar funcionando. Quando você pede uma revisão
+de código ou uma auditoria de segurança, o agente procura bugs e
+problemas de segurança no projeto inteiro, inclusive nos arquivos do
+próprio kit. Atualizar continua possível ("Atualizar", abaixo), e é uma
+escolha do time. Comece cada projeto novo pelo kit mais novo: o
+`install.sh new`, o `existing` e o `auto` o trazem primeiro.
 
 ## O que é preciso
 
@@ -84,7 +94,8 @@ arquivos do Projeto), o git e o remoto, e o seu login no GitHub. Ele
 pergunta uma vez só o que não consegue descobrir, roda o
 `install.sh auto` com todos os valores e, na mesma conversa, começa o
 projeto a partir do seu briefing ou adota o kit no seu código. Para
-atualizar, cole o mesmo prompt num projeto que já tem o kit: ele roda o
+atualizar, o que é opcional, cole o mesmo prompt num projeto que já tem
+o kit: ele roda o
 `install.sh update` e a skill `update-from-template`. Um projeto do
 Project Kit original fica como está, e o agente avisa: passá-lo para o
 Co-op é o `coop-kit migrate` ([abaixo](#do-project-kit-original)).
@@ -109,8 +120,10 @@ Antes de tudo, o agente confere onde está rodando:
   sessão na nuvem), o kit vai para um branch, e o agente passa o comando
   da parte do GitHub, que precisa do seu próprio terminal.
 - **Com um remoto que não é o GitHub** (GitLab, Gitea), tudo é instalado
-  menos a revisão automática e as regras da `main`, que são feitas para
-  o GitHub.
+  menos a revisão automática e as regras da `main`, que a parte do
+  GitHub prepara. No GitLab e no Gitea, o `coop-kit gitlab` ou o
+  `coop-kit gitea` as prepara depois ([A parte do GitLab](#a-parte-do-gitlab),
+  [A parte do Gitea](#a-parte-do-gitea)).
 
 Dois passos ficam com você, num terminal seu, porque são interativos e o
 agente não consegue digitar neles:
@@ -206,7 +219,10 @@ curl -fsSL https://raw.githubusercontent.com/brahm/project-kit-co-op/main/instal
 Daqui em diante, `install.sh` quer dizer o comando `coop-kit`, ou o
 `install.sh` de uma cópia do kit (`git clone
 https://github.com/brahm/project-kit-co-op coop-kit`), se você preferir
-uma.
+uma. O `coop-kit new`, o `coop-kit existing` e o `coop-kit` sozinho
+primeiro levam o `~/.coop-kit` ao kit mais novo, para que cada projeto
+comece por ele. Uma cópia sua fica como está: rode `git pull` nela antes
+de um projeto novo.
 
 ## O que o instalador descobre
 
@@ -451,6 +467,10 @@ próprio; com um, `install.sh user --tools opencode` acrescenta as regras
 lá também.
 
 ## Atualizar
+
+Atualizar é opcional. Um projeto feito com o kit continua funcionando
+como está, e cresce a partir de onde começou. Atualize quando uma versão
+mais nova do kit trouxer algo que o time queira.
 
 ```sh
 install.sh update                       # num projeto, ou: install.sh update caminho/do/projeto

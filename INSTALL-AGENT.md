@@ -192,6 +192,11 @@ yet.
 
 ## Updating
 
+An update is optional for the team: the project keeps working on the
+kit it has, and grows from there as the team shapes it. The prompt,
+pasted in a project with the kit, asks for one, so run it; do not tell
+the owner that a project must keep up with the kit.
+
 When the kit is already there, `"$KIT/install.sh" auto .` runs the
 update; if the project's kit version is older, follow its
 `update-from-template` skill with `$KIT` as the template.
