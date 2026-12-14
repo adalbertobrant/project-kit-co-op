@@ -76,7 +76,7 @@
       <li class="reveal" style="--i:0"><a class="card" href="#use"><h3>Começar um projeto</h3><p>De uma ideia vaga a um plano, na primeira conversa.</p></a></li>
       <li class="reveal" style="--i:1"><a class="card" href="#adopt"><h3>Um projeto que já existe</h3><p>O kit entra num branch, sem sobrescrever nada.</p></a></li>
       <li class="reveal" style="--i:2"><a class="card" href="#daily"><h3>O dia a dia e o pull request</h3><p>O que você diz, o que o agente faz, a trava antes do PR.</p></a></li>
-      <li class="reveal" style="--i:3"><a class="card" href="#dashboard"><h3>Painel e atualização</h3><p>Onde ver o projeto, e como trazer o kit mais novo.</p></a></li>
+      <li class="reveal" style="--i:3"><a class="card" href="#dashboard"><h3>Painel e atualização</h3><p>Onde ver o projeto, e como trazer um kit mais novo se o time quiser.</p></a></li>
       <li class="reveal" style="--i:0"><a class="card" href="#team"><h3>Um time</h3><p>Começar, entrar, combinar e dividir o trabalho.</p></a></li>
       <li class="reveal" style="--i:1"><a class="card" href="../manual/time/"><span class="tag">Novo</span><h3>Manual do time</h3><p>Um projeto de exemplo do começo ao fim: colaboradores, divisão, aprovações e passagens.</p></a></li>
     </ul>
@@ -642,11 +642,11 @@ opencode</pre><button class="copy" type="button" aria-live="polite" data-copy="c
       </div>
       <div class="reveal">
         <h3>Atualizar o kit</h3>
-        <p>No terminal, o kit mais novo e as suas regras; depois, no agente, a frase que traz as mudanças para o projeto sem perder o que foi ajustado a ele:</p>
+        <p>É opcional. O kit é um ponto de partida: o projeto continua funcionando com o kit que tem, e cresce a partir dali do jeito que o time o molda. Cada projeto novo começa pelo kit mais novo, que o <code>coop-kit new</code> traz primeiro. Para trazer uma versão mais nova para um projeto, no terminal, o kit mais novo e as suas regras; depois, no agente, a frase que traz as mudanças sem perder o que foi ajustado a ele:</p>
         <div class="codebox"><pre id="c-update">coop-kit update</pre><button class="copy" type="button" aria-live="polite" data-copy="c-update">Copiar</button></div>
         <div class="chat card anim" aria-label="Exemplo ilustrativo de conversa">
           <p class="bubble bubble--me bubble--short" style="--d:0">Atualize o kit</p>
-          <div class="bubble bubble--agent" style="--d:1"><p>O projeto tem o kit 0.7.0; o mais novo é {{version}}. Li o HISTORY: trago o GitLab e o Gitea, rodo as verificações e abro um pull request só com a atualização.</p></div>
+          <div class="bubble bubble--agent" style="--d:1"><p>O projeto tem o kit 1.0.0; o mais novo é {{version}}. Li o HISTORY, junto o kit novo ao que o projeto ajustou, rodo as verificações e abro um pull request só com a atualização.</p></div>
           <button class="replay" type="button" data-replay>Repetir</button>
         </div>
       </div>

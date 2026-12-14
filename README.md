@@ -157,6 +157,51 @@ review and the checks of the CI still hold at each pull request.
 | `tools/` | The build and the tests of the kit itself, which try every guard | Whoever changes the kit |
 | `site/` | The kit's landing page, the guides and the manuals, in Brazilian Portuguese and English, with a light and a dark theme | Published from `main` with GitHub Pages |
 
+## A starting point
+
+The kit is where a project starts. Once it has started a new project,
+or gone into one under way, the project belongs to its team and grows
+from there. The team changes its rules, adds features and skills, or
+takes out the parts it does not want. The project keeps working with
+what is left, and it needs no newer kit to stay sound: ask the agent for
+a code review, a security audit (`security-audit`) or the cause of a bug
+(`diagnose-bug`), and it looks for bugs and security problems in the
+whole project, the kit's own files included.
+
+A team can still update its project when a later version brings
+something it wants (`coop-kit update`, then "update the kit" to the
+agent), but nothing asks it to. The update is one pull request alone,
+of the rules class, which the leader approves. A new project is
+different: start it from the newest kit. `coop-kit new`,
+`coop-kit existing`, `coop-kit join` and `coop-kit` alone fetch it into
+`~/.coop-kit` before they install.
+
+## What changed from 1.0 to 1.1
+
+Version 1.1 brings the improvements of the original Project Kit up to
+2.0.10 that fit a team. Each structural part waited for the owner's yes
+to its proposal (D-058), and [docs/upstream.md](docs/upstream.md) gives
+what was taken and why.
+
+| | 1.0 | 1.1 |
+| --- | --- | --- |
+| The kit's files and the project's | The agent merged an update page by page | `docs/kit.toml` keeps the project's values and kit commit, and `scripts/update-kit.py` merges a newer kit in three ways, keeping the project's own rules, checks and pages |
+| Structure around the model | One way for every model | Two profiles: `guided`, with the steps of `docs/guided.md` at every task, the team's among them, and `frontier`, with the rules alone; one per project (D-062) |
+| The rules | `AGENTS.md` of 12 KB | 7 KB, with every rule of a team; the skills by moment moved to `docs/guided.md` |
+| HISTORY and the project log | A fragment per pull request | On GitHub, the title and the description of each pull request, copied from main by `scripts/history.py`; GitLab and Gitea keep the fragments |
+| Decisions, backlog, lessons | Three skills | The commands `kit.py decide`, `defer`, `lesson` and `done`, which take the team's next id |
+| An item done | Marked done | `scripts/check-evidence.py` asks for a test, a parity document or a capture that cites its id |
+| Writing | The `humanizer` skill | `scripts/check-prose.py` fails on the signs of AI text, and `fix-prose` shows the fixes |
+| The review on the computer | Every change | With the automatic review on, only a large change, a sensitive path, a dependency, a migration, a contract, the team or the rules (D-060) |
+| Red checks and main | The service | The service in a team (D-061); one person with no remote gets a `pre-push` hook that refuses a push while `check-all.sh` fails |
+| The agents | Gemini CLI, OpenCode 1 | Antigravity in the place of Gemini CLI, and OpenCode 2 |
+
+A project of 1.0 that wants 1.1, which is optional: run `coop-kit
+update` in its folder and tell the agent "update the kit". The update
+merges the new kit with what the project fitted, marks each conflict
+instead of overwriting it, and goes in one pull request alone.
+[HISTORY.md](HISTORY.md) gives each change.
+
 ## Install
 
 One line, in the folder where you keep your projects (Linux, macOS, or
@@ -177,7 +222,7 @@ what it cannot find out. After that, these commands cover everything:
 | `coop-kit` | Finds the case here, says the plan, and does it once you agree (`coop-kit detect` only says it) |
 | `coop-kit new my-app` | A new project: a private GitHub repository, `main` protected, the automatic review turned on |
 | `coop-kit existing` | The kit in a project under way, on a branch `coop-kit`, without overwriting any file |
-| `coop-kit update` | The newest kit, and the project's kit version compared with it; then tell the agent "update the kit" |
+| `coop-kit update` | The newest kit, and the project's kit version compared with it; if the team wants the changes, tell the agent "update the kit" |
 | `--no-git` | With `new` or `existing`: the files only, for a folder kept without git or a Claude Project with no repository |
 | `--cross-review on` | With `new`, `existing` or `update`: before each pull request, the other provider's CLI (Codex or Claude Code) also reviews the change; asked on a computer that has both |
 
@@ -425,7 +470,7 @@ estimate of time and tokens.
 | `close-task-set` | End of a pull request, phase or thread: review, records, checks and report |
 | `close-phase` | End of a phase: backlog to zero, checks, forecast, assumed decisions, lessons |
 | `release` | The maker asks for a release: the history brought up to date for the version in a pull request alone, then the merged commit tagged with who released it |
-| `update-from-template` | The template changed, a migration from the original kit is to finish, or a lesson is worth taking to it |
+| `update-from-template` | The owner asks for a newer kit (it is optional), a migration from the original kit is to finish, or a lesson is worth taking to the template |
 
 </details>
 
@@ -474,7 +519,11 @@ itself inside the kit's process.
 
 1. The agent reviews first. `open-code-review` lists every file of the
    change and the rules that match it, and the agent reviews them one by
-   one. A hook lets the pull request out only after that.
+   one. A hook lets the pull request out only after that. With the
+   automatic review on, a small change of code goes to the CI's review
+   alone; a large change, a sensitive path, a dependency, a migration, a
+   contract, the team and the rules still get both
+   (`scripts/review.py classify`).
 2. Another model reviews in the CI. A model that did not write the
    change reviews it again and comments on the pull request, updating the
    comment on every push.

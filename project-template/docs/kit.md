@@ -549,7 +549,11 @@ in its folder. `LICENSES/` holds the texts of those licences and
 ## Keeping in step with the template
 
 The kit was this project's starting point, and the project grows from
-there: taking a newer kit is the team's choice. The
+there as the team shapes it: it needs no newer kit to keep working, and a
+review or an audit finds bugs and security problems in the kit's files as
+in the rest. Taking a newer kit is the team's choice. The update runs
+when the owner asks for it; when a phase closes, the agent names a newer
+version in one line and takes the lessons. The
 `update-from-template` skill brings its newer rules, skills and scripts
 in with `scripts/update-kit.py`, and takes the lessons of this project
 marked `proposed` in [lessons.md](lessons.md) the other way.

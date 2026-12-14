@@ -226,6 +226,51 @@
   </div>
 </section>
 
+<!-- Um ponto de partida -->
+<section class="section section--tight" id="ponto-de-partida">
+  <div class="wrap">
+    <h2 class="reveal">Um ponto de partida, do time desde o primeiro dia</h2>
+    <p class="reveal">O kit é onde um projeto começa. Depois que ele começou um projeto novo, ou entrou num projeto em andamento, o projeto cresce a partir dali do jeito que o time o molda.</p>
+    <div class="two">
+      <div class="card reveal">
+        <p class="eyebrow">Um projeto feito com o kit</p>
+        <h3>Atualizar é opcional</h3>
+        <p>Mude as regras, acrescente funcionalidades e skills, ou tire as partes que o time não quer. O projeto não precisa de um kit mais novo para continuar funcionando: peça ao agente uma revisão de código ou uma auditoria de segurança, e ele procura bugs e problemas de segurança no projeto inteiro, inclusive nos arquivos do próprio kit. O time ainda pode atualizar quando uma versão mais nova trouxer algo que ele queira, num pull request que o líder aprova.</p>
+      </div>
+      <div class="card card--dark reveal">
+        <p class="eyebrow eyebrow--light">Um projeto novo</p>
+        <h3>Sempre o kit mais novo</h3>
+        <p>Comece cada projeto novo pela versão mais nova. <code>coop-kit new</code>, <code>coop-kit existing</code> e <code>coop-kit</code> a trazem para <code>~/.coop-kit</code> antes de instalar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Novo na 1.1 -->
+<section class="section section--tight" id="novo">
+  <div class="wrap">
+    <h2 class="reveal">O que mudou da 1.0 para a 1.1</h2>
+    <p class="reveal">A versão 1.1 traz as melhorias do Project Kit original até a 2.0.10 que servem a um time, cada parte estrutural com o sim do dono à proposta dela.</p>
+    <div class="table-wrap reveal">
+      <table class="says">
+        <thead><tr><th scope="col"></th><th scope="col">1.0</th><th scope="col">1.1</th></tr></thead>
+        <tbody>
+          <tr><td>Os arquivos do kit e os do projeto</td><td>O agente juntava uma atualização página por página</td><td>O <code>docs/kit.toml</code> guarda os valores e o commit do kit do projeto, e o <code>update-kit.py</code> junta um kit mais novo em três vias, mantendo as regras, as verificações e as páginas do próprio projeto</td></tr>
+          <tr><td>Estrutura em volta do modelo</td><td>Um jeito só para todo modelo</td><td>Dois perfis: <code>guided</code>, com os passos do <code>docs/guided.md</code> a cada tarefa, entre eles os do time, e <code>frontier</code>, só com as regras; um por projeto</td></tr>
+          <tr><td>As regras</td><td><code>AGENTS.md</code> de 12 KB</td><td>7 KB, com todas as regras de um time; as skills por momento foram para o <code>docs/guided.md</code></td></tr>
+          <tr><td>HISTORY e log do projeto</td><td>Um fragmento por pull request</td><td>No GitHub, o título e a descrição de cada pull request, copiados da main pelo <code>history.py</code>; o GitLab e o Gitea mantêm os fragmentos</td></tr>
+          <tr><td>Decisões, pendências, lições</td><td>Três skills</td><td>Os comandos <code>kit.py decide</code>, <code>defer</code>, <code>lesson</code> e <code>done</code>, que pegam o próximo id do time</td></tr>
+          <tr><td>Um item pronto</td><td>Marcado como pronto</td><td>O <code>check-evidence.py</code> pede um teste, um documento de paridade ou uma captura que cite o id dele</td></tr>
+          <tr><td>Escrita</td><td>A skill <code>humanizer</code></td><td>O <code>check-prose.py</code> reprova os sinais de texto de IA, e a <code>fix-prose</code> mostra como corrigir</td></tr>
+          <tr><td>A revisão no computador</td><td>Toda mudança</td><td>Com a revisão automática ligada, só uma mudança grande, um caminho sensível, uma dependência, uma migração, um contrato, o time ou as regras</td></tr>
+          <tr><td>Os agentes</td><td>Gemini CLI, OpenCode 1</td><td>Antigravity no lugar do Gemini CLI, e OpenCode 2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="banner reveal">Um projeto da 1.0 que queira a 1.1 (é opcional): rode <code>coop-kit update</code> na pasta dele e diga ao agente "atualize o kit". A atualização junta o kit novo ao que o projeto ajustou, marca cada conflito em vez de sobrescrever e vai num pull request só dela. <a href="{{repo_url}}/blob/main/HISTORY.md">Cada mudança</a>.</p>
+  </div>
+</section>
+
 <!-- Divisória 01 -->
 <section class="divider" id="como-usar">
   <div class="wrap divider__grid">
@@ -265,9 +310,9 @@
     <p class="reveal">Ele guarda o kit em <code>~/.coop-kit</code>, cria o comando <code>coop-kit</code> e instala onde você rodou: descobre se a pasta está vazia, se é um projeto em andamento ou se já tem o kit, se tem git e em qual host, e se o <code>gh</code> está logado. Diz o que vai fazer e pergunta só o que não consegue descobrir. Depois, quatro comandos cobrem tudo:</p>
     <ul class="commands">
       <li class="card reveal" style="--i:0"><code class="cmd">$ coop-kit</code><p>Descobre o caso da pasta, diz o plano e faz depois que você concordar; <code>coop-kit detect</code> só diz</p></li>
-      <li class="card reveal" style="--i:1"><code class="cmd">$ coop-kit new meu-app</code><p>Projeto novo: repositório privado no GitHub, main protegida, revisão automática ligada</p></li>
+      <li class="card reveal" style="--i:1"><code class="cmd">$ coop-kit new meu-app</code><p>Projeto novo, com o kit mais novo: repositório privado no GitHub, main protegida, revisão automática ligada</p></li>
       <li class="card reveal" style="--i:2"><code class="cmd">$ coop-kit existing</code><p>O kit num projeto em andamento, num branch <code>coop-kit</code>, sem sobrescrever nenhum arquivo</p></li>
-      <li class="card reveal" style="--i:3"><code class="cmd">$ coop-kit update</code><p>Traz o kit mais novo e compara com a versão do projeto; depois, é só dizer "atualize o kit"</p></li>
+      <li class="card reveal" style="--i:3"><code class="cmd">$ coop-kit update</code><p>Traz o kit mais novo e compara com a versão do projeto; se o time quiser as mudanças, é só dizer "atualize o kit"</p></li>
     </ul>
     <p class="small reveal">Com <code>--no-git</code>, entram só os arquivos: serve para uma pasta sem git e para um Projeto do Claude sem repositório. Um remoto no GitLab ou no Gitea recebe tudo menos a parte do GitHub.</p>
     <p class="banner banner--dark reveal">Cada cenário passo a passo, com os comandos para copiar e cada tela ilustrada, inclusive o GitHub, outros modelos e IA local: <a href="guias/" style="color:var(--mint)">abra os guias</a>.</p>
@@ -388,8 +433,10 @@
       <li style="--i:5"><span class="dot dot--green">6</span><strong>Fechar e relatar</strong><code>close-task-set</code></li>
     </ol>
     <div class="grid2">
-      <div class="card reveal"><h3>O estado chega sozinho</h3><p>Claude Code, Codex, Antigravity, Copilot e Cursor rodam o <code>status.py</code> ao abrir a sessão, e ele já diz qual skill o momento pede.</p></div>
-      <div class="card reveal"><h3>Um PR sem revisão não sai</h3><p>Um hook recusa o <code>gh pr create</code> enquanto a mudança não tem revisão registrada ou tem um achado crítico ou alto aberto.</p></div>
+      <div class="card reveal"><h3>O estado chega sozinho</h3><p>Claude Code, Codex, Antigravity, Copilot, Cursor, Pi e OpenCode rodam o <code>status.py</code> ao abrir a sessão. Ele diz qual skill o momento pede, as decisões em vigor e as verificações que estão vermelhas.</p></div>
+      <div class="card reveal"><h3>Um PR sem revisão não sai</h3><p>Um hook recusa o <code>gh pr create</code> enquanto a mudança precisa de revisão e não tem uma registrada, ou tem um achado crítico ou alto aberto. Com a revisão automática ligada, uma mudança pequena fica só com a revisão do CI.</p></div>
+      <div class="card reveal"><h3>Dois perfis, pelo modelo</h3><p>O <code>guided</code> segue os oito passos do <code>docs/guided.md</code> a cada tarefa, entre eles os do time; o <code>frontier</code> fica só com as regras e gasta menos tokens. O time escolhe um pelo modelo mais fraco que usa, na linha <code>profile</code> do <code>docs/kit.toml</code>.</p></div>
+      <div class="card reveal"><h3>Verificação vermelha fica fora da main</h3><p>Num time, quem garante é o serviço: o ruleset do GitHub, ou o CI no GitLab e no Gitea. Uma pessoa sozinha, sem remoto, tem o hook <code>pre-push</code>, que recusa o push enquanto o <code>check-all.sh</code> falha.</p></div>
     </div>
   </div>
 </section>
@@ -460,7 +507,7 @@
     <div class="two two--wide">
       <div>
         <ol class="steps steps--cards">
-          <li class="card reveal"><span class="dot dot--blue">1</span><div><h3>O agente revisa antes</h3><p>A <code>open-code-review</code> lista cada arquivo e as regras dele, e o agente revisa um por um. Um hook só libera o PR depois disso.</p></div></li>
+          <li class="card reveal"><span class="dot dot--blue">1</span><div><h3>O agente revisa antes</h3><p>A <code>open-code-review</code> lista cada arquivo e as regras dele, e o agente revisa um por um. Um hook só libera o PR depois disso. Com a revisão automática ligada, uma mudança pequena de código fica só com a revisão do CI; uma grande, um contrato, o time e as regras continuam com as duas.</p></div></li>
           <li class="card reveal"><span class="dot dot--green">2</span><div><h3>Outro modelo revisa no CI</h3><p>Um modelo que não escreveu a mudança revisa de novo e comenta no PR, com uma atualização a cada push.</p></div></li>
           <li class="card reveal"><span class="dot dot--cross">+</span><div><h3>Opcional: o outro fornecedor também</h3><p>Com um plano do Claude e um do ChatGPT, a revisão cruzada faz o Codex revisar o que o Claude escreveu, ou o contrário, antes do PR. Roda no seu computador, com os dois logados (<a href="{{repo_url}}/blob/main/INSTALACAO.md#preparar-a-revisão-cruzada">como preparar</a>).</p></div></li>
         </ol>
@@ -598,7 +645,7 @@ docs/backlog/deferred.tsv  B-012</span></pre>
       <li class="reveal" style="--i:1"><span class="start__n">2</span><h3>Instale e crie o projeto</h3><div class="install install--dark"><code id="cmd-start">curl -fsSL https://raw.githubusercontent.com/brahm/project-kit-co-op/main/install.sh | sh -s -- new meu-projeto</code><button class="copy copy--dark" type="button" aria-live="polite" data-copy="cmd-start">Copiar</button></div><p class="start__alt">ou, numa pasta vazia, cole no seu agente:</p><div class="install install--dark prompt__box"><p id="prompt-start">Instale o Project Kit Co-op (https://github.com/brahm/project-kit-co-op) nesta pasta: leia https://raw.githubusercontent.com/brahm/project-kit-co-op/main/INSTALL-AGENT.md e siga o procedimento. O que eu quero construir: ...</p><button class="copy copy--dark" type="button" aria-live="polite" data-copy="prompt-start">Copiar</button></div></li>
       <li class="reveal" style="--i:2"><span class="start__n">3</span><h3>Converse</h3><code>cd meu-projeto &amp;&amp; claude</code></li>
     </ol>
-    <p class="start__say reveal">E diga ao agente, com as suas palavras, o que você quer construir. Ele pergunta o que precisa, faz o resto e relata o que assumiu.</p>
+    <p class="start__say reveal">E diga ao agente, com as suas palavras, o que você quer construir. Ele pergunta o que precisa, faz o resto e relata o que assumiu. Daí em diante o projeto é do time para moldar, e atualizar o kit fica a critério do time.</p>
     <p class="start__req reveal">Requisitos: bash, git, Python 3.11+, gh e Claude Code (Pro ou Max); uv é opcional, e Codex (ChatGPT) para a revisão cruzada · <a href="guias/">Guias</a> · <a href="manual/">Manual de instalação</a> · <a href="manual/time/">Manual do time</a> · <a href="{{repo_url}}">github.com/brahm/project-kit-co-op</a></p>
   </div>
 </section>
