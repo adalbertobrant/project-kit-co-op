@@ -1184,7 +1184,8 @@ def forecast(phases, today):
             earned += p['days']
         elif p['status'] in ('in-progress', 'paused') and p['total']:
             earned += p['days'] * p['counts']['done'] / p['total']
-    left = 1 - earned / total if total else 1.0
+    # A plan whose phases all ended keeps no estimate ("Done in 2 (estimate 6)"): nothing is left.
+    left = 1 - earned / total if total else float(any(p['status'] != 'done' for p in phases))
     add = datetime.timedelta
     return {'base': base, 'left': left, 'days': days,
             'plan': {k: base + add(days=v) for k, v in days.items()},
