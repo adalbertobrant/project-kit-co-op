@@ -62,7 +62,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Compared case-folded: a checkout on macOS or Windows writes `.Claude/` into `.claude/`.
 RULES = tuple(p.casefold() for p in ('AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.claude/', '.github/', '.opencode/',
                                      '.pi/', '.opencodereview/', 'scripts/', 'docs/team.toml', 'docs/review.toml',
-                                     'docs/review.md', 'docs/working-agreements.md', 'docs/kit.md',
+                                     'docs/review.md', 'docs/working-agreements.md', 'docs/kit.md', 'docs/kit.toml',
                                      'mise.toml', '.devcontainer/', '.gitlab-ci.yml', '.gitea/'))
 PLAN = ('docs/roadmap.md', 'docs/dashboard/forecast.tsv')
 ARCHITECTURE = ('docs/architecture.md', 'docs/contracts/')

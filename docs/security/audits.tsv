@@ -10,3 +10,4 @@ date	moment	profile	scope	commit	covered	units	confirmed	needs_validation	reject
 2026-12-08	phase S5	quick	paths	5beabf35e5be	10	10	0	3	3	complete	yes	-
 2026-12-08	phase S6	quick	paths	18ad49f6385c	5	9	0	6	0	complete	yes	-
 2026-12-08	phase S7	quick	paths	0133e05d79a6	5	5	0	1	0	complete	yes	-
+2026-12-14	phase S8	quick	paths	a876310	13	13	0	1	2	incomplete	yes	-

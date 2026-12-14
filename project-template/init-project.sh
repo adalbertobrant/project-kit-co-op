@@ -91,11 +91,15 @@ YEAR=${YEAR:-$(date +%Y)}
 
 # Check the values before any file changes: a bad one found later would
 # leave the project half filled, with no placeholders left to run again on.
-python3 - "$DASH_LANG" "$TZ_" "$REPO" "$LICENSE" "$LEADER" "$YEAR" "$PROFILE" <<'PY'
+python3 - "$DASH_LANG" "$TZ_" "$REPO" "$LICENSE" "$LEADER" "$YEAR" "$PROFILE" \
+    "$NAME" "$SUMMARY" "$OWNER" "$REPO_LANG" "$OWNER_LANG" "$DASH_URL" <<'PY'
 import re, runpy, sys, zoneinfo
-lang, tz, repo, licence, leader, year, profile = sys.argv[1:]
+lang, tz, repo, licence, leader, year, profile = sys.argv[1:8]
 labels = runpy.run_path('scripts/dashboard.py')['LABELS']
-problems = []
+# A value goes into the comments of the scripts too (their SPDX header): a line break would end the
+# comment and make the rest of the value code (S-038).
+problems = [f'a value has a line break or another control character: {v!r}' for v in sys.argv[1:]
+            if re.search(r'[\x00-\x1f\x7f]', v)]
 if lang not in labels:
     problems.append(f'--dashboard-lang must be one of {", ".join(sorted(labels))}, not "{lang}"')
 try:
@@ -239,7 +243,11 @@ pathlib.Path('docs/kit.toml').write_text(
     '[project]\n' + ''.join(f'{k} = {json.dumps(os.environ[v], ensure_ascii=False)}\n' for k, v in keys)
     + f'\n[agents]\ntools = {json.dumps(os.environ["TOOLS"])}\ncopy_skills = {"true" if os.environ["COPY"] == "1" else "false"}\n'
     + f'\n[kit]\n# guided or frontier (docs/kit.md, "Profiles"): change it here when the model changes.\n'
-    + f'profile = {json.dumps(os.environ["PROFILE"])}\n',
+    + f'profile = {json.dumps(os.environ["PROFILE"])}\n'
+    # The commit of the kit the project was made from (KIT_COMMIT, given by install.sh): the base of the
+    # next update, which a version alone does not name, as one version spans the commits of a phase.
+    + (f'# The commit of the kit this project has; scripts/update-kit.py writes it.\ncommit = {json.dumps(os.environ["KIT_COMMIT"])}\n'
+       if os.environ.get('KIT_COMMIT') else ''),
     encoding='utf-8')
 PY
 [ "$RENDER" = 0 ] || exit 0

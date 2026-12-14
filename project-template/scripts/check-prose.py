@@ -478,6 +478,11 @@ def main(argv):
             lines = text.splitlines()
             if touched is not None:     # a blank line added between blocks touches none of them
                 touched = {n for n in touched if n <= len(lines) and lines[n - 1].strip()}
+                # A measure of the whole page fails the change only where the change made it worse: a page
+                # written before this check is not failed by an edit that leaves its share as it was.
+                before = {}
+                check_text(name, git('show', f'{base}:{name}'), [], [], {} if name == GLOSSARY else banned, before)
+                problems = [p for p in problems if p[0] or p[2] not in measured or measured[p[2]] > before.get(p[2], 0)]
             starts = sorted({b[1] for b in (html_blocks(text) if name.endswith('.html') else blocks(text))})
             kept = [p for p in problems if on_touched(p[0], starts, touched)]
             untouched += len(problems) - len(kept)

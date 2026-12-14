@@ -60,7 +60,7 @@ TERM = re.compile(r'leader|all|majority|peers:([1-9][0-9]*)')
 # The files that judge a change, and the team itself: a change to them waits for the leader.
 OWNED = ['/.github/', '/scripts/review-report.py', '/scripts/review.py', '/.claude/skills/open-code-review/',
          '/.opencodereview/', '/.claude/skills/security-review/', '/.claude/skills/security-audit/',
-         '/docs/review.md', '/docs/team.toml']
+         '/docs/review.md', '/docs/team.toml', '/docs/kit.toml']
 
 
 def problems(team):

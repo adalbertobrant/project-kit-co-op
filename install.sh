@@ -350,7 +350,11 @@ init() {  # init DIR: runs its init-project.sh with the values gathered (an empt
     # The leader is a person: the login gh is signed in as, not the owner of
     # the repository, which may be an organisation.
     if [ "$GITHUB" = 1 ] && ! given --leader; then INIT_ARGS+=(--leader "$(gh api user --jq .login)"); GIVEN="$GIVEN--leader "; fi
-    (cd "$1" && KIT_INSTALLER=1 ./init-project.sh ${INIT_ARGS[@]+"${INIT_ARGS[@]}"}) || return 1
+    # The kit's commit, the base of the project's first update; none when the template has changes not committed.
+    local commit=
+    [ -n "$(git -C "$KIT" status --porcelain -- project-template 2>/dev/null)" ] \
+        || commit=$(git -C "$KIT" rev-parse HEAD 2>/dev/null) || commit=
+    (cd "$1" && KIT_INSTALLER=1 KIT_COMMIT=$commit ./init-project.sh ${INIT_ARGS[@]+"${INIT_ARGS[@]}"}) || return 1
     team_step "$1"
 }
 team_step() {  # team_step DIR: the members given with --member, and a warning where nothing holds the merge

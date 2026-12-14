@@ -388,9 +388,9 @@ def protect(repo, name, checks, approvals_needed=0, team=False):
     """Writes the protection NAME of the default branch, its required checks, the messages of a
     merge (MERGE_MESSAGES) and the protection of kit-data; what happened to the first ('created'
     or 'updated'), and a note for each of the others that was refused (B-041)."""
-    action = save(repo, ruleset(name, checks, approvals_needed, team))
-    if checks:
+    if checks:      # first: main without its checks, even for a moment, would let a red change merge
         save(repo, checks_ruleset(name, checks, team))
+    action = save(repo, ruleset(name, checks, approvals_needed, team))
     try:            # S-093: the commit on main carries the title and the description (scripts/history.py)
         _run(['api', '-X', 'PATCH', f'repos/{repo}', '--input', '-'], stdin=json.dumps(MERGE_MESSAGES))
     except ForgeError as e:
