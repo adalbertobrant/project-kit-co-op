@@ -39,7 +39,10 @@ of `scripts/check-all.sh` on the change as it is. It never blocks
 anything else, and an error of its own lets the command through. `gate
 --pr` asks it by hand, for a session that started before the kit was
 installed and so runs without its hooks. `check` says the same before a push, for
-every agent and for people, without blocking it. In the CI, `check
+every agent and for people, without blocking it, as the pre-push hook. In
+a project of one person with no remote, where no service runs the checks,
+it also runs `scripts/check-all.sh` and refuses the push (exit 3) while
+it fails (docs/kit.md, "Guarantees"). In the CI, `check
 --strict --head` the pull request's commit fails the check `Backlog,
 dashboard, pages, records and licences` while the change has no review
 recorded: that is the guarantee, the hooks only remind.
@@ -902,6 +905,18 @@ def gate(args):
     return 2
 
 
+def alone_offline():
+    """True for a project of one person with no remote: no service runs its checks. A team always
+    has one, where the CI and the rules of the service are the guarantee (docs/kit.md, "Guarantees")."""
+    if git('remote', check=False).strip():
+        return False
+    try:
+        import team as teams
+        return len(teams.handles(teams.load())) <= 1
+    except Exception:                         # a team that cannot be read is not taken for one person
+        return False
+
+
 def check(args):
     try:
         why = verdict(args.base, args.head)
@@ -909,10 +924,32 @@ def check(args):
         if args.strict:                       # in the CI a mistake is reported, never taken for a pass
             print(f'review: the check could not run: {e}', file=sys.stderr)
             return 1
-        return 0
+        why = None
     if why:
         print(f"review: {'' if args.strict else 'warning: '}{why}", file=sys.stderr)
-        return 1 if args.strict else 0
+        if args.strict:
+            return 1
+    if args.strict:
+        return 0
+    # The pre-push hook. Alone with no remote, it runs the checks and refuses the push while they fail;
+    # only that refuses (exit 3), never an error of the hook.
+    try:
+        if not alone_offline() or os.environ.get('KIT_REVIEW_GATE') == 'off':
+            return 0
+        script = ROOT / 'scripts' / 'check-all.sh'
+        if not script.is_file():
+            raise FileNotFoundError('scripts/check-all.sh is missing')
+        done = subprocess.run(['bash', str(script)], cwd=ROOT)
+        if done.returncode < 0 or done.returncode in (126, 127):
+            raise OSError(f'bash stopped with {done.returncode}')
+    except Exception as error:
+        print(f'review: the checks could not run before the push ({error}); run scripts/check-all.sh.',
+              file=sys.stderr)
+        return 0
+    if done.returncode:
+        print('review: push refused: scripts/check-all.sh fails, and no server checks this project. '
+              'Fix what it reports and push again.', file=sys.stderr)
+        return 3
     return 0
 
 

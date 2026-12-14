@@ -197,6 +197,10 @@ as it is for a team.
 - AC-1. In a project of one person with no remote, a push with a red
   check is refused; in a team, the hook warns and the service refuses.
 
+Built in #87. "No service" is read as no remote at all, since GitLab and
+Gitea run the checks too. The original's question to GitHub whether main
+requires the checks is left out.
+
 ## Assumptions
 
 - One profile per project, set in `docs/kit.toml`; a person who uses

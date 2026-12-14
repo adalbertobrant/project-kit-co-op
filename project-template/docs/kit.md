@@ -132,6 +132,19 @@ of the project's language), `CONTRIBUTING.md`, `docs/engineering.md`,
 an update merges the kit's new paths and keys into them.
 `.github/CODEOWNERS` is written by `scripts/team.py` from the team.
 
+## Guarantees
+
+What keeps a change with red checks out of `main` depends on where the
+project lives. With a remote, the CI and the rules of the service do:
+`setup-github.sh`, `setup-gitlab.sh` or `setup-gitea.sh` makes the
+checks required, and the hooks of the agents only remind. A team always
+has a remote, so this is the guarantee of a team. A project of one
+person with no remote has no server to run the checks. There the
+pre-push hook that `init-project.sh` writes runs `scripts/check-all.sh`
+and refuses the push while it fails, and the state report says so. An
+older hook is kept. In it, the line `python3 scripts/review.py check || true`
+becomes `python3 scripts/review.py check; [ $? -ne 3 ]`.
+
 ## The automatic review
 
 Every pull request is reviewed before it is merged, by a model that did

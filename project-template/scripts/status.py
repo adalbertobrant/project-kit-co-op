@@ -232,6 +232,13 @@ def digest():
                    + (f'; {ev["missing"]} show nothing (`python3 scripts/check-evidence.py`)' if ev['missing'] else '')
                    + '.')
 
+    try:
+        import review
+        if review.alone_offline():
+            out.append('Guard: one person and no remote, so no server runs the checks; the pre-push hook runs '
+                       'scripts/check-all.sh and refuses a push while it fails (docs/kit.md, "Guarantees").')
+    except Exception:       # never lose the rest of the state for it
+        pass
     try:                    # S-093: a merge that kept the title only leaves a hole in the records
         import history
         if history.forge.service() == 'github' and '<!-- records: begin' in (ROOT / 'HISTORY.md').read_text('utf-8'):

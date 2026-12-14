@@ -627,6 +627,18 @@ done
     python3 scripts/history.py >/dev/null && grep -qx '\* Change 13 (#13)' HISTORY.md
 ) || fail 'a merge that lost the description of its pull request'
 rm -rf "$WORK/hist"
+# S-094 (AC-1): alone with no remote, the pre-push hook runs the checks and refuses a push while they
+# fail; in a team it only warns, since the service refuses (D-012).
+has "$(cat .git/hooks/pre-push)" 'python3 scripts/review.py check; [ $? -ne 3 ]'
+rm -rf "$WORK/solo" && git clone -q . "$WORK/solo" && (
+    cd "$WORK/solo" && git remote remove origin
+    has "$(python3 scripts/status.py)" 'Guard: one person and no remote'
+    printf 'B-999\tnot a row\n' >>docs/backlog/deferred.tsv
+    python3 scripts/review.py check >/dev/null 2>&1; [ $? = 3 ] || exit 1
+    printf '\n[[member]]\nhandle = "bia"\nlanguage = "en"\ntimezone = "UTC"\n' >>docs/team.toml
+    python3 scripts/review.py check >/dev/null 2>&1 && ! grep -q 'Guard: one person' <<<"$(python3 scripts/status.py)"
+) || fail 'the pre-push hook of a project alone with no remote, or of a team'
+rm -rf "$WORK/solo"
 
 # An anchor that names no heading of its page fails; one that does passes.
 cp docs/lessons.md "$WORK/lessons.md"
