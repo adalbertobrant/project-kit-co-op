@@ -89,6 +89,11 @@ skill).
   request writes the records. `setup-github.sh` has a merge keep the
   description, and the state names a merge that lost it. On GitLab and
   Gitea the fragments stay (S-093) (#85).
+* Changed: with the automatic review on, a small change of code goes to
+  its pull request without a review on the computer first
+  (`scripts/review.py classify`). A large change, a sensitive path, a
+  dependency, a migration, a contract, the team and the rules still
+  need it. The setup scripts turn it on with the token (S-092) (#86).
 
 ## Changes in 1.0.0 (2026-12-08)
 

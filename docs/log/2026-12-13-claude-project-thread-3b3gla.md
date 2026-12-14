@@ -187,3 +187,26 @@
 - On GitLab and Gitea the fragments stay, as the proposal said (D-057).
   `check-records.py` asks for them there, and for a project updated from
   1.0 whose HISTORY.md has no markers.
+
+### 2026-12-14: the review sized by the change (#86)
+
+- Asked by Brahm: "faca o merge" on #85, after which part 6 of S8 came
+  next, in the order of D-059.
+- `scripts/review.py classify` comes from the original 2.0.10. With the
+  automatic review on (`ci_review` in `docs/review.toml`), a change needs
+  the review here only when it is large, touches a sensitive path, a
+  dependency or a migration. Without it, every change of code needs it,
+  as before. The gate of the hooks and the step of the CI follow the
+  same answer (D-060).
+- For a team, a contract, `docs/team.toml`, CODEOWNERS, AGENTS.md and
+  `.claude/` always need it, whatever the project's `sensitive_paths`
+  says. `docs/` was left out of the fingerprint of a change, so a change
+  to a contract could not have its review recorded. The contracts and
+  `team.toml` now count in it.
+- The token step shared by the three setup scripts turns `ci_review` on
+  once the secret is there.
+- A change of prose only, outside `docs/`, no longer needs a review
+  here, as in the original.
+- `docs/guided.md` still named the fragments of `docs/log/` and
+  `changes/` at its step 7, left from #85. It now names the title and
+  the description of the pull request.

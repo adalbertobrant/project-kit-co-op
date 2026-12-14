@@ -1417,6 +1417,28 @@ python3 scripts/review.py check --strict --base main --head HEAD || fail 'the CI
 git checkout -q src_review.py && git checkout -q review-test
 must_fail 'the CI with a base that does not exist' 'could not run' \
     python3 scripts/review.py check --strict --base nowhere --head HEAD
+# S-092 (AC-1): with the automatic review on, a small change of code goes without a review here, and
+# the hook and the CI follow it; a change to a contract does not.
+start=$(git rev-parse HEAD)
+sed -i 's/^ci_review = false/ci_review = true/' docs/review.toml && git commit -qam 'The automatic review is on'
+printf 'z = 0\n' >>src_review.py && git commit -qam 'One line'
+must_fail 'a change that turns its own sized review on' 'no code review recorded' \
+    python3 scripts/review.py check --strict --base main --head HEAD      # the settings are main's
+git reset -q --hard "$start" && git checkout -q main
+sed -i 's/^ci_review = false/ci_review = true/' docs/review.toml && git commit -qam 'The automatic review is on'
+git checkout -q review-test && git merge -q --no-edit main
+printf 'a = 1\nb = 2\nc = 3\nd = 4\ne = 5\n' >>src_review.py && git commit -qam 'Five lines'
+has "$(python3 scripts/review.py classify --base main)" 'no local review needed'
+python3 scripts/review.py check --strict --base main --head HEAD || fail 'the CI asked a small change for a local review'
+mkdir -p docs/contracts/orders && printf 'version = "1.0.0"\nowner = "ana"\ntest = "true"\n' >docs/contracts/orders/contract.toml
+git add -A && git commit -qm 'A contract'
+has "$(python3 scripts/review.py classify --base main)" 'docs/contracts/orders/contract.toml is a sensitive path'
+must_fail 'a contract with no review here' 'docs/contracts/orders/contract.toml is a sensitive path' \
+    python3 scripts/review.py check --strict --base main --head HEAD
+must_fail 'the rules with no review here' 'AGENTS.md is a sensitive path' \
+    sh -c "echo >>AGENTS.md && python3 scripts/review.py check --strict --base main"
+git checkout -q AGENTS.md && git reset -q --hard "$start" && git checkout -q main && git reset -q --hard HEAD~1 \
+    && git checkout -q review-test
 has "$(cat .github/workflows/checks.yml)" 'review.py check --strict --base "origin/$BASE" --head "$HEAD"'
 python3 scripts/dashboard.py --no-prs --out "$WORK/site/review.html" >/dev/null
 python3 - "$WORK/site/review.html" <<'PYR'
@@ -1587,6 +1609,7 @@ cp -R crew "$WORK/crew-look" && rm "$WORK/crew-look/scripts/team.py" && printf '
 has "$("$KIT/install.sh" detect "$WORK/crew-look")" 'Team:         3 members, led by lia'
 [ ! -e "$WORK/ran" ] || fail "detect ran the folder's own team.py"
 [ "$(cat "$FAKE_GH/token")" = sk-ant-oat01-test-token ] || fail 'the token was not saved as the secret'
+has "$(cat demo/docs/review.toml)" 'ci_review = true'     # S-092: the token turns the sized review on
 ! grep -q 'sk-ant' "$FAKE_GH/calls.log" || fail 'the token was passed on a command line'
 python3 - "$FAKE_GH/ruleset.json" "$FAKE_GH/checks.json" <<'PY'
 import json, sys

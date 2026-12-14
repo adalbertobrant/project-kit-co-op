@@ -13,6 +13,7 @@ Usage:
   scripts/review.py checked pass|partial|fail [--step NAME]   (check-all.sh records its result)
   scripts/review.py check [--base REF] [--head REF] [--strict]
   scripts/review.py print DIFF                            (the fingerprint of a diff file, for the CI)
+  scripts/review.py classify [--base REF] [--head REF]    (does the change need a review here?)
                                                            (the pre-push hook warns; the CI, --strict, fails)
 
 `prepare` lists the files of the change against the main branch and the
@@ -33,7 +34,7 @@ to check. Exit 3 when it cannot run here (no such CLI, not signed in).
 `gate` runs before every shell command of the agent (the hooks of Claude
 Code, Codex, Antigravity, Cursor and Copilot): it refuses `gh pr create`
 and `gh pr ready`, and the same calls through `gh api`, while the change
-has no review recorded, a critical or high finding left open, or no pass
+needs a review and has none recorded (`classify`), a critical or high finding left open, or no pass
 of `scripts/check-all.sh` on the change as it is. It never blocks
 anything else, and an error of its own lets the command through. `gate
 --pr` asks it by hand, for a session that started before the kit was
@@ -42,6 +43,18 @@ every agent and for people, without blocking it. In the CI, `check
 --strict --head` the pull request's commit fails the check `Backlog,
 dashboard, pages, records and licences` while the change has no review
 recorded: that is the guarantee, the hooks only remind.
+
+`classify` says whether the change needs a review here before its pull
+request, by `docs/review.toml`: every change of code does while the pull
+requests have no automatic review (`ci_review`). With it, only a change
+of more lines of code than `local_review_lines`, one that touches a path
+of `sensitive_paths`, a dependency or a migration, and always one that
+touches a contract (`docs/contracts/`), the team (`docs/team.toml`,
+CODEOWNERS) or the rules (AGENTS.md, `.claude/`) (D-060). A file that is
+still what the last update of the kit copied (`docs/kit-files.tsv`) is
+not counted. `gate` and `check` follow it. Of `docs/`, the contracts and
+`team.toml` count in the fingerprint of the change, so their review can
+be recorded.
 
 `checked` is how `scripts/check-all.sh` leaves its last result, with the
 fingerprint of the change, in `.review/checks.json` (not committed): the
@@ -133,6 +146,23 @@ finding. Answer with the JSON object of the schema only; use null for a line, a 
 do not have.
 """
 GENERATED = 'docs/dashboard/*.tsv'     # written by the scripts, never reviewed
+# Of docs/, what is reviewed as code: the contracts and the team (D-060).
+REVIEWED_DOCS = ['docs/contracts', 'docs/team.toml']
+# Always reviewed here first, whatever docs/review.toml says: what the rest of the team depends on (D-060).
+ALWAYS = ('docs/contracts/**', 'docs/team.toml', '.github/CODEOWNERS', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md',
+          '.claude/**')
+# A change to one of these adds or moves a dependency; a folder of these holds migrations.
+DEPENDENCIES = ('package.json', 'package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lockb',
+                'requirements*.txt', 'requirements*.in', 'constraints*.txt', 'pyproject.toml', 'poetry.lock', 'uv.lock',
+                'Pipfile', 'Pipfile.lock', 'setup.py', 'setup.cfg', 'Cargo.toml', 'Cargo.lock', 'go.mod', 'go.sum',
+                'Gemfile', 'Gemfile.lock', '*.gemspec', 'composer.json', 'composer.lock', 'pom.xml', 'build.gradle',
+                'build.gradle.kts', 'settings.gradle*', 'libs.versions.toml', '*.csproj', 'packages.lock.json',
+                'Directory.Packages.props', 'pubspec.yaml', 'pubspec.lock', 'mix.exs', 'mix.lock', 'Package.swift',
+                'Package.resolved', 'Podfile', 'Podfile.lock', 'deno.json', 'deno.lock')
+MIGRATIONS = ('migrations', 'migration', 'migrate', 'alembic')
+LOCAL_LINES = 200                      # the default of local_review_lines
+PROSE = ('*.md', '*.txt', '*.rst')     # text, not code: its lines are not counted
+KIT_FILES = 'docs/kit-files.tsv'
 
 
 def project_today():
@@ -176,8 +206,8 @@ def fingerprint(base, head=None):
     """The hash of the change against the merge base, or '' for no change: HEAD with the working
     tree, or the commit HEAD names (the CI checks out a merge commit, not the pull request's)."""
     merge = git('merge-base', base, head or 'HEAD').strip()
-    diff = git('diff', '--no-ext-diff', '--no-textconv', '--no-color', '--binary', merge,
-               *([head] if head else []), '--', '.', *NOT_REVIEWED)
+    diff = ''.join(git('diff', '--no-ext-diff', '--no-textconv', '--no-color', '--binary', merge,
+                       *([head] if head else []), '--', *paths) for paths in (['.', *NOT_REVIEWED], REVIEWED_DOCS))
     if not diff.strip():
         return ''
     read = (lambda path: git('show', f'{head}:{path}')) if head else \
@@ -271,7 +301,8 @@ def git_plan(base, rule):
 
 def prepare(args):
     base = base_ref(args.base)
-    if git('status', '--porcelain', '--untracked-files=normal', '--', '.', *NOT_REVIEWED).strip():
+    if git('status', '--porcelain', '--untracked-files=normal', '--', '.', *NOT_REVIEWED).strip() \
+            or git('status', '--porcelain', '--untracked-files=normal', '--', *REVIEWED_DOCS).strip():
         print('review: commit the work first; the review covers the commits of the branch.', file=sys.stderr)
         return 1
     ocr = shutil.which('ocr')
@@ -565,14 +596,136 @@ def verdict(base=None, head=None):
     if not print_:
         return None
     rows = [r for r in read_ledger() if r.get('source') == 'local' and r.get('fingerprint') == print_]
+    reasons = classify(base_ref(base), head)[0] if not rows else []
+    if reasons:
+        return ('this change has no code review recorded, and it needs one here: ' + '; '.join(reasons) + '. '
+                'Follow the open-code-review skill: python3 scripts/review.py prepare, review every file, '
+                'then python3 scripts/review.py record RESULT.json. A change made after the review needs a new one.')
     if not rows:
-        return ('this change has no code review recorded. Follow the open-code-review skill: '
-                'python3 scripts/review.py prepare, review every file, then python3 scripts/review.py record RESULT.json. '
-                'A change made after the review needs a new one.')
+        return None
     if int(rows[-1].get('open_blocking') or 0):
         return ('the last review of this change left findings open; fix every critical or high one, '
                 'or move it to the backlog (defer-work), and record the review again.')
     return None
+
+
+def settings(ref=None):
+    """docs/review.toml as a dict, at the commit REF or in the working tree; empty when the file is
+    missing or wrong."""
+    try:
+        return tomllib.loads(shown(SETTINGS.relative_to(ROOT).as_posix(), ref))
+    except (OSError, ValueError, tomllib.TOMLDecodeError):
+        return {}
+
+
+def matches(path, glob):
+    """A glob of review.toml: ** for any folders, none included; * within one name."""
+    rx = re.escape(glob).replace(r'\*\*/', '(?:.*/)?').replace(r'\*\*', '.*').replace(r'\*', '[^/]*').replace(r'\?', '[^/]')
+    return re.fullmatch(rx, path) is not None
+
+
+def shown(path, ref=None):
+    """A file at a commit, or in the working tree; '' when it is not there."""
+    if ref:
+        done = subprocess.run(['git', 'show', f'{ref}:{path}'], cwd=ROOT, capture_output=True, text=True)
+        return done.stdout if done.returncode == 0 else ''
+    return (ROOT / path).read_text(encoding='utf-8') if (ROOT / path).is_file() else ''
+
+
+def blob(path, head=None):
+    """The git id of a file at head, or in the working tree; '' when it is not there."""
+    if head:
+        done = subprocess.run(['git', 'rev-parse', '-q', '--verify', f'{head}:{path}'], cwd=ROOT,
+                              capture_output=True, text=True)
+        return done.stdout.strip() if done.returncode == 0 else ''
+    try:
+        data = (ROOT / path).read_bytes()
+    except OSError:
+        return ''
+    return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+
+
+def kit_files(merge, head=None):
+    """The files of the kit and their git ids, as the last update of the kit copied them.
+
+    The list is the base's, unless the change is itself an update of the kit
+    to a newer version (docs/kit.md): a change cannot vouch for its own files
+    by rewriting the list alone."""
+    version = re.compile(r'^\| Kit version \| (\S+) \|$', re.M)
+
+    def number(ref):
+        m = version.search(shown('docs/kit.md', ref))
+        return tuple(int(n) for n in re.findall(r'\d+', m.group(1))) if m else ()
+    after = number(head)
+    update = bool(after) and after > number(merge)
+    text = shown(KIT_FILES, head) if update else shown(KIT_FILES, merge)
+    return dict(line.split('\t', 1) for line in text.splitlines() if '\t' in line and not line.startswith('#'))
+
+
+def classify(base, head=None, ci_review=None):
+    """The reasons why the change needs a local review (none: the automatic review of the pull request
+    covers it), the lines of code it changes, and the files it leaves as the kit gave them. head None:
+    the working tree, as fingerprint() sees it. The settings are those of the merge base.
+
+    Without the automatic review (ci_review in docs/review.toml), every change of code needs it. With
+    it, a change past local_review_lines, a path of sensitive_paths or of ALWAYS (the contracts, the
+    team, the rules: D-060), a dependency or a migration. A file of the kit that is still byte for byte
+    what its update copied (docs/kit-files.tsv) was reviewed where the kit is made: it counts neither in
+    the lines nor as a sensitive path when the automatic review reads it."""
+    merge = git('merge-base', base, head or 'HEAD').strip()
+    rows = [row for paths in (['.', *NOT_REVIEWED], REVIEWED_DOCS)
+            for row in git('diff', '--numstat', '--no-renames', '-z', merge, *([head] if head else []),
+                           '--', *paths).split('\0')]
+    conf = settings(merge)          # the base's: a change cannot lower the review it gets itself
+    if ci_review is None:
+        ci_review = conf.get('ci_review') is True
+    limit = conf.get('local_review_lines', LOCAL_LINES)
+    limit = limit if isinstance(limit, int) and not isinstance(limit, bool) and limit >= 0 else LOCAL_LINES
+    sensitive = [g for g in conf.get('sensitive_paths', []) if isinstance(g, str)] \
+        if isinstance(conf.get('sensitive_paths'), list) else []
+    lines, code, reasons, from_kit = 0, [], [], []
+    # Only the automatic review of the pull request, which reads every file, may stand in for this one.
+    kit = kit_files(merge, head) if ci_review else {}
+    for row in rows:
+        added, _, deleted_path = row.partition('\t')
+        deleted, _, path = deleted_path.partition('\t')
+        if not path or fnmatch.fnmatch(path, GENERATED):
+            continue
+        if path in kit and kit[path] == blob(path, head):
+            from_kit.append(path)
+            continue
+        name = path.rsplit('/', 1)[-1]
+        if not any(fnmatch.fnmatch(name, g) for g in PROSE):
+            code.append(path)
+            lines += int(added) + int(deleted) if added.isdigit() and deleted.isdigit() else 0
+        hit = next((g for g in (*ALWAYS, *sensitive) if matches(path, g)), None)
+        if hit:
+            reasons.append(f'{path} is a sensitive path ({hit})')
+        elif any(fnmatch.fnmatch(name, g) for g in DEPENDENCIES):
+            reasons.append(f'{path} changes the dependencies')
+        elif any(part in MIGRATIONS for part in path.split('/')[:-1]):
+            reasons.append(f'{path} is a migration')
+    if not ci_review:
+        return (['the pull requests have no automatic review (ci_review in docs/review.toml)'] if code else []), \
+            lines, from_kit
+    if lines > limit:
+        reasons.insert(0, f'{lines} lines of code changed, more than {limit} (local_review_lines)')
+    return reasons, lines, from_kit
+
+
+def classify_cmd(args):
+    reasons, lines, from_kit = classify(base_ref(args.base), args.head)
+    if from_kit:
+        print(f'review: {len(from_kit)} files are the kit\'s, as its update copied them ({KIT_FILES}); '
+              'they are not counted.')
+    if not reasons:
+        print(f'review: no local review needed ({lines} lines of code, nothing sensitive); '
+              'the automatic review of the pull request covers it.')
+        return 0
+    print('review: this change needs a local review (open-code-review) before its pull request:')
+    for r in reasons:
+        print(f'  - {r}')
+    return 0
 
 
 def command_of(payload):
@@ -798,10 +951,13 @@ def main():
     k.add_argument('--head', help='the commit of the change, instead of HEAD and the working tree')
     k.add_argument('--strict', action='store_true', help='exit 1 when the review is missing (the CI)')
     sub.add_parser('print').add_argument('diff')
+    y = sub.add_parser('classify')
+    y.add_argument('--base')
+    y.add_argument('--head', help='the commit of the change, instead of HEAD and the working tree')
     args = parser.parse_args()
     try:
         return {'prepare': prepare, 'record': record, 'cross': cross, 'gate': gate, 'check': check,
-                'print': print_diff, 'checked': checked}[args.cmd](args)
+                'print': print_diff, 'checked': checked, 'classify': classify_cmd}[args.cmd](args)
     except (RuntimeError, subprocess.CalledProcessError) as e:
         print(f'review: {getattr(e, "stderr", "") or e}', file=sys.stderr)
         return 2
