@@ -94,6 +94,10 @@ skill).
   (`scripts/review.py classify`). A large change, a sensitive path, a
   dependency, a migration, a contract, the team and the rules still
   need it. The setup scripts turn it on with the token (S-092) (#86).
+* Changed: in a project of one person with no remote, the pre-push hook
+  runs `scripts/check-all.sh` and refuses a push while it fails; in a
+  team it still only warns, and the service refuses. The user-level
+  rules are shorter (S-094) (#87).
 
 ## Changes in 1.0.0 (2026-12-08)
 

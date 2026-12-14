@@ -254,10 +254,11 @@ else
 fi
 
 # Every agent, Pi included, and every person: a warning before a push whose
-# change has no code review recorded. An existing pre-push hook is kept.
+# change has no code review recorded; alone with no remote, the checks,
+# which refuse the push while they fail. An existing pre-push hook is kept.
 if hooks=$(git rev-parse --git-path hooks 2>/dev/null) && [ ! -e "$hooks/pre-push" ]; then
     mkdir -p "$hooks"
-    printf '#!/bin/sh\n# Written by init-project.sh: warns, never blocks (scripts/review.py check).\npython3 scripts/review.py check || true\n' \
+    printf '#!/bin/sh\n# Written by init-project.sh (scripts/review.py check, docs/kit.md "Guarantees").\n# Only exit 3, the checks failing alone with no remote, refuses the push; an error of the hook lets it through.\npython3 scripts/review.py check; [ $? -ne 3 ]\n' \
         >"$hooks/pre-push"
     chmod +x "$hooks/pre-push"
 fi

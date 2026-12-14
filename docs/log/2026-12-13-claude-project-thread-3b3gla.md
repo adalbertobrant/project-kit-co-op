@@ -210,3 +210,20 @@
 - `docs/guided.md` still named the fragments of `docs/log/` and
   `changes/` at its step 7, left from #85. It now names the title and
   the description of the pull request.
+
+### 2026-12-14: the guarantees by place (#87)
+
+- Asked by Brahm: "faca o merge" on #86, after which the last part of
+  S8 came next, in the order of D-059.
+- In a project of one person with no remote, the pre-push hook runs
+  `scripts/check-all.sh` and refuses a push while it fails, as the
+  original 2.0 does. The state report says so. In a team the hook still
+  only warns, and the CI and the service refuse (D-061, D-012).
+- The original asks this of a project with no remote on GitHub. Here it
+  is no remote at all, since GitLab and Gitea run the checks too.
+- A project made before keeps its hook. `docs/kit.md`, "Guarantees",
+  gives the line to change.
+- The user-level rules go from 95 lines to 45: the original's eight
+  invariants, with one rule for a team.
+- The original's question to GitHub whether main requires the checks is
+  left out. The setup scripts already say when GitHub Free has no rules.
